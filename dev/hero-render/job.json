@@ -1,3 +1,4 @@
 {"jobs":[
- {"tag":"anim1-land","frames_range":[0,240],"shards":10,"args":"--w 960 --h 540 --spp 48","chunk":12},
- {"tag":"anim1-port","frames_range":[0,240],"shards":10,"args":"--w 540 --h 960 --spp 48","vars":"PORTRAIT=1","chunk":12}]}
+ {"tag":"still1","frames":[12,44,125,205,239],"shards":4,"args":"--w 1920 --h 1080 --spp 64","chunk":4},
+ {"tag":"anim1-land","frames_range":[0,240],"shards":8,"args":"--w 960 --h 540 --spp 40","chunk":10},
+ {"tag":"anim1-port","frames_range":[0,240],"shards":8,"args":"--w 540 --h 960 --spp 40","vars":"PORTRAIT=1","chunk":10}]}

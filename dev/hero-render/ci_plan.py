@@ -8,7 +8,7 @@ if '--check' in sys.argv:
     print('missing', miss); sys.exit(bool(miss))
 inc = []
 for j in json.load(open(f'{HERE}/job.json'))['jobs']:
-    fr = j['frames'] if isinstance(j['frames'], list) else list(range(*j['frames_range']))
+    fr = j['frames'] if 'frames' in j else list(range(*j['frames_range']))
     n = min(j.get('shards', 1), len(fr))
     for s in range(n):
         inc.append(dict(tag=j['tag'], shard=s, frames=','.join(map(str, fr[s::n])), args=j['args'], vars=j.get('vars', ''), chunk=j.get('chunk', 8), budget=j.get('budget', 18000), ext=j.get('ext', 'exr')))
