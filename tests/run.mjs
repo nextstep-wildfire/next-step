@@ -980,6 +980,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(/^mailto:\?subject=/.test(href) && q.get('subject') === subj, 'email: the mailto link carries the letter’s subject line: ' + q.get('subject'));
   ok(q.get('body').startsWith('Dear Claims Team,') && !/^Subject:/m.test(q.get('body')) && /P\.S\. Typed by hand\./.test(q.get('body')) && /\r\n\r\n/.test(q.get('body')), 'email: the body is the letter as it is now, with the person’s own typing, paragraphs kept');
   ok(!/%0A(?!%)/.test(href.replace(/%0D%0A/g, '')), 'email: line breaks are real mail line breaks');
+  await p.waitForFunction(() => /also copied/.test(document.getElementById('toast').innerText), null, { timeout: 2000 }).catch(() => {}); // the toast follows the clipboard write
   ok(/also copied/.test(await p.locator('#toast').innerText()), 'email: it says the letter is also copied, in case no email app opens');
   ok(counts.some((c) => c.blobs[0] === 'email' && c.blobs[2] === 'letter'), 'email: one count, nothing about the letter');
   ok((await p.evaluate(() => window.__desk.state().store.record.some((r) => r.kind === 'letter'))), 'email: the letter goes into the Record, like Copy');
@@ -1263,6 +1264,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(core.packAnswer('Some policies may cover spoiled food due to power outages [30]. Ask your insurer in writing.', 'storm', 'en', HZ.packSources(S, 'storm'), '') === 'Ask your insurer in writing.', 'answers: a cited sentence about a loss its source never names (food) is dropped');
   ok(core.packAnswer('Si la tubería se reventó, podría ser un reclamo de inundación [33]. Pregunte a su aseguradora por escrito.', 'flood', 'es', HZ.packSources(S, 'flood'), '') === 'Pregunte a su aseguradora por escrito.', 'answers: the same in Spanish (a burst pipe is not in the flood note)');
   ok(core.packAnswer('Es posible que su contrato de arrendamiento tenga una cláusula que cubra daños por inundaciones. Tome fotos.', 'flood', 'es', HZ.packSources(S, 'flood'), '') === 'Tome fotos.', 'answers: an uncited guess that a loss no note names is covered is dropped');
+  ok(core.packAnswer('Tome fotos de la comida echada a perder [29]. También es útil llevar un diario [17].', 'storm', 'es', HZ.packSources(S, 'storm'), '') === 'Es útil llevar un diario [17].', 'answers: when the first sentence is dropped, the next does not open with "También"');
   const keep = 'Rain coming through a hole in the roof may be covered if strong winds caused the hole [30]. Was any food lost? You can ask your insurer whether spoiled food is covered.';
   ok(core.packAnswer(keep, 'storm', 'en', HZ.packSources(S, 'storm'), '') === keep, 'answers: a sourced loss, a question, and asking the insurer all stay');
   ok(/Never say what caused the damage/.test(core.letterSystemPrompt({ hazard: 'mudslide' })) && !/Never say what caused the damage/.test(core.letterSystemPrompt({})), 'letters: off the wildfire path, a letter never adds a cause the person did not state; wildfire unchanged');
