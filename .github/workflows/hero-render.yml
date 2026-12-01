@@ -1,0 +1,92 @@
+# Renders the hero film frames on CPU. Runs only when the job file on this branch changes.
+# Every shard restores the frames it already has, renders until its time is up, saves them again, and can be re-run.
+name: hero-render
+on:
+  push:
+    branches: [feature/hero-video]
+    paths: [dev/hero-render/job.json]
+permissions:
+  contents: read
+concurrency:
+  group: hero-render-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 dev/hero-render/ci_plan.py >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: dev/hero-render
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1
+      - name: Libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 > /dev/null
+      - name: Tools and assets cache
+        id: base
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/blender.tar.xz
+            dev/hero-render/assets
+          key: hero-base-5.3.0-${{ hashFiles('dev/hero-render/assets.json') }}
+      - name: Blender
+        run: |
+          [ -f ~/blender.tar.xz ] || curl -sSfL -o ~/blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+          want=$(curl -sSfL https://download.blender.org/release/Blender5.3/blender-5.3.0.sha256 | grep linux-x64.tar.xz | cut -d' ' -f1)
+          echo "$want  $HOME/blender.tar.xz" | sha256sum -c -
+          mkdir -p ~/blender && tar xf ~/blender.tar.xz -C ~/blender --strip-components=1
+      - name: Assets
+        run: python3 fetch_assets.py
+      - name: Frames so far
+        uses: actions/cache/restore@v4
+        with:
+          path: dev/hero-render/out/${{ matrix.tag }}
+          key: hero-frames-${{ matrix.tag }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hero-frames-${{ matrix.tag }}-${{ matrix.shard }}-
+      - name: Render
+        env:
+          BLENDER: /home/runner/blender/blender
+          TAG: ${{ matrix.tag }}
+          FRAMES: ${{ matrix.frames }}
+          ARGS: ${{ matrix.args }}
+          VARS: ${{ matrix.vars }}
+          CHUNK: ${{ matrix.chunk }}
+          BUDGET: ${{ matrix.budget }}
+        run: lscpu | grep -E "Model name|^CPU\(s\)"; free -g | head -2; ./ci_render.sh
+      - name: Save frames
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: dev/hero-render/out/${{ matrix.tag }}
+          key: hero-frames-${{ matrix.tag }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tag }}-${{ matrix.shard }}
+          path: dev/hero-render/out/${{ matrix.tag }}/*.${{ matrix.ext }}
+          retention-days: 3
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: warn
+      - name: All frames present
+        run: python3 ci_plan.py --check
+        env:
+          TAG: ${{ matrix.tag }}
+          FRAMES: ${{ matrix.frames }}

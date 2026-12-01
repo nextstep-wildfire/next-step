@@ -1,0 +1,4 @@
+{"jobs":[
+ {"tag":"time1a","frames":[15],"args":"--w 1600 --h 900 --spp 192"},
+ {"tag":"time1b","frames":[239],"args":"--w 1600 --h 900 --spp 192"},
+ {"tag":"time1c","frames":[75,131],"shards":2,"args":"--w 1920 --h 1080 --spp 96"}]}
