@@ -43,7 +43,7 @@ def split(frames, workers):
     return [frames[i::workers] for i in range(min(workers, len(frames)))]
 
 
-@app.function(gpu=GPU, cpu=CORES, memory=MEM, timeout=TIMEOUT, max_containers=MAX, retries=0, volumes={f'{R}/out': vol})
+@app.function(gpu=GPU, cpu=CORES, memory=MEM, timeout=TIMEOUT, max_containers=MAX, scaledown_window=2, retries=0, volumes={f'{R}/out': vol})
 def render(tag, frames, film, spp, scale):
     w, h, portrait = FILMS[film]
     vol.reload()

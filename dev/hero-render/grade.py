@@ -35,7 +35,7 @@ def load(fp):
     return f(c),np.minimum(f(env),f(c)),mist
 LUM=np.array([.2126,.7152,.0722])
 def lin(v): return np.where(v<=.04045,v/12.92,((np.maximum(v,0)+.055)/1.055)**2.4)
-def expo(t): return float(key([(0,4.7),(.14,4.4),(.31,1.75),(.56,1.75),(.74,1.95),(.95,2.65)],t)[0])
+def expo(t): return float(key([(0,4.7),(.14,4.4),(.31,2.15),(.56,2.2),(.74,2.2),(.95,2.65)],t)[0])
 def curve(c,t):
     v=agx(c); tint=key([(0,(1.0,1.0,1.0)),(.2,(1,1,1)),(.72,(1.02,1,.97)),(.93,(1.015,1.0,.97))],t); v=look(v*tint,1.0,float(key([(0,1.56),(.2,1.50),(.33,1.40),(.93,1.36)],t)[0]),float(key([(0,1.12),(.3,1.12),(.93,1.18)],t)[0])); v=agx_out(v)
     bp=float(key([(0,.030),(.33,.026),(.93,.016)],t)[0]); return np.clip((v-bp)/(1-bp),0,1)
@@ -78,7 +78,7 @@ def grade(fp, out, t):
     for ch_,k_ in ((0,1.0006),(2,.9994)):
         sx_=np.clip((xi-cxx)*k_+cxx,0,w-1.001); sy_=np.clip((yi-cyy)*k_+cyy,0,h-1.001); x0_=sx_.astype(int); y0_=sy_.astype(int); fx_=sx_-x0_; fy_=sy_-y0_; a_=v[...,ch_]
         v[...,ch_]=(a_[y0_,x0_]*(1-fx_)+a_[y0_,x0_+1]*fx_)*(1-fy_)+(a_[y0_+1,x0_]*(1-fx_)+a_[y0_+1,x0_+1]*fx_)*fy_
-    v=v+.45*(v-blur(v,w/1600*1.0)); r=np.random.default_rng(int(t*1e5)); n=blur(r.normal(0,1,(h,w,1)),w/1600*.6)*1.6; v=v+n*.006*(.4+v*(1-v)*2.4)
+    v=v+.45*(v-blur(v,w/1600*1.0)); r=np.random.default_rng(int(t*1e5)); n=blur(r.normal(0,1,(h,w,1)),w/1600*.6)*1.6; v=v+n*.0045*(.4+v*(1-v)*2.4)
     v=np.clip(v,0,1); o=oiio.ImageBuf(oiio.ImageSpec(w,h,3,oiio.UINT8)); o.set_pixels(oiio.ROI(0,w,0,h,0,1,0,3),np.ascontiguousarray(v.astype(np.float32))); o.write(out)
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; d=os.path.join(HERE,a[0]); n=int(a[1]) if len(a)>1 and a[1] else 240; lo,hi=(int(x) for x in a[2].split('-')) if len(a)>2 else (0,n)

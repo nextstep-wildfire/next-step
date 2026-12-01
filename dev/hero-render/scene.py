@@ -521,7 +521,7 @@ def build_props():
             x0,y0 = q.uniform(2,6),q.uniform(-9,9); u = np.linspace(-1,1,26); X,Y = np.meshgrid(u,u); R_ = np.sqrt(X*X+Y*Y); Z = np.maximum(0,1-R_*(1+.25*fbm(X*2,Y*2,k,3)))*q.uniform(.5,1.1); sc = q.uniform(.8,1.5); mb = MB(); mb.grid(np.stack([x0+X*sc,y0+Y*sc,Z-.04],-1)); o = obj('spoil',mb.mesh('spoil',mats.MAT['lot'],True),S.collection,M); o['u_soil'] = 1.; o['u_green'] = 0.; vis(o,L.ct(.12),L.b0+(L.b1-L.b0)*.7)
         if L.idx in (0,1,2):
             z_ = .04; spots = {1:(4.6,-5.9),0:(5.2,6.5),2:(4.6,3.)}[L.idx]
-            for k in range(4): o = obj('bag',PL['trashbag'],S.collection,M @ Matrix.Translation((2.2+q.uniform(-.7,.7),8.2+q.uniform(-.8,.8),z_)) @ Matrix.Rotation(q.random()*6,4,'Z') @ Matrix.Scale(q.uniform(.8,1.1),4)); vis(o,L.b0+(L.b1-L.b0)*q.uniform(.3,.6),L.b0+(L.b1-L.b0)*.9)
+            for k in range(4): o = obj('bag',PL['trashbag'],S.collection,M @ Matrix.Translation((2.2+q.uniform(-.7,.7),8.2+q.uniform(-.8,.8),z_)) @ Matrix.Rotation(q.random()*6,4,'Z') @ Matrix.Scale(q.uniform(.8,1.1),4)); vis(o,9+0*q.uniform(.3,.6),9.1)     # bags read as boulders this close, kept out (the draw keeps the random order)
             mb = MB()
             for hx_,hy_ in ((6.2,-7.4),(6.2,-5.6)):
                 for sy_ in (-.35,.35):
