@@ -889,6 +889,26 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   await ctx2.close();
 }
 
+// the film is served with byte ranges (Pages ignores Range on static files, and Safari needs 206 to play a video)
+{
+  const fn = await import('../functions/hero/[name].js');
+  const film = fs.readFileSync(new URL('../public/hero/hero.mp4', import.meta.url));
+  const ASSETS = { fetch: async (r) => { const name = new URL(r.url).pathname.split('/').pop(), f = new URL('../public/hero/' + name, import.meta.url); if (r.headers.get('range')) throw new Error('range passed on'); return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg', 'content-length': String(fs.statSync(f).size) } }) : new Response('not found', { status: 404 }); } };
+  const get = (h, method = 'GET', name = 'hero.mp4') => fn.onRequest({ request: new Request('https://x.test/hero/' + name, { method, headers: h || {} }), env: { ASSETS } });
+  let r = await get({ range: 'bytes=0-1' }); let b = Buffer.from(await r.arrayBuffer());
+  ok(r.status === 206 && r.headers.get('content-range') === 'bytes 0-1/' + film.length && b.length === 2 && b.equals(film.subarray(0, 2)) && r.headers.get('content-type') === 'video/mp4', 'film ranges: Safari’s first probe (bytes=0-1) gets 206 and the right two bytes');
+  r = await get({ range: 'bytes=1000000-' }); b = Buffer.from(await r.arrayBuffer());
+  ok(r.status === 206 && b.equals(film.subarray(1000000)) && r.headers.get('content-length') === String(film.length - 1000000), 'film ranges: an open range runs to the end');
+  r = await get({ range: 'bytes=-500' }); b = Buffer.from(await r.arrayBuffer());
+  ok(r.status === 206 && b.equals(film.subarray(film.length - 500)), 'film ranges: a suffix range gives the last bytes');
+  r = await get({ range: 'bytes=' + (film.length + 10) + '-' }); ok(r.status === 416 && r.headers.get('content-range') === 'bytes */' + film.length, 'film ranges: a range past the end is refused with 416');
+  r = await get(); b = Buffer.from(await r.arrayBuffer());
+  ok(r.status === 200 && b.equals(film) && r.headers.get('accept-ranges') === 'bytes' && /max-age=86400/.test(r.headers.get('cache-control')), 'film ranges: no range gives the whole film, says it takes ranges, keeps the cache rule');
+  r = await get({ range: 'bytes=0-1' }, 'HEAD'); ok(r.status === 206 && !(await r.arrayBuffer()).byteLength, 'film ranges: HEAD answers without a body');
+  r = await get({}, 'GET', 'nothing.mp4'); ok(r.status === 404, 'film ranges: a missing file stays a 404');
+  r = await get({}, 'POST'); ok(r.status === 405, 'film ranges: only GET and HEAD');
+}
+
 // search engines and the link preview
 {
   const idx = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
