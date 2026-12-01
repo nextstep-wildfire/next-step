@@ -18,3 +18,7 @@
 
 /og.png
   Cache-Control: public, max-age=86400
+
+# The hero film and its stills keep their names when they change, so a day, not forever.
+/hero/*
+  Cache-Control: public, max-age=86400

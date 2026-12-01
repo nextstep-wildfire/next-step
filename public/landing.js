@@ -10,7 +10,7 @@
     h1: 'Cada palabra a su aseguradora cuenta. Que cada una sea la correcta.',
     lede1: 'Una herramienta gratuita que le ayuda a comunicarse con su aseguradora después de un incendio en California.',
     lede2: 'Empiece con una carta: responda unas preguntas y reciba una carta lista que pide una sola cosa clara. También le explica sus respuestas y le ayuda a prepararse para las llamadas y la visita del ajustador.',
-    start: 'Empezar', watch: 'Demo',
+    start: 'Empezar', watch: 'Demo', skip: 'Saltar',
     honest: 'Información general de fuentes públicas, no es asesoría legal ni de seguros.',
     demoTitle: 'El Escritorio, escribiendo una carta',
     demoSr: 'Un ejemplo: a alguien su aseguradora le ofreció $42,300 frente a un presupuesto de contratista de $96,000. Responde cuatro preguntas con unos toques, y Next Step escribe una carta breve, en inglés, que pide explicar partida por partida cómo se calculó la oferta.',
@@ -40,9 +40,9 @@
   }
   if (window.nsCount) window.nsCount('visit');
   var lb = document.getElementById('langBtn'), tb = document.getElementById('themeBtn');
-  if (lb) { lb.textContent = W.langOther; lb.setAttribute('lang', LANG === 'es' ? 'en' : 'es'); lb.addEventListener('click', function () { window.nsLang.set(LANG === 'es' ? 'en' : 'es'); }); }
+  if (lb) { lb.hidden = false; lb.textContent = W.langOther; lb.setAttribute('lang', LANG === 'es' ? 'en' : 'es'); lb.addEventListener('click', function () { window.nsLang.set(LANG === 'es' ? 'en' : 'es'); }); }
   function themeLabel() { var d = window.nsTheme && window.nsTheme.current() === 'dark'; tb.setAttribute('aria-pressed', d ? 'true' : 'false'); tb.setAttribute('aria-label', d ? W.light : W.dark); tb.title = d ? W.light : W.dark; }
-  if (tb) { themeLabel(); tb.addEventListener('click', function () { window.nsTheme.toggle(); themeLabel(); }); }
+  if (tb) { tb.hidden = false; themeLabel(); tb.addEventListener('click', function () { window.nsTheme.toggle(); themeLabel(); }); }
 
   var dk = document.getElementById('dk'), thread = document.getElementById('dkThread'), input = document.getElementById('dkIn'), paper = document.getElementById('dkPaper'), sheet = document.getElementById('dkSheet');
   if (!thread) return;

@@ -19,8 +19,10 @@ const tap = (p, i) => p.locator('.choices:not(.done) .choice').nth(i).click();
 async function letter(p, es) { await tap(p, 0); await tap(p, 2); await tap(p, 0); await tap(p, 0); await tap(p, 0); await p.waitForSelector('#letter p.subj', { state: 'attached', timeout: 90000 }); await p.waitForTimeout(1500); }
 
 // landing
-let p = await open({}, '/'); const first = await p.evaluate(() => [...document.querySelectorAll('.art svg [data-id]')].every((e) => !e.style.strokeDasharray && e.style.visibility !== 'hidden'));
-await p.screenshot({ path: out + '/landing-first-paint-1440.png' }); ok(first, 'landing: drawing complete at first paint');
+let p = await open({}, '/'); const first = await p.evaluate(() => { const v = document.getElementById('film'); return !!v && v.poster.endsWith('/hero/start.jpg') && !document.querySelector('.art'); });
+await p.screenshot({ path: out + '/landing-first-paint-1440.png' }); ok(first, 'landing: the film shows its first frame at first paint, no drawing');
+const played = await p.waitForFunction(() => ['playing', 'rested'].includes(document.documentElement.dataset.film), null, { timeout: 15000 }).then(() => true, () => false);
+ok(played, 'landing: the film plays on the deployed site (' + await p.evaluate(() => document.documentElement.dataset.film) + ')');
 await p.waitForTimeout(800); ok(p.counts.length === 1 && p.counts[0] === 204, 'landing: one count sent, answered 204 (' + p.counts + ')');
 ok(p.bad.length === 0, 'landing: no console errors under the live policy ' + p.bad.join('|'));
 const md = await p.evaluate(() => ({ og: document.querySelector('meta[property="og:image"]').content, canon: document.querySelector('link[rel=canonical]').href, robots: !!document.querySelector('meta[name=robots]') }));

@@ -18,15 +18,16 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A line drawing of a house frame being rebuilt, with the words: Every word to your insurer counts. Get each one right.">
+<meta property="og:image:alt" content="A street of rebuilt homes at dusk above the ocean, with the words: Every word to your insurer counts. Get each one right.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Next Step: every exchange with your insurer after a wildfire">
 <meta name="twitter:description" content="A free tool that helps you communicate with your insurer after a California wildfire.">
 <meta name="twitter:image" content="https://next-step-2fg.pages.dev/og.png">
-<meta name="twitter:image:alt" content="A line drawing of a house frame being rebuilt, with the words: Every word to your insurer counts. Get each one right.">
+<meta name="twitter:image:alt" content="A street of rebuilt homes at dusk above the ocean, with the words: Every word to your insurer counts. Get each one right.">
 <script src="/theme.js"></script>
+<script src="/hero-boot.js"></script>
 <script src="/count.js"></script>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,53 +35,35 @@
 <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
-<header class="top wrap">
-  <a class="brand" href="/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 16.5h5.5V11H12V5.5h5"/></svg>Next Step</a>
-  <nav class="topnav">
-    <button type="button" class="toplink" id="langBtn" lang="es">Español</button>
-    <button type="button" class="iconbtn themebtn" id="themeBtn" aria-pressed="false" aria-label="Dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg></button>
-    <a class="toplink desk-link" href="/app/" data-t="openDesk">Open the Desk</a>
-  </nav>
+<header class="hero">
+  <picture>
+    <source media="(max-aspect-ratio: 4/5)" srcset="/hero/end-phone.jpg" width="1080" height="1920">
+    <img class="film" src="/hero/end.jpg" alt="" width="1920" height="1080" decoding="async">
+  </picture>
+  <video class="film" id="film" muted playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+  <div class="top">
+    <a class="brand" href="/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 16.5h5.5V11H12V5.5h5"/></svg>Next Step</a>
+    <nav class="topnav">
+      <a class="toplink" href="#demo" id="watchBtn" data-t="watch">Demo</a>
+      <button type="button" class="toplink" id="langBtn" lang="es" hidden>Español</button>
+      <button type="button" class="iconbtn themebtn" id="themeBtn" aria-pressed="false" aria-label="Dark mode" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg></button>
+      <a class="toplink desk-link" href="/app/" data-t="openDesk">Open the Desk</a>
+    </nav>
+  </div>
+  <div class="words">
+    <h1 data-t="h1">Every word to your insurer counts. Get each one right.</h1>
+    <p class="lede-big" data-t="lede1">A free tool that helps you communicate with your insurer after a California wildfire.</p>
+    <div class="cta">
+      <a class="btn" id="startBtn" href="/app/" data-t="start">Start</a>
+    </div>
+  </div>
+  <button type="button" class="skip" id="skip" data-t="skip" hidden>Skip</button>
 </header>
+<p class="honest wrap" data-t="honest">General information from public sources, not legal or insurance advice.</p>
 
 <main>
-  <section class="hero wrap">
-    <div class="hero-text">
-      <h1 data-t="h1">Every word to your insurer counts. Get each one right.</h1>
-      <p class="lede lede-big" data-t="lede1">A free tool that helps you communicate with your insurer after a California wildfire.</p>
-      <p class="lede" data-t="lede2">Start with a letter: answer a few questions and get a finished letter that asks for one clear thing. It also explains their replies and helps you prepare for calls and the adjuster’s visit.</p>
-      <div class="cta">
-        <a class="btn" id="startBtn" href="/app/" data-t="start">Start</a>
-        <a class="btn ghost" href="#demo" id="watchBtn" data-t="watch">Demo</a>
-      </div>
-      <p class="honest" data-t="honest">General information from public sources, not legal or insurance advice.</p>
-    </div>
-    <figure class="art" aria-hidden="true">
-      <svg viewBox="16 88 448 214" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path data-id="ground" d="M24 250H456"/>
-        <path data-id="path" d="M278 262C274 274 260 286 238 296M322 262C326 274 342 286 368 296"/>
-        <path data-id="plates" d="M390 156H210M390 160H210"/>
-        <path data-id="post-r" d="M388 250V160"/>
-        <path data-id="studs" d="M234 250V160M256 250V160M278 250V160M322 250V160M366 250V160"/>
-        <path data-id="door" d="M278 196H322M278 192H322M300 192V160"/>
-        <path data-id="window" d="M322 186H366M322 214H366M344 186V160M344 214V250"/>
-        <path data-id="roof" d="M200 158L300 98L400 158"/>
-        <path data-id="truss" d="M300 98V156M300 156L250 127M300 156L350 127"/>
-        <path data-id="post-l" d="M212 250V160"/>
-        <path data-id="steps" d="M280 250V256H276V262H324V256H320V250M280 256H320"/>
-        <g data-id="flag"><path d="M103 220V186H91V194H103"/></g>
-        <path data-id="mailpost" d="M119 250V224M112 250H126"/>
-        <path data-id="mailbox" class="fill" d="M98 224V211C98 205.5 102.5 202 108 202H130C135.5 202 140 205.5 140 211V224Z"/>
-        <path data-id="maildoor" d="M106 215H119"/>
-        <path data-id="stakes" d="M442 250V204"/>
-        <path data-id="trunk" d="M430 250V200"/>
-        <path data-id="tie" d="M430 214H442"/>
-        <path data-id="leaf1" d="M430 206C420 202 414 192 416 182C424 186 430 194 430 206Z"/>
-        <path data-id="leaf2" d="M430 196C440 190 446 180 444 168C436 174 430 184 430 196Z"/>
-        <path data-id="leaf3" d="M430 186C426 176 426 166 432 158C436 166 434 178 430 186Z"/>
-      </svg>
-    </figure>
-    <script src="/rebuild.js"></script>
+  <section class="intro wrap">
+    <p class="lede" data-t="lede2">Start with a letter: answer a few questions and get a finished letter that asks for one clear thing. It also explains their replies and helps you prepare for calls and the adjuster’s visit.</p>
   </section>
 
   <section class="demo wrap" id="demo" aria-labelledby="demoTitle">
@@ -131,5 +114,6 @@
   <p data-t="foot3" hidden></p>
 </footer>
 <script src="/landing.js"></script>
+<script src="/hero.js"></script>
 </body>
 </html>
