@@ -827,6 +827,10 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
 // 30. landing intro: says what the tool is at a glance, letter first; Demo; one honesty line under the buttons
 {
   p = await page({}, '/');
+  // the theme button shows what a tap gives, and switches back and forth, remembered
+  const look = () => p.evaluate(() => [document.documentElement.dataset.theme || 'light', [...document.querySelectorAll('#themeBtn svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class')).join(), document.getElementById('themeBtn').getAttribute('aria-label'), getComputedStyle(document.body).backgroundColor].join(' '));
+  const th = [await look()]; await p.click('#themeBtn'); th.push(await look()); await p.click('#themeBtn'); th.push(await look());
+  ok(th[0] === 'light moon Dark mode rgb(244, 241, 234)' && th[1] === 'dark sun Light mode rgb(26, 23, 20)' && th[2] === th[0], 'landing: the theme button switches the page, its icon and its name, there and back ' + JSON.stringify(th));
   const big = p.locator('.hero .lede-big');
   ok((await big.innerText()) === 'A free tool that helps you communicate with your insurer after a California natural disaster.', 'landing intro: the first line under the headline names the tool');
   // on the film the full-strength colour is the headline's white, not the page's ink
