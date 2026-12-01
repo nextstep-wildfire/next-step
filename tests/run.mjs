@@ -23,13 +23,24 @@ const SOURCES = JSON.parse(fs.readFileSync(new URL('../public/sources.json', imp
 const SRC_TEXT = Object.values(SOURCES).map((s) => s.notes).join(' ');
 const DESK = { width: 1440, height: 900 };
 const PHONE = { viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true };
+// The Desk asks "What happened?" first. Unless a test says which disaster (hazard), or wants the question itself
+// (hazard: null), it answers "A wildfire", so every older test runs the wildfire path as before.
 async function page(opts, path) {
-  const ctx = await browser.newContext(Object.assign({ viewport: DESK }, opts || {}));
+  opts = Object.assign({}, opts || {});
+  const hz = 'hazard' in opts ? opts.hazard : 'wildfire';
+  delete opts.hazard;
+  const ctx = await browser.newContext(Object.assign({ viewport: DESK }, opts));
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(base + (path || '/app/')); p.errs = errs;
-  if (!path || path.startsWith('/app')) await p.waitForSelector('.opening h1, .thread .m-a');
+  if (!path || path.startsWith('/app')) {
+    await p.waitForSelector('.opening h1, .thread .m-a');
+    if (hz) await answerHazard(p, hz);
+  }
   return p;
+}
+async function answerHazard(p, hz) {
+  if (await p.locator('.opening [data-hz]').count()) { await p.locator('.opening [data-hz="' + hz + '"]').click(); await p.waitForSelector('.opening h1, .thread .m-a'); }
 }
 const lastA = (p) => p.locator('.thread .m-a').last();
 const tap = async (p, text) => { await p.locator('.choices:not(.done) .choice', { hasText: text }).first().click(); };
@@ -341,7 +352,7 @@ await p.context().close();
   const req = new Request('http://x/api/chat', { method: 'POST', body: JSON.stringify({ mode: 'chat', stream: true, lang: 'en', messages: [{ role: 'user', content: 'Can FEMA help me with smoke damage?' }] }) });
   const resp = await core.handle(req, { ANTHROPIC_API_KEY: 'k' }, S); const txt = await resp.text(); globalThis.fetch = realFetch;
   ok(sent.stream === true && Array.isArray(sent.system) && sent.system[0].cache_control && sent.system[0].cache_control.type === 'ephemeral' && !sent.system[1].cache_control, 'paid path marks the fixed prefix for caching');
-  ok(Object.keys(S).filter((k) => !S[k].pending).every((k) => sent.system[0].text.includes('[' + k + '] ')), 'paid path sends all live notes so the prefix is identical every time');
+  ok(Object.keys(S).filter((k) => !S[k].pending && (S[k].hazards || ['wildfire']).includes('wildfire')).every((k) => sent.system[0].text.includes('[' + k + '] ')), 'paid path sends all live notes of the pack so the prefix is identical every time');
   ok(Object.keys(S).filter((k) => S[k].pending).every((k) => !sent.system[0].text.includes('[' + k + '] ') && !sent.system[0].text.includes(S[k].title)), 'a pending source (TAC, until approved) is never sent to the model');
   const evs = txt.split('\n\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^data: /, '')));
   const fin = evs[evs.length - 1];
@@ -794,7 +805,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
 {
   p = await page({}, '/');
   const big = p.locator('.hero .lede-big');
-  ok((await big.innerText()) === 'A free tool that helps you communicate with your insurer after a California wildfire.', 'landing intro: the first line under the headline names the tool');
+  ok((await big.innerText()) === 'A free tool that helps you communicate with your insurer after a disaster in California.', 'landing intro: the first line under the headline names the tool');
   // on the film the full-strength colour is the headline's white, not the page's ink
   const st = await big.evaluate((e) => { const c = getComputedStyle(e); return { color: c.color, size: parseFloat(c.fontSize), body: getComputedStyle(document.querySelector('.hero h1')).color }; });
   ok(st.color === st.body && st.size >= 21, 'landing intro: the first line is in the headline’s full-strength colour, not grey, at least 21px (' + st.size + 'px)');
@@ -943,7 +954,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   const ctx = await browser.newContext({ viewport: DESK }); await ctx.route('**/config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', headers: { 'content-security-policy': r.headers.get('content-security-policy') }, body: 'window.NS_CONFIG = { feedback: true };' }));
   const q = await ctx.newPage(); const bad = []; q.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); }); q.on('pageerror', (e) => bad.push(String(e))); q.on('requestfailed', (rq) => { if (!rq.url().startsWith('mailto:')) bad.push('failed ' + rq.url()); });
   await q.goto(base + '/'); await q.waitForSelector('#startBtn'); await q.waitForTimeout(500);
-  await q.goto(base + '/app/'); await q.waitForSelector('.opening h1');
+  await q.goto(base + '/app/'); await q.waitForSelector('.opening h1'); await answerHazard(q, 'wildfire');
   await toLetter(q); await q.click('#copyBtn'); await q.locator('#emailBtn').click();
   await Promise.all([q.waitForEvent('download'), q.click('#printBtn')]);
   await q.click('#tellBtn'); await q.fill('#tellIn', 'test'); process.env.FEEDBACK = 'on'; await q.click('#tellSend'); await q.waitForTimeout(500); delete process.env.FEEDBACK;
@@ -1116,6 +1127,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(counts.length === 1, 'counts: a reload in the same tab is not a second visit');
   await p.goto(base + '/app/'); await p.waitForSelector('.opening h1'); await p.waitForTimeout(400);
   ok(counts.length === 2 && counts[1].blobs[0] === 'desk', 'counts: opening the Desk is one count');
+  await answerHazard(p, 'wildfire');
   await toLetter(p);
   await p.click('#copyBtn'); await p.waitForTimeout(300);
   ok(counts.length === 3 && counts[2].blobs.join() === 'copy,en,letter', 'counts: a copied letter is one count: ' + (counts[2] && counts[2].blobs.join()));
@@ -1197,6 +1209,179 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(r3.status === 200 && sent.u === 'https://hook.test/x' && sent.b.message.length === 1000 && sent.b.where === 'chat' && !JSON.stringify(sent.b).includes('ssn'), 'tell us server: forwards to the one webhook, 1000 characters at most, only known fields');
   ok((await ev.handleFeedback(fr({ text: 'hi' }), { FEEDBACK_WEBHOOK: 'https://hook.test/x' }, async () => ({ ok: false }))).status === 502, 'tell us server: if the inbox fails, it says so rather than pretending');
   delete process.env.FEEDBACK;
+}
+
+// California natural disasters: one pack per disaster on the shared core. Nothing from one pack reaches another.
+{
+  const core = await import('../lib/core.js');
+  const HZ = await import('../lib/hazards.js');
+  const S = SOURCES;
+  const PACKS = ['earthquake', 'storm', 'flood', 'mudslide'];
+  const ALLHZ = ['wildfire'].concat(PACKS, ['other', 'outside']);
+  const WF_WORD = /wildfire|incendio forestal|incendios forestales/i;
+  // A wildfire may be named only as the cause of a mud or debris flow, which the state and FEMA pages say themselves.
+  const NO_WILDFIRE_WORD = { test: (t) => String(t).split(/(?<=[.!?;])\s+|\n/).some((x) => WF_WORD.test(x) && !/mud|flow|lodo|flujo|debris|escombros|deslizamiento/i.test(x)) };
+  const wfIds = Object.keys(S).filter((k) => (S[k].hazards || ['wildfire']).includes('wildfire') && !(S[k].hazards || []).some((h) => h !== 'wildfire'));
+  const notesOf = (P) => Object.keys(P).map((k) => '[' + k + '] ' + P[k].notes).join('\n');
+
+  // sources: every new source is in the research files; every pack's notes are free of the other side's facts
+  const research = ['earthquake', 'storm', 'flood', 'mudslide'].map((n) => fs.readFileSync(new URL('../docs/disasters/' + n + '.md', import.meta.url), 'utf8')).join('\n');
+  const newIds = Object.keys(S).filter((k) => !(S[k].hazards || ['wildfire']).includes('wildfire'));
+  ok(newIds.length >= 16 && newIds.every((k) => research.includes(S[k].url)), 'sources: every disaster source is a page listed in docs/disasters (' + newIds.join(',') + ')');
+  ok(newIds.every((k) => (S[k].notes.match(/\b1-\d{3}-\d{3}-\d{4}\b/g) || []).every((n) => research.includes(n) || research.includes(n.slice(2)))), 'sources: every phone number in a disaster source is in the research');
+  ok(Object.keys(HZ.packSources(S, 'wildfire')).join() === Object.keys(S).filter((k) => +k <= 25).join(), 'packs: wildfire sees exactly the original 25 sources');
+  for (const h of PACKS) {
+    const P = HZ.packSources(S, h);
+    ok(!HZ.WILDFIRE_ONLY.test(notesOf(P)) && !Object.keys(P).some((k) => wfIds.includes(k)), 'packs: ' + h + ' notes carry no wildfire-only fact or source (' + Object.keys(P).join(',') + ')');
+  }
+  ok(!HZ.NOT_WILDFIRE.test(notesOf(HZ.packSources(S, 'wildfire'))), 'packs: wildfire notes carry no other disaster’s rule');
+  ok(['other', 'outside'].every((h) => Object.keys(HZ.packSources(S, h)).join() === '25'), 'packs: without checked sources, the only note is the 988 crisis line');
+  ok(HZ.hazardOf(undefined) === 'wildfire' && HZ.hazardOf('tsunami') === 'wildfire' && HZ.hazardOf('flood') === 'flood', 'packs: no hazard (an older page) or an unknown one is wildfire, as before');
+
+  // prompts: the pack's own words; no wildfire anywhere outside the wildfire pack (the mudslide rule aside)
+  for (const h of ALLHZ.slice(1)) {
+    for (const lang of ['en', 'es']) {
+      const chatP = core.chatSystemPrompt(HZ.packSources(S, h), { lang, hazard: h });
+      const others = [core.letterSystemPrompt({ hazard: h }), core.explainSystemPrompt(lang, h), core.sheetSystemPrompt({ kind: 'call', hazard: h }), core.sheetSystemPrompt({ kind: 'visit', hazard: h, role: 'rent', home: 'lost' }), core.reviseSystemPrompt('x', h), core.glossSystemPrompt(h)].join('\n');
+      ok(!HZ.WILDFIRE_ONLY.test(chatP) && !HZ.WILDFIRE_ONLY.test(others) && !NO_WILDFIRE_WORD.test(others) && !NO_WILDFIRE_WORD.test(chatP), 'prompts: ' + h + ' ' + lang + ': no wildfire fact or word in any exchange’s prompt');
+    }
+    ok(!/smoke/.test(core.explainSystemPrompt('en', h)) && core.parseExplain('x\nPICK: smoke a1', h).sit === 'other', 'prompts: ' + h + ': reading a message never picks the smoke and ash situation');
+  }
+  ok(/General help ONLY|GENERAL HELP ONLY/.test(core.chatSystemPrompt(HZ.packSources(S, 'other'), { lang: 'en', hazard: 'other' })) && /OUTSIDE California/.test(core.chatSystemPrompt(HZ.packSources(S, 'outside'), { lang: 'en', hazard: 'outside' })), 'prompts: general help only without checked sources; outside California says so');
+  ok(!/California Department of Insurance at 1-800/.test(core.chatSystemPrompt(HZ.packSources(S, 'flood'), { lang: 'en', hazard: 'flood' })) && /never send a flood policy dispute to the California Department of Insurance/.test(core.chatSystemPrompt(HZ.packSources(S, 'flood'), { lang: 'en', hazard: 'flood' })), 'prompts: flood never points an NFIP dispute to the state hotline');
+
+  // finished answers: the guard on every pack, in both languages
+  const MIX = { en: 'Ask your insurer in writing for the policy wording. Your insurer must acknowledge a claim within 15 days of notice. If you ask, your insurer must advance four months of living expenses. Smoke and ash damage must be investigated. The deductible is 15% of the dwelling limit. You have a right to 30% of your contents limit, up to $250,000.', es: 'Pida a su aseguradora por escrito el texto de la póliza. Su aseguradora debe acusar recibo dentro de los quince días siguientes al aviso. Tiene derecho a un adelanto de cuatro meses de gastos de vida. Los daños por humo y ceniza deben investigarse. El deducible es el 15 % del límite.' };
+  for (const h of ALLHZ.slice(1)) for (const lang of ['en', 'es']) {
+    const out = core.packAnswer(MIX[lang], h, lang, HZ.packSources(S, h), '');
+    const gen = HZ.isGeneral(h);
+    ok(!HZ.WILDFIRE_ONLY.test(out) && !/\d/.test(out.replace(/\b(911|988)\b/g, '')) && /(policy wording|texto de la póliza)/.test(out) && (!gen || out.startsWith(HZ.generalLead(h, lang))), 'answers: ' + h + ' ' + lang + ': wildfire facts and unknown numbers are dropped, general help kept' + (gen ? ', under the general line' : ''));
+  }
+  ok(core.packAnswer('Report damage as soon as possible [26]. CEA homeowners policies include the first $1,500 for emergency repairs [26]. You have 15 days.', 'earthquake', 'en', HZ.packSources(S, 'earthquake'), '') === 'Report damage as soon as possible [26]. CEA homeowners policies include the first $1,500 for emergency repairs [26].', 'answers: a sourced number stays; a number only inside a longer one ($1,500 is not 15) is dropped');
+  ok(core.packAnswer('My insurer said 21 days. That is what they wrote.', 'storm', 'en', HZ.packSources(S, 'storm'), 'They told me 21 days.') === 'My insurer said 21 days. That is what they wrote.', 'answers: a number the person gave may be repeated back');
+  ok(core.packAnswer('Your insurer must acknowledge a claim within 15 days of notice [10]. You can appeal to FEMA within 60 calendar days. The NFIP covers mudflow. Ask in writing.', 'wildfire', 'en', HZ.packSources(S, 'wildfire'), '') === 'Your insurer must acknowledge a claim within 15 days of notice [10]. Ask in writing.', 'answers: wildfire keeps its own rules and drops another disaster’s');
+  ok(HZ.generalOnly('You must file within 60 days. Keep receipts. Llame al 911 si hay peligro. Su póliza cubre esto. Tome fotos.') === 'Keep receipts. Llame al 911 si hay peligro. Tome fotos.', 'answers: general help drops deadlines, musts and coverage, keeps 911 and plain steps');
+
+  // the server, every pack, both languages, streamed and not: what reaches the person
+  const post = async (body) => { const r = await fetch(base + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return r.headers.get('content-type').includes('event-stream') ? (await r.text()).split('\n\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^data: /, ''))) : r.json(); };
+  for (const h of ALLHZ.slice(1)) for (const lang of ['en', 'es']) {
+    const j = await post({ mode: 'chat', lang, hazard: h, messages: [{ role: 'user', content: 'what now' }] });
+    const ev = await post({ mode: 'chat', stream: true, lang, hazard: h, messages: [{ role: 'user', content: 'what now' }] });
+    const shown = ev.map((e) => e.t || e.text || '').join(' ');
+    const cites = (j.text.match(/\[(\d+)\]/g) || []).map((x) => x.slice(1, -1));
+    ok(!HZ.WILDFIRE_ONLY.test(j.text + shown) && cites.every((c) => HZ.packSources(S, h)[c]) && j.action && j.action.arg !== 'smoke' && (!HZ.isGeneral(h) || (j.text.startsWith(HZ.generalLead(h, lang)) && !/\d/.test(j.text) && !/\d/.test(shown))), 'server: ' + h + ' ' + lang + ': the answer, and every streamed piece, has only the pack’s facts' + (HZ.isGeneral(h) ? ' (general help, no numbers)' : ''));
+  }
+  const wl = await post({ mode: 'chat', lang: 'en', messages: [{ role: 'user', content: 'LEAKTEST' }] });
+  ok(!HZ.NOT_WILDFIRE.test(wl.text) && /15 days of notice/.test(wl.text), 'server: wildfire (no hazard sent, as before) drops a flood or earthquake rule and keeps its own');
+  for (const h of ALLHZ) {
+    const n = calls.length;
+    await post({ mode: 'letter', lang: 'en', hazard: h, ask: 'Please send me a written update.', notes: '' });
+    await post({ mode: 'sheet', lang: 'es', hazard: h, kind: 'visit', notes: 'Roof.' });
+    await post({ mode: 'explain', lang: 'en', hazard: h, paste: 'We are offering $41,200.' });
+    const sys = calls.slice(n).map((c) => c.sys).join('\n');
+    ok(h === 'wildfire' ? /wildfire survivor/.test(sys) && /after a California wildfire/.test(sys) : sys.includes(HZ.PACKS[h].who) && sys.includes(HZ.PACKS[h].after) && !NO_WILDFIRE_WORD.test(sys) && !/smoke/i.test(sys), 'server: ' + h + ': the letter, sheet and message prompts name this disaster and nothing else');
+  }
+
+  // the Desk, as a first-time user: "What happened?" first, once, as taps
+  p = await page({ hazard: null });
+  ok((await p.locator('.opening h1').innerText()) === 'What happened?' && (await p.locator('.opening [data-hz]').allInnerTexts()).join('|') === 'A wildfire|An earthquake|Wind or a storm|A flood|A mudslide or debris flow|Something else|It happened outside California', 'question: the Desk first asks What happened?, with seven taps');
+  const n0 = calls.length;
+  await p.fill('#composerIn', 'my roof is gone'); await p.click('#send'); await p.waitForTimeout(300);
+  ok(calls.length === n0 && /tap what happened/.test(await p.locator('#toast').innerText()) && (await p.inputValue('#composerIn')) === 'my roof is gone', 'question: typing first keeps the words and asks for the tap; nothing is sent');
+  ok((await contrastScan(p)).every((x) => x.r >= 4.5), 'question: every text passes AA contrast');
+  await p.locator('[data-hz="earthquake"]').click();
+  ok((await p.locator('.opening h1').innerText()) === 'What’s happening with your insurer?' && (await p.locator('.hz-line span').innerText()) === 'An earthquake', 'question: then the usual opening, with the answer shown and a Change link');
+  await p.click('#newChat'); await p.reload(); await p.waitForSelector('.opening h1');
+  ok((await p.locator('.hz-line span').innerText()) === 'An earthquake' && await p.locator('[data-hz]').count() === 0, 'question: asked once; a new chat and a reload keep the answer');
+  await p.locator('[data-hz-change]').click();
+  ok(await p.locator('[data-hz]').count() === 7, 'question: Change asks it again');
+  await p.locator('[data-hz="other"]').click();
+  ok(/General help\. Rules depend on your policy\./.test(await p.locator('.opening').innerText()), 'question: Something else says it is general help');
+  await p.locator('[data-hz-change]').click(); await p.locator('[data-hz="outside"]').click();
+  ok(/The rules here are for California\. General help\. Rules depend on your policy\./.test(await p.locator('.opening').innerText()) && /not a formal legal notice/.test(await p.locator('.paperfine').textContent()), 'question: outside California says the rules are for California, and the paper says the letter is not a formal legal notice');
+  await p.context().close();
+  p = await page({ hazard: null, locale: 'es-MX' });
+  ok((await p.locator('.opening h1').innerText()) === '¿Qué pasó?' && (await p.locator('.opening [data-hz]').allInnerTexts()).join('|') === 'Un incendio forestal|Un terremoto|Viento o una tormenta|Una inundación|Un deslizamiento de lodo o de escombros|Otra cosa|Pasó fuera de California', 'question in Spanish: ¿Qué pasó?, with the seven taps');
+  await p.context().close();
+  p = await page({ hazard: null }, '/app/#/start/letter');
+  ok(await p.locator('[data-hz]').count() === 7 && await p.locator('.m-u').count() === 0, 'question: a Start link waits for the answer');
+  await p.locator('[data-hz="flood"]').click(); await p.waitForSelector('.m-u');
+  ok((await p.locator('.m-u').first().innerText()) === 'They pushed back on my claim', 'question: then the Start link goes on where it was going');
+  await p.context().close();
+  p = await page({ hazard: null }, '/app/#/steps');
+  ok(await p.locator('#page').isHidden() && await p.locator('[data-hz]').count() === 7, 'question: the steps wait for the answer too');
+  await p.locator('[data-hz="storm"]').click(); await p.waitForSelector('#page .stages');
+  ok(/wind or storm claim/.test(await p.locator('#page .lead').innerText()), 'question: then the steps for that disaster open');
+  await p.context().close();
+
+  // every exchange, every disaster, both languages: chat, letter, their message, call, visit, steps, phone lines
+  const urlsOf = (h) => new Set(Object.values(HZ.packSources(S, h)).map((s) => s.url));
+  const extLinks = (q) => q.$$eval('#thread a[href^="http"], #page a[href^="http"], #paperwrap a[href^="http"]', (as) => as.map((a) => a.href));
+  const pick = async (q, i = 0) => { await q.locator('.choices:not(.done) .choice').nth(i).click(); };
+  for (const h of ALLHZ) for (const lang of ['en', 'es']) {
+    const opt = lang === 'es' ? { hazard: h, locale: 'es-MX' } : { hazard: h };
+    const urls = urlsOf(h), seen = [], links = [];
+    const grab = async (q, sel) => { seen.push(await q.locator(sel).innerText()); links.push(...await extLinks(q)); };
+    // chat
+    let q = await page(opt);
+    await send(q, 'what now'); await q.waitForFunction(() => document.querySelectorAll('.thread .m-a').length >= 1 && !document.body.classList.contains('busy'));
+    await q.waitForTimeout(200); await grab(q, '#thread');
+    const answer = await q.locator('.thread .m-a').first().innerText();
+    // the letter, by tapping
+    await q.click('#newChat'); await q.locator('.opening .choice[data-open="push"]').click(); await pick(q, 2); await pick(q, 0); await pick(q, 0);
+    await q.waitForSelector('#composerIn[placeholder]'); await send(q, 'My adjuster has not answered for 7 weeks.');
+    await q.waitForSelector('#letter p.subj', { state: 'attached' }); await q.waitForSelector('.choices:not(.done) .choice[data-v="another"]');
+    await grab(q, '#thread'); seen.push(await q.locator('#letter').innerText(), await q.locator('#esCopy').innerText().catch(() => ''), await q.locator('.paperfine').textContent());
+    const finish = await q.locator('.thread .m-a').last().innerText();
+    // their message
+    await q.click('#newChat'); await q.locator('.opening .choice[data-open="msg"]').click();
+    await send(q, 'Dear Policyholder, after review we are offering $41,200 for repairs per the adjuster estimate. Please sign and return the enclosed release by December 15.');
+    await q.waitForSelector('#explain', { state: 'visible' }); await grab(q, '#thread'); seen.push(await q.locator('#explain').innerText());
+    await q.context().close();
+    // the call and the visit
+    for (const kind of ['call', 'visit']) {
+      q = await page(opt, '/app/#/start/' + kind);
+      await pick(q, 0); await pick(q, 0); if (kind === 'call') await pick(q, 0);
+      await q.waitForSelector('#composerIn[placeholder]'); await send(q, 'The roof and the kitchen.');
+      await q.waitForSelector('#sheetDoc', { state: 'visible' }); await grab(q, '#sheetDoc'); await grab(q, '#thread');
+      await q.context().close();
+    }
+    // the steps and the phone lines
+    q = await page(opt, '/app/#/steps'); await q.waitForSelector('#page .stages'); await grab(q, '#page');
+    await q.goto(base + '/app/#/phones'); await q.waitForSelector('#page .lines'); await grab(q, '#page');
+    const nums = await q.$$eval('#page a[href^="tel:"]', (a) => a.map((x) => x.textContent.trim()));
+    ok(q.errs.length === 0, 'every exchange: ' + h + ' ' + lang + ': no page errors ' + q.errs.join('|'));
+    await q.context().close();
+    const all = seen.join('\n');
+    const label = h + ' ' + lang + ': ';
+    ok(links.length > 0 || HZ.isGeneral(h) ? links.every((u) => urls.has(u)) : false, 'every exchange: ' + label + 'every source link is in this disaster’s pack (' + links.length + ' links)');
+    ok(nums.length >= 1 && nums.every((n) => notesOf(HZ.packSources(S, h)).includes(n)), 'every exchange: ' + label + 'every phone line is in this pack’s sources: ' + nums.join(', '));
+    if (h === 'wildfire') {
+      ok(!HZ.NOT_WILDFIRE.test(all) && /1-800-927-4357/.test(finish), 'every exchange: ' + label + 'no other disaster’s rule anywhere; the letter ends with the state hotline as before');
+    } else {
+      ok(!HZ.WILDFIRE_ONLY.test(all) && !NO_WILDFIRE_WORD.test(all), 'every exchange: ' + label + 'no wildfire rule, deadline, amount or smoke and ash line anywhere, and wildfire named only as the cause of a mudflow');
+    }
+    if (HZ.isGeneral(h)) {
+      const lead = HZ.generalLead(h, lang);
+      ok(answer.startsWith(lead) && !/\d/.test(answer) && nums.join() === '988' && !/1-800/.test(finish) && /(General guidance|Orientación general)/.test(all), 'every exchange: ' + label + 'general help only: the fixed line first, no numbers, no insurance phone line, steps marked general');
+    }
+    if (h === 'outside') ok(/(not a formal legal notice|no es un aviso legal formal)/.test(finish) && /(not a formal legal notice|no es un aviso legal formal)/.test(all), 'every exchange: ' + label + 'the letter says it is not a formal legal notice, in the chat and on the paper');
+    if (h === 'flood') ok(/FEMA/.test(finish) && !/1-800-927-4357/.test(finish), 'every exchange: ' + label + 'a flood letter points to the FEMA appeal, not the state hotline');
+  }
+
+  // the basic letter (when the assistant is paused) names the right disaster, in both languages
+  for (const h of ALLHZ) for (const lang of ['en', 'es']) {
+    const q = await page(lang === 'es' ? { hazard: h, locale: 'es-MX' } : { hazard: h });
+    await q.locator('.opening .choice[data-open="push"]').click(); await pick(q, 2); await pick(q, 0); await pick(q, 0);
+    await q.waitForSelector('#composerIn[placeholder]');
+    process.env.MOCK = 'quota'; await send(q, 'No answer for 7 weeks.');
+    await q.locator('.choices:not(.done) .choice[data-v="basic"]').click(); delete process.env.MOCK;
+    await q.waitForSelector('#letter p.subj', { state: 'attached' });
+    const L = await q.evaluate(() => window.__desk.state().chat), W = { wildfire: 'California wildfire', earthquake: 'earthquake in California', storm: 'wind or a storm in California', flood: 'flood in California', mudslide: 'mudslide or debris flow in California', other: 'disaster in California', outside: 'damaged in a disaster.' }[h];
+    const es = (L.letterEs || []).join(' ');
+    ok(L.letter.includes(W) && (h === 'wildfire' || !NO_WILDFIRE_WORD.test(L.letter)) && (lang === 'en' || (h === 'wildfire' ? /incendio forestal/.test(es) : !/incendio/.test(es))), 'basic letter: ' + h + ' ' + lang + ': names this disaster, and no other');
+    await q.context().close();
+  }
 }
 
 await browser.close(); server.close();

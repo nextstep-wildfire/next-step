@@ -3,140 +3,221 @@
   "label": "CDI bulletin 2025-2",
   "url": "https://www.insurance.ca.gov/0250-insurers/0300-insurers/0200-bulletins/bulletin-notices-commiss-opinion/upload/Bulletin-2025-2-Wildfire-Consumer-Protections-and-Advanced-Payments.pdf",
   "title": "California Department of Insurance, Bulletin 2025-2, wildfire consumer protections",
-  "notes": "For a covered total loss in a state of emergency: if you ask, your insurer must advance at least four months of additional living expenses (ALE), with more paid on proof afterward. The FAIR Plan uses the term Fair Rental Value with the same four-month advance. For a furnished primary home that is a total loss, insurers must offer a contents payment of at least 30% of the dwelling limit, up to $250,000, without an itemized inventory; you can claim more later up to your contents limit. ALE lasts at least 24 months after a state of emergency, plus 12 months if rebuilding is delayed by circumstances beyond your control, plus six-month extensions for good cause, though dollar limits in the policy may run out first. If you rebuild or buy elsewhere you are owed the benefits you would have received rebuilding at the original site, capped at the cost to rebuild there, and the insurer cannot deduct land value. You have at least 36 months from the first actual cash value payment to collect full replacement cost, with six-month extensions for good cause. If the dwelling limit is not enough to rebuild, you may combine dwelling and other-structure limits up to the aggregate limit. After a total loss the insurer must offer to renew for at least the next two renewal periods."
+  "notes": "For a covered total loss in a state of emergency: if you ask, your insurer must advance at least four months of additional living expenses (ALE), with more paid on proof afterward. The FAIR Plan uses the term Fair Rental Value with the same four-month advance. For a furnished primary home that is a total loss, insurers must offer a contents payment of at least 30% of the dwelling limit, up to $250,000, without an itemized inventory; you can claim more later up to your contents limit. ALE lasts at least 24 months after a state of emergency, plus 12 months if rebuilding is delayed by circumstances beyond your control, plus six-month extensions for good cause, though dollar limits in the policy may run out first. If you rebuild or buy elsewhere you are owed the benefits you would have received rebuilding at the original site, capped at the cost to rebuild there, and the insurer cannot deduct land value. You have at least 36 months from the first actual cash value payment to collect full replacement cost, with six-month extensions for good cause. If the dwelling limit is not enough to rebuild, you may combine dwelling and other-structure limits up to the aggregate limit. After a total loss the insurer must offer to renew for at least the next two renewal periods.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "2": {
   "label": "CDI wildfire page",
   "url": "https://www.insurance.ca.gov/01-consumers/140-catastrophes/WildfireResources.cfm",
   "title": "California Department of Insurance, wildfire resources",
-  "notes": "Start by contacting your insurance company or agent and work with your adjuster toward a settlement you believe is fair and matches your coverage. If you are considering a public adjuster, take your time and check that the person is licensed and in good standing. The department has a tool to search for a residential policy after a declared disaster. A one-year moratorium on non-renewals applies to wildfire-affected policyholders. For questions about your insurance or a dispute with your insurer, call the department hotline at 1-800-927-4357 or use its hotline chat. Local Assistance Centers offer in-person help."
+  "notes": "Start by contacting your insurance company or agent and work with your adjuster toward a settlement you believe is fair and matches your coverage. If you are considering a public adjuster, take your time and check that the person is licensed and in good standing. The department has a tool to search for a residential policy after a declared disaster. A one-year moratorium on non-renewals applies to wildfire-affected policyholders. For questions about your insurance or a dispute with your insurer, call the department hotline at 1-800-927-4357 or use its hotline chat. Local Assistance Centers offer in-person help.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "3": {
   "label": "CDI smoke damage order",
   "url": "https://www.insurance.ca.gov/0400-news/0100-press-releases/2025/release023-2025.cfm",
   "title": "California Department of Insurance press release on smoke damage claims, March 7, 2025",
-  "notes": "The Insurance Commissioner directed insurers to fully investigate all smoke damage claims and ensure fair payments, and not to deny them outright. People whose homes are uninhabitable, even without wildfire damage, could have coverage under ALE. For help call the department at 1-800-927-4357. To check a contractor’s license, the Contractors State License Board is at 1-800-321-2752 or cslb.ca.gov."
+  "notes": "The Insurance Commissioner directed insurers to fully investigate all smoke damage claims and ensure fair payments, and not to deny them outright. People whose homes are uninhabitable, even without wildfire damage, could have coverage under ALE. For help call the department at 1-800-927-4357. To check a contractor’s license, the Contractors State License Board is at 1-800-321-2752 or cslb.ca.gov.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "4": {
   "label": "FEMA",
   "url": "https://www.fema.gov/fact-sheet/fema-assistance-survivors-insurance-coverage",
   "title": "FEMA fact sheet, assistance for survivors with insurance coverage",
-  "notes": "If you have insurance and want FEMA disaster assistance, file a claim with your insurance company first. By law FEMA cannot duplicate benefits for losses insurance covers, so FEMA can only help with needs insurance does not cover. When you apply you must tell FEMA about all your insurance coverage. You can apply at DisasterAssistance.gov, with the FEMA app, or by calling 1-800-621-3362, and you can upload documents to your account."
+  "notes": "If you have insurance and want FEMA disaster assistance, file a claim with your insurance company first. By law FEMA cannot duplicate benefits for losses insurance covers, so FEMA can only help with needs insurance does not cover. When you apply you must tell FEMA about all your insurance coverage. You can apply at DisasterAssistance.gov, with the FEMA app, or by calling 1-800-621-3362, and you can upload documents to your account.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "5": {
   "label": "Cal OES",
   "url": "https://www.news.caloes.ca.gov/what-to-do-if-your-property-is-damaged-or-destroyed-in-a-wildfire",
   "title": "Cal OES, what to do if your property is damaged or destroyed in a wildfire",
-  "notes": "Contact your insurance company first, since insurance delivers the majority of financial help after disasters. For losses insurance does not cover, you can register for disaster assistance online at disasterassistance.gov, with the FEMA app, or by calling 800-621-3362."
+  "notes": "Contact your insurance company first, since insurance delivers the majority of financial help after disasters. For losses insurance does not cover, you can register for disaster assistance online at disasterassistance.gov, with the FEMA app, or by calling 800-621-3362.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "6": {
   "label": "CDI complaints",
   "url": "https://www.insurance.ca.gov/0400-news/0102-alerts/2025/Commissioner-Lara-Launches-Investigation.cfm",
   "title": "California Department of Insurance alert urging wildfire survivors to file formal complaints",
-  "notes": "The Insurance Commissioner urged wildfire survivors facing delayed payments, claim disputes, multiple adjusters, smoke damage problems or other issues to file a formal complaint with the department. The department said a formal complaint is needed for it to take action and advocate for consumers."
+  "notes": "The Insurance Commissioner urged wildfire survivors facing delayed payments, claim disputes, multiple adjusters, smoke damage problems or other issues to file a formal complaint with the department. The department said a formal complaint is needed for it to take action and advocate for consumers.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "7": {
   "label": "Consumer Federation of America",
   "url": "https://americasaves.org/media/5mylvrzw/ca-wildfires-one-pager-insurance.pdf",
   "title": "Consumer Federation of America, California wildfire insurance one-pager",
-  "notes": "Document the damage thoroughly with photos and videos, but only if it is safe. Do not enter unsafe areas. Keep damaged items until they have been documented."
+  "notes": "Document the damage thoroughly with photos and videos, but only if it is safe. Do not enter unsafe areas. Keep damaged items until they have been documented.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "8": {
   "label": "United Policyholders",
   "url": "https://uphelp.org/what-california-homeowners-should-know-about-filing-an-insurance-claim-for-fire-damage/",
   "title": "United Policyholders, filing an insurance claim for fire damage in California",
-  "notes": "Fires that damage but do not completely destroy a home create their own claim issues. Watch for hidden damage from water, smoke, ash and mold."
+  "notes": "Fires that damage but do not completely destroy a home create their own claim issues. Watch for hidden damage from water, smoke, ash and mold.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "9": {
   "label": "CDI SB 495 release",
   "url": "https://www.insurance.ca.gov/0400-news/0100-press-releases/2025/release067-2025.cfm",
   "title": "California Department of Insurance press release on SB 495, contents payments without a list",
-  "notes": "Beginning January 2026, when a policyholder has a total loss in a declared emergency, insurance companies are required to pay 60 percent of personal property (contents) coverage limits, up to $350,000, without requiring a detailed inventory. Consumers can call 1-800-927-4357 with questions or use the department website or online chat."
+  "notes": "Beginning January 2026, when a policyholder has a total loss in a declared emergency, insurance companies are required to pay 60 percent of personal property (contents) coverage limits, up to $350,000, without requiring a detailed inventory. Consumers can call 1-800-927-4357 with questions or use the department website or online chat.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "10": {
   "label": "CDI claim rights",
   "url": "https://www.insurance.ca.gov/flipbook/AutoAccident/15",
   "title": "California Department of Insurance, your rights under the Fair Claims Settlement Practices Regulations",
-  "notes": "Under California’s Fair Claims Settlement Practices Regulations, an insurer must acknowledge a claim within 15 calendar days and begin investigating, and must accept or deny the claim no later than 40 days after receiving proof of claim. The department’s booklet is written for auto claims, but it describes the duties these regulations place on insurers generally."
+  "notes": "Under California’s Fair Claims Settlement Practices Regulations, an insurer must acknowledge a claim within 15 calendar days and begin investigating, and must accept or deny the claim no later than 40 days after receiving proof of claim. The department’s booklet is written for auto claims, but it describes the duties these regulations place on insurers generally.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "11": {
   "label": "CDI living expenses",
   "url": "https://www.insurance.ca.gov/0400-news/0102-alerts/2025/Insurance-coverage-for-additional-living.cfm",
   "title": "California Department of Insurance, insurance coverage for additional living expenses if the home is not habitable due to a wildfire",
-  "notes": "Additional living expense (ALE), also called loss of use or fair rental value, covers extra costs when a home is not safe to live in because of a covered peril such as wildfire. Keep bills and receipts for relocation costs such as hotel, clothing and food. Most renters insurance policies cover ALE only until you can move back or have had a reasonable time to find a rental elsewhere, whichever is less, so renters may not get the full length of time that homeowners get. Even a home with no damage may qualify if hazards make it unsafe and the policy provides ALE. For smoke and ash toxins from neighboring properties, the policyholder may need to show the home is uninhabitable, and the insurer should investigate and test."
+  "notes": "Additional living expense (ALE), also called loss of use or fair rental value, covers extra costs when a home is not safe to live in because of a covered peril such as wildfire. Keep bills and receipts for relocation costs such as hotel, clothing and food. Most renters insurance policies cover ALE only until you can move back or have had a reasonable time to find a rental elsewhere, whichever is less, so renters may not get the full length of time that homeowners get. Even a home with no damage may qualify if hazards make it unsafe and the policy provides ALE. For smoke and ash toxins from neighboring properties, the policyholder may need to show the home is uninhabitable, and the insurer should investigate and test.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "12": {
   "label": "United Policyholders wildfire page",
   "url": "https://uphelp.org/disaster-recovery-help/2025cawildfires/",
   "title": "United Policyholders, 2025 California wildfires insurance claim and recovery help",
-  "notes": "United Policyholders’ page for the 2025 California wildfires collects orientation videos, a guide to reading your policy, videos on living-expense coverage for total losses and for standing homes, sample letters to request information about living-expense benefits and to request extensions, renters insurance claim tips for California, an insurance accounting spreadsheet, and a guide to speaking up when communicating with your insurer. It advises asking for the advance payments in writing; email counts."
+  "notes": "United Policyholders’ page for the 2025 California wildfires collects orientation videos, a guide to reading your policy, videos on living-expense coverage for total losses and for standing homes, sample letters to request information about living-expense benefits and to request extensions, renters insurance claim tips for California, an insurance accounting spreadsheet, and a guide to speaking up when communicating with your insurer. It advises asking for the advance payments in writing; email counts.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "13": {
   "label": "LA County tenant guide",
   "url": "https://dcba.lacounty.gov/after-the-disaster-information-for-landlords-and-tenants/",
   "title": "Los Angeles County Department of Consumer and Business Affairs, after the disaster, information for landlords and tenants",
-  "notes": "If a rental unit is completely destroyed in a disaster, the lease no longer applies, rent is no longer owed and the landlord need not provide housing; the landlord must return prepaid rent and refund the security deposit under California law. If a unit is only partly destroyed and cannot be lived in, the tenant may choose to end or continue the lease depending on the circumstances, and should get legal advice from an attorney before stopping rent payments. Every situation is different."
+  "notes": "If a rental unit is completely destroyed in a disaster, the lease no longer applies, rent is no longer owed and the landlord need not provide housing; the landlord must return prepaid rent and refund the security deposit under California law. If a unit is only partly destroyed and cannot be lived in, the tenant may choose to end or continue the lease depending on the circumstances, and should get legal advice from an attorney before stopping rent payments. Every situation is different.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "14": {
   "label": "FEMA rental assistance",
   "url": "https://www.fema.gov/fact-sheet/apply-fema-rental-assistance",
   "title": "FEMA, apply for rental assistance after the Los Angeles County wildfires",
-  "notes": "FEMA may help with temporary housing if a homeowner or renter is displaced from their primary residence by the Los Angeles County wildfires. Transitional Sheltering Assistance gives short-term hotel stays. Rental Assistance continues help afterward and can cover monthly rent, which may include a security deposit. You must show an ongoing need and keep rent receipts for three years. Apply at DisasterAssistance.gov, with the FEMA app, by phone at 800-621-3362, or at a Disaster Recovery Center. The original application deadline for the January 2025 fires has passed, so ask FEMA whether you can still apply or appeal."
+  "notes": "FEMA may help with temporary housing if a homeowner or renter is displaced from their primary residence by the Los Angeles County wildfires. Transitional Sheltering Assistance gives short-term hotel stays. Rental Assistance continues help afterward and can cover monthly rent, which may include a security deposit. You must show an ongoing need and keep rent receipts for three years. Apply at DisasterAssistance.gov, with the FEMA app, by phone at 800-621-3362, or at a Disaster Recovery Center. The original application deadline for the January 2025 fires has passed, so ask FEMA whether you can still apply or appeal.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "15": {
   "label": "CDI renters guide",
   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/res-ins-guide.cfm",
   "title": "California Department of Insurance, residential insurance guide for homeowners and renters",
-  "notes": "A renters policy covers your own belongings (personal property) and loss of use, plus liability and medical payments to others. Your landlord’s insurance does not cover your belongings. Loss of use on a renters policy is commonly about 20% of the personal property limit. When setting a belongings limit, include everyday items such as small appliances, kitchen items, linens, window coverings, clothing and shoes."
+  "notes": "A renters policy covers your own belongings (personal property) and loss of use, plus liability and medical payments to others. Your landlord’s insurance does not cover your belongings. Loss of use on a renters policy is commonly about 20% of the personal property limit. When setting a belongings limit, include everyday items such as small appliances, kitchen items, linens, window coverings, clothing and shoes.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "16": {
   "label": "CDI top ten tips",
   "url": "https://www.insurance.ca.gov/01-consumers/140-catastrophes/TopTenTips_WildfireClaimants.cfm",
   "title": "California Department of Insurance, Top Ten Tips for Wildfire Claimants",
-  "notes": "Ask your agent or insurer to explain how much coverage you have to rebuild or repair, for belongings and for living expenses, and how to claim those benefits. Keep a dedicated claim diary of every conversation with your insurer or adjuster about the claim and your policy limits. If an adjuster says something is excluded, limited or has conditions, ask them to point to the specific part of the policy. Get at least one estimate from a licensed contractor, because the insurer's estimate may have errors or miss local costs. Track every extra cost of living away from home. Do not rush decisions about contractors, lawyers or public adjusters. The department hotline is 1-800-927-4357."
+  "notes": "Ask your agent or insurer to explain how much coverage you have to rebuild or repair, for belongings and for living expenses, and how to claim those benefits. Keep a dedicated claim diary of every conversation with your insurer or adjuster about the claim and your policy limits. If an adjuster says something is excluded, limited or has conditions, ask them to point to the specific part of the policy. Get at least one estimate from a licensed contractor, because the insurer's estimate may have errors or miss local costs. Track every extra cost of living away from home. Do not rush decisions about contractors, lawyers or public adjusters. The department hotline is 1-800-927-4357.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "17": {
   "label": "United Policyholders, Speak UP",
   "url": "https://uphelp.org/claim-guidance-publications/speak-up-how-to-communicate-with-your-insurance-company/",
   "title": "United Policyholders, Speak UP: how to communicate with your insurance company",
-  "notes": "Create a paper trail: put everything in writing. After a phone call or an in-person talk, confirm any promise or statement from the insurer's staff with a short follow-up email or letter. Keep a notebook or diary of every communication to track the claim. Assume anything you say or write may end up in the insurer's records, and stay polite even when frustrated. Be proactive: give proof of your losses and ask for what you are owed. On coverage questions, ask the insurer to point to the specific policy section. Start with the adjuster and go up to a supervisor if needed, and ask for a written reply within a set time. Keep letters brief, polite and to the point."
+  "notes": "Create a paper trail: put everything in writing. After a phone call or an in-person talk, confirm any promise or statement from the insurer's staff with a short follow-up email or letter. Keep a notebook or diary of every communication to track the claim. Assume anything you say or write may end up in the insurer's records, and stay polite even when frustrated. Be proactive: give proof of your losses and ask for what you are owed. On coverage questions, ask the insurer to point to the specific policy section. Start with the adjuster and go up to a supervisor if needed, and ask for a written reply within a set time. Keep letters brief, polite and to the point.",
+  "hazards": [
+   "wildfire",
+   "earthquake",
+   "storm",
+   "flood",
+   "mudslide"
+  ]
  },
  "18": {
   "label": "United Policyholders, what to do next",
   "url": "https://uphelp.org/if-you-lost-your-home-or-business-in-the-wildfires-heres-what-to-do-next/",
   "title": "United Policyholders, if you lost your home or business in the wildfires, here's what to do next (January 8, 2025)",
-  "notes": "Take photos before any cleanup or debris removal. Start a recovery diary with detailed notes on whom you talked to and when, the numbers you called, and what was said. After every talk with an adjuster, send a follow-up email confirming what was discussed. If an adjuster makes a settlement offer on the spot, get a second opinion from an experienced construction professional and review your policy before accepting. Do not sign documents under pressure. Keep photos of receipts such as hotel bills. Adjusters are often reassigned during a claim."
+  "notes": "Take photos before any cleanup or debris removal. Start a recovery diary with detailed notes on whom you talked to and when, the numbers you called, and what was said. After every talk with an adjuster, send a follow-up email confirming what was discussed. If an adjuster makes a settlement offer on the spot, get a second opinion from an experienced construction professional and review your policy before accepting. Do not sign documents under pressure. Keep photos of receipts such as hotel bills. Adjusters are often reassigned during a claim.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "19": {
   "label": "United Policyholders, general claim tips",
   "url": "https://uphelp.org/claim-guidance-publications/general-claim-tips/",
   "title": "United Policyholders, general claim tips",
-  "notes": "Get a copy of your full policy and declarations page and check the limits. Keep an insurance claim diary: detailed notes of every conversation, with the names, phone numbers and job titles of the insurer's staff and their supervisors. Set deadlines and confirm agreements in writing. Do not give a recorded or sworn statement until you understand your rights; if asked for a recorded statement, you can record it yourself too. Ask the adjuster for a written scope of work that says what repairs they believe are needed, and have your own contractor review it. You do not have to accept the insurer's contractor or estimate. Find out why before signing any release."
+  "notes": "Get a copy of your full policy and declarations page and check the limits. Keep an insurance claim diary: detailed notes of every conversation, with the names, phone numbers and job titles of the insurer's staff and their supervisors. Set deadlines and confirm agreements in writing. Do not give a recorded or sworn statement until you understand your rights; if asked for a recorded statement, you can record it yourself too. Ask the adjuster for a written scope of work that says what repairs they believe are needed, and have your own contractor review it. You do not have to accept the insurer's contractor or estimate. Find out why before signing any release.",
+  "hazards": [
+   "wildfire",
+   "earthquake",
+   "storm",
+   "flood",
+   "mudslide"
+  ]
  },
  "20": {
   "label": "United Policyholders, smoke and ash",
   "url": "https://uphelp.org/claim-guidance-publications/smoke-and-ash-damage-from-a-wildfire/",
   "title": "United Policyholders, smoke and ash damage from a wildfire",
-  "notes": "Smoke damage can be invisible, so proper inspection and testing matter. Take pictures of all visible damage. Take notes during inspections and conversations with adjusters. If you think the insurer has not inspected or tested properly, ask in writing and remind it of its duty to investigate all damage, including damage hidden in carpet or behind drywall. An adjuster not trained in air quality testing is only giving an opinion."
+  "notes": "Smoke damage can be invisible, so proper inspection and testing matter. Take pictures of all visible damage. Take notes during inspections and conversations with adjusters. If you think the insurer has not inspected or tested properly, ask in writing and remind it of its duty to investigate all damage, including damage hidden in carpet or behind drywall. An adjuster not trained in air quality testing is only giving an opinion.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "21": {
   "label": "United Policyholders, partial loss fires",
   "url": "https://uphelp.org/claim-guidance-publications/insurance-claim-tips-for-partial-loss-fires/",
   "title": "United Policyholders, insurance claim tips for partial loss fires",
-  "notes": "For a serious loss, the inspection by the insurer's adjuster alone is rarely enough; licensed contractors, structural engineers or a Certified Industrial Hygienist may be needed. A thorough inspection covers the roof, stucco and siding, windows, plumbing, heating and ducts, and interior walls and framing. If you or someone in the home has allergies or asthma, tell the adjuster right away."
+  "notes": "For a serious loss, the inspection by the insurer's adjuster alone is rarely enough; licensed contractors, structural engineers or a Certified Industrial Hygienist may be needed. A thorough inspection covers the roof, stucco and siding, windows, plumbing, heating and ducts, and interior walls and framing. If you or someone in the home has allergies or asthma, tell the adjuster right away.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "22": {
   "label": "United Policyholders, 7 tips",
   "url": "https://uphelp.org/insurance-claims-are-a-negotiation-here-are-7-tips-for-californians-who-lost-homes-in-fires/",
   "title": "United Policyholders, insurance claims are a negotiation: 7 tips for Californians who lost homes in fires (January 10, 2025)",
-  "notes": "Treat the claim as a negotiation: ask questions and keep receipts. When it is safe to return, document as much as possible with photos and video of what is left; past photos of the home help you remember what you had. Get estimates from licensed contractors. Do not accept a first settlement without review or rush big financial decisions."
+  "notes": "Treat the claim as a negotiation: ask questions and keep receipts. When it is safe to return, document as much as possible with photos and video of what is left; past photos of the home help you remember what you had. Get estimates from licensed contractors. Do not accept a first settlement without review or rush big financial decisions.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "23": {
   "label": "United Policyholders, Ask an Expert",
   "url": "https://uphelp.org/ask-an-expert/",
   "title": "United Policyholders, Ask an Expert",
   "handoff": true,
-  "notes": "United Policyholders is a nonprofit for insurance consumers. Its Ask an Expert page is a free public question board where staff and volunteer experts answer insurance claim questions. You need to sign up to post. It does not list a helpline phone number."
+  "notes": "United Policyholders is a nonprofit for insurance consumers. Its Ask an Expert page is a free public question board where staff and volunteer experts answer insurance claim questions. You need to sign up to post. It does not list a helpline phone number.",
+  "hazards": [
+   "wildfire",
+   "earthquake",
+   "storm",
+   "flood",
+   "mudslide"
+  ]
  },
  "24": {
   "label": "The After Collective",
@@ -144,12 +225,175 @@
   "title": "The After Collective, recovery coach",
   "handoff": true,
   "pending": "Not shown anywhere until The After Collective approves the link and the wording, and the url is filled in.",
-  "notes": "The After Collective offers a recovery coach for people rebuilding after a wildfire."
+  "notes": "The After Collective offers a recovery coach for people rebuilding after a wildfire.",
+  "hazards": [
+   "wildfire"
+  ]
  },
  "25": {
   "label": "SAMHSA, 988 Lifeline",
   "url": "https://www.samhsa.gov/mental-health/988/faqs",
   "title": "SAMHSA, 988 Suicide & Crisis Lifeline frequently asked questions",
-  "notes": "The 988 Suicide & Crisis Lifeline is free, confidential and open 24/7. You can call or text 988, or chat online. It is not only for suicidal thoughts: people reach out for emotional distress, stress, anxiety and other mental health concerns, or when they are worried about someone else. If someone is in immediate danger, call 911."
+  "notes": "The 988 Suicide & Crisis Lifeline is free, confidential and open 24/7. You can call or text 988, or chat online. It is not only for suicidal thoughts: people reach out for emotional distress, stress, anxiety and other mental health concerns, or when they are worried about someone else. If someone is in immediate danger, call 911.",
+  "hazards": [
+   "wildfire",
+   "earthquake",
+   "storm",
+   "flood",
+   "mudslide",
+   "other",
+   "outside"
+  ]
+ },
+ "26": {
+  "label": "CDI earthquake insurance",
+  "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/eq-ins.cfm",
+  "title": "California Department of Insurance, Earthquake Insurance",
+  "notes": "Homeowners, renters and condominium policies do not cover damage from earthquakes; earthquake insurance is a separate policy. California law says homeowners and renters insurance must cover fire damage caused by or following an earthquake, whether or not you have earthquake insurance. In some cases a homeowners or renters policy may cover direct loss from explosion, theft or breaking glass caused by an earthquake, so contact your insurer whenever an earthquake damages your property and do not assume the damage is not covered. The California Earthquake Authority (CEA) provides most earthquake insurance in California, sold through the same company that sells your residential policy. Earthquake insurance usually does not cover fire, land, vehicles, or water from outside the home such as flood, tsunami, or sewer or drain back-up, and CEA insurance does not cover landscaping, pools, fences, masonry or separate buildings. If the claim is larger than the deductible, the insurer subtracts the deductible from its payment; you do not need to spend anything before you can get payment. CEA loss of use (additional living expense) coverage never has a deductible and lasts for a reasonable time needed to repair the home or move to another permanent home. CEA homeowners policies include the first $1,500 for emergency repairs with no deductible. Report damage, or suspected damage, to your insurer as soon as possible; you can report by telephone. Your insurer must open a claim when it gets your report; if it refuses, call the California Department of Insurance right away at 1-800-927-4357. Insist that the company assign a claim adjuster and set the inspection as soon as possible, and make sure they inspect hidden areas such as basements, crawl spaces, slabs and raised foundations. If you find more damage after the first inspection, report it and ask for another inspection. An insurance company can deny claims that are not reported within one year of when you first noticed the damage, or should have noticed it if you had looked carefully. Take notes on every phone call: the name and title of the person, the date and time, what you talked about, and what they said would happen next.",
+  "hazards": [
+   "earthquake"
+  ]
+ },
+ "27": {
+  "label": "California Earthquake Authority",
+  "url": "https://www.earthquakeauthority.com/california-earthquake-insurance-policies/manage-your-earthquake-policy",
+  "title": "California Earthquake Authority, manage your policy: how to file a claim",
+  "notes": "CEA participating insurers process all CEA earthquake claims: contact your residential insurance company to start a claim. Take pictures of the damage before you clean up. Keep the names, dates, phone numbers and email addresses from every insurance contact, and keep receipts for earthquake-related expenses. Ask your insurer how your coverage works for emergency repairs and loss of use (additional living expenses).",
+  "hazards": [
+   "earthquake"
+  ]
+ },
+ "28": {
+  "label": "United Policyholders, earthquake claim tips",
+  "url": "https://uphelp.org/claim-guidance-publications/earthquake-claim-tips-for-homeowners-and-businesses/",
+  "title": "United Policyholders, earthquake claim tips for homeowners and businesses",
+  "notes": "Even if you think the damage is under your deductible, or you have no earthquake policy, notify your agent and insurer in writing that you have a loss and are filing a claim. If the adjuster says the damage does not exceed your deductible, get an independent opinion from a licensed structural engineer or an experienced contractor. Do not give a sworn statement or a final proof of loss until you understand your rights, your coverage and the full extent of the claim. Do not sign releases or waivers without proper advice, and read both sides of checks for \"final\" or \"release\" wording. Keep a diary, and keep receipts for living costs.",
+  "hazards": [
+   "earthquake"
+  ]
+ },
+ "29": {
+  "label": "CDI claims guide",
+  "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/upload/IG-Residential-Property-Claims-Guide-Updated-022725.pdf",
+  "title": "California Department of Insurance, Residential Property Claims Guide (February 2025)",
+  "notes": "Make temporary repairs to prevent further damage and keep the receipts; the insurer reimburses reasonable costs to protect the property. Do not make extensive permanent repairs until the adjuster has seen the damage. If structural damage is likely even without visible signs, discuss it with the adjuster, who may recommend a licensed engineer. The first check is often an advance, not a final payment. If you find more damage later you can usually reopen the claim, and you must tell the insurer as soon as you find it. A denial must be in writing, give the reasons, and say that the Department of Insurance can review it if you believe it was wrongly denied. If you disagree with an offer, you can contact the claims manager and send your documents to the claims executive at the insurer’s headquarters. The department hotline, 1-800-927-4357, can send a Request for Assistance form to open a claims review. The department’s Residential Property and Earthquake Claims Mediation Program is free to the consumer, but only for losses after September 30, 2003 in an event the Governor declared a state of emergency.",
+  "hazards": [
+   "earthquake",
+   "storm",
+   "mudslide"
+  ]
+ },
+ "30": {
+  "label": "CDI winter storm tips",
+  "url": "https://www.insurance.ca.gov/01-consumers/140-catastrophes/TopTenTips_WinterStorms.cfm",
+  "title": "California Department of Insurance, top ten tips for people affected by winter storms",
+  "notes": "Homeowners policies do not cover flood damage, but may cover other water damage: they would generally pay for rain coming through a hole in the roof or a broken window, as long as strong winds or another covered exposure caused the hole. Check with your insurer whether your water damage is covered. Damage from fallen trees is generally covered under standard homeowners policies, with possible exceptions; check with your agent or insurer. Vehicles damaged by flood or fallen trees are generally covered under the comprehensive part of an auto policy, if that optional coverage was in effect. Get a complete copy of your policy, including the declarations page; the law requires your insurer to provide it free within 30 days of your request. Check your deductible: if the damage is below it, the insurer would not be obligated to pay. Make temporary repairs to prevent further damage, take pictures and keep records of all cleanup and repair costs, and do not make permanent repairs until the adjuster sees the damage. Keep a claim diary of every conversation, and if the adjuster says something is excluded, limited or has conditions, ask them to point to the specific provision in the policy. Get at least one repair estimate to compare with the insurer’s. For help, call the department hotline at 1-800-927-4357 or use the online chat at insurance.ca.gov.",
+  "hazards": [
+   "storm",
+   "flood"
+  ]
+ },
+ "31": {
+  "label": "CDI storm alert, November 2026",
+  "url": "https://www.insurance.ca.gov/0400-news/0102-alerts/2026/Insurance-Commissioner-Lara-alerts-Calif.cfm",
+  "title": "California Department of Insurance consumer alert, November 19, 2026: insurance protections after winter storms",
+  "notes": "Homeowners, renters and commercial policies typically exclude flood, mudslide, debris flow and similar disasters, but can cover water damage from wind-driven rain during a storm and damage from fallen trees. Renters: your belongings are typically not covered by the landlord’s homeowners policy. Report the damage if it is more than your deductible. Before hiring a contractor, check the license with the Contractors State License Board at 1-800-321-2752 or cslb.ca.gov. Try to settle the claim directly with your insurer before hiring a public adjuster or an attorney, and ask your agent or company representative for help. The department hotline is 1-800-927-4357.",
+  "hazards": [
+   "storm"
+  ]
+ },
+ "32": {
+  "label": "United Policyholders, California storms",
+  "url": "https://uphelp.org/disaster-recovery-help/2026-ca-storms/",
+  "title": "United Policyholders, winter 2025/2026 California storms",
+  "notes": "A home policy typically covers wind-driven rain entering through openings in the building, tree damage, backed-up sewers and drains, and damaged culverts or drains, and typically excludes rising flood water, landslides and mudslides. Without flood insurance some damage may still be covered depending on how the policy is written, such as wind-driven rain or sewage backup from a failed pump. Property policies exclude mud and landslides unless a wildfire in the region triggered them; you can claim under your home policy on the grounds that the fire caused the flow. Photograph the damage, find your policy, check your deductible, and notify your insurer and open a claim if repair will cost more than the deductible. Then prevent further damage and dry out the home; if the insurer does not bring in someone to do that, notify it in writing that the property needs protecting, that you are hiring someone, and that you expect to be reimbursed. If an adjuster says damage is not covered and you think it should be, get an independent professional opinion before giving up. If you cannot return home, you may be able to use Additional Living Expense coverage.",
+  "hazards": [
+   "storm",
+   "mudslide"
+  ]
+ },
+ "33": {
+  "label": "CDI flood insurance",
+  "url": "https://www.insurance.ca.gov/01-consumers/140-catastrophes/FloodFacts.cfm",
+  "title": "California Department of Insurance, flood insurance resources",
+  "notes": "Standard homeowners insurance does not cover flood damage; homeowners and commercial policies typically exclude flood, mudslide, debris flow and similar disasters. The National Flood Insurance Program (NFIP) is a federal program administered by FEMA that provides flood insurance to property owners, renters and business owners in communities that take part. The California Department of Insurance does not regulate the NFIP. To report an NFIP flood claim, call 1-800-638-6620. The California FAIR Plan currently does not cover any storm-related damage unless you also bought a difference in conditions (DIC) policy from another company. The NFIP flood definition includes mudflow, a river of liquid and flowing mud on normally dry land; landslide, slope failure or saturated soil moving down a slope are not mudflows, and the policy generally excludes earth movement even if a flood caused it. For a question about your insurance or a dispute with your insurance company, the department hotline is 1-800-927-4357.",
+  "hazards": [
+   "flood",
+   "storm",
+   "mudslide"
+  ]
+ },
+ "34": {
+  "label": "FEMA flood claims",
+  "url": "https://www.floodsmart.gov/recover/start-a-claim",
+  "title": "FEMA National Flood Insurance Program, how to start a flood insurance claim",
+  "notes": "An NFIP flood policy covers water entering from the ground up, such as storm surge, flash flooding, heavy rainfall or overflow of a body of water, and mudflow; mudflows are common after wildfires. It does not cover water coming in from the top down, such as rain blown in by wind or coming through a damaged roof. Start your claim as soon as possible; you can file before returning to the property, and have your policy number if you can. Do not throw anything away before the adjuster sees it unless it is a health hazard, and keep samples of carpet, flooring, curtains or blinds. Photograph and video all damage, including water lines and the make, model and serial number of appliances and electronics. When you meet the adjuster, ask to see their Flood Control Number card and a government-issued photo ID. NFIP policies do not cover mold damage, so do what you can to prevent mold, and basements get limited coverage. It can take 4 to 8 weeks before a claim is finalized and paid, rarely longer; with a mortgage, the check is written to you and the mortgage company. Talk to your agent or adjuster before signing a contract with a cleaning or repair contractor. If the President declares a disaster, you can also apply for federal disaster assistance in addition to the flood claim; the FEMA disaster assistance line is 1-800-621-3362.",
+  "hazards": [
+   "flood",
+   "mudslide"
+  ]
+ },
+ "35": {
+  "label": "FEMA flood claims checklist",
+  "url": "https://www.ready.gov/sites/default/files/2026-01/ready-gov_flood-insurance-claims-checklist.pdf",
+  "title": "FEMA National Flood Insurance Program, flood insurance claims checklist (January 2026)",
+  "notes": "Start the claim as soon as possible. Your insurance provider will assign an adjuster to contact you within 48 hours of reporting the loss. Keep a log of every conversation: the date, the time, the representative’s name, the assigned adjuster, and what was discussed. Separate damaged from undamaged property, and for contents list each item with a description, value, quantity and approximate age. You may ask for an advance partial payment, and ask where to send your documents. Send all documents that support the claim within 60 days of the flood, or within the timeframe your adjuster or insurer gives, to receive payment. Review the adjuster’s estimate carefully: you can ask for an additional payment at any time if you find more damage, a missed item, or that repair costs more than the estimate, even if you think the claim is settled.",
+  "hazards": [
+   "flood"
+  ]
+ },
+ "36": {
+  "label": "FEMA flood appeals",
+  "url": "https://www.floodsmart.gov/recover/appeal-a-claim",
+  "title": "FEMA National Flood Insurance Program, what to do if your flood insurance claim is denied",
+  "notes": "If your flood claim is denied, you can talk to your adjuster or insurer and ask for additional payment; they can fix a missed fact or document. You can appeal to FEMA within 60 calendar days of the date written on the denial letter. There is no fee and you do not need a representative. Include a written explanation, a copy of the denial letter, and supporting documents, and send the appeal by mail or by email to FEMA-NFIP-Appeals@fema.dhs.gov. If you complete an appraisal, you cannot also appeal to FEMA. A lawsuit must be filed within one year of the denial, and an appeal does not extend that year.",
+  "hazards": [
+   "flood"
+  ]
+ },
+ "37": {
+  "label": "United Policyholders, flood disputes",
+  "url": "https://uphelp.org/claim-guidance-publications/resolving-flood-insurance-disputes/",
+  "title": "United Policyholders, resolving flood insurance disputes",
+  "notes": "Ask the adjuster in writing for the exact policy wording relied on to deny the claim, and for copies of all reports and estimates. Go up the chain: the adjuster, the supervisor, then an NFIP representative. The state department of insurance has no jurisdiction over NFIP policies.",
+  "hazards": [
+   "flood"
+  ]
+ },
+ "38": {
+  "label": "CDI mudslide fact sheet",
+  "url": "https://www.insurance.ca.gov/01-consumers/140-catastrophes/upload/ConsumerFloodMudslideLandslideSinkholeFactSheetCSD01252018.pdf",
+  "title": "California Department of Insurance fact sheet: flood, mudflow, mudslide, debris flow and landslide after a wildfire",
+  "notes": "Homeowners policies in California generally exclude damage from mudflow, mudslide, debris flow, landslide and similar events, and earth movement in general; read your own policy. Most homeowners policies cover an ensuing fire or explosion that results from earth movement. If the facts show that a wildfire, a covered peril, was the efficient proximate cause of the mudflow, mudslide, debris flow or landslide, there may be coverage under the homeowners policy, so file a claim with your homeowners insurer first. If the claim is denied, the insurer must explain the reason and give the specific policy language the decision was based on. Ask your insurer or agent for a copy of the policy and all endorsements; the law requires the insurer to provide it free within 30 days of your request. If you are unsure about your coverage, disagree with how the insurer describes it, or want a denial reviewed, you can file a Request for Assistance with the Department of Insurance. The department does not have jurisdiction over NFIP claim disputes: report an NFIP loss to the agent or company that administers the policy, and contact FEMA about the appeal process if it is denied. An NFIP policy does not cover landslide, slope failure, sinkholes or other earth movement. If nothing covers the damage, ask local and state officials at a Local Assistance Center, if one is open, about special help; if the President declares a state of emergency there may be help from FEMA or low-interest loans from the Small Business Administration, and you can ask your lender about special programs. If you believe someone else’s actions or negligence caused the slide, talk to an attorney about legal options.",
+  "hazards": [
+   "mudslide"
+  ]
+ },
+ "39": {
+  "label": "CDI bulletin 2025-3",
+  "url": "https://www.insurance.ca.gov/0250-insurers/0300-insurers/0200-bulletins/bulletin-notices-commiss-opinion/upload/Bulletin-2025-3-Coverage-of-Flood-Mudslide-and-Earth-Movement-Claims-Relating-to-Recent-Wildfires.pdf",
+  "title": "California Department of Insurance, Bulletin 2025-3, flood, mudslide and earth movement claims related to wildfires",
+  "notes": "Under the efficient proximate cause doctrine in Insurance Code section 530, reinforced by section 530.5 in 2018, insurers may not exclude losses from flooding, mudflow, debris flow, mudslide or landslide if the facts establish that a wildfire was the efficient proximate cause. Insurers should not deny such claims before diligently investigating the cause of loss.",
+  "hazards": [
+   "mudslide"
+  ]
+ },
+ "40": {
+  "label": "CDI mudslide notice, September 2026",
+  "url": "https://www.insurance.ca.gov/0400-news/0100-press-releases/release033-2026.cfm",
+  "title": "California Department of Insurance press release, September 22, 2026",
+  "notes": "Homeowners, renters and commercial policies typically exclude flooding, mudslides and debris flows unless they are directly or indirectly caused by a recent wildfire or another covered peril. The Insurance Commissioner sent insurers a notice reminding them of their legal duty to cover damage from a mudslide or debris flow caused by wildfires that weakened hillsides. Consumers can call the department hotline at 1-800-927-4357 with questions about policies and claims.",
+  "hazards": [
+   "mudslide"
+  ]
+ },
+ "41": {
+  "label": "United Policyholders, debris flow alert",
+  "url": "https://uphelp.org/claim-guidance-publications/ca-insurance-alert-re-debris-mud-flow-damage-in-wildfire-impacted-regions/",
+  "title": "United Policyholders, California insurance alert on debris and mud flow damage in wildfire-impacted regions",
+  "notes": "If you have proof that a fire caused the flow (the fire-flood sequence), give that proof to your insurer; how strong the case is depends on how recent and how close the fire was to where the flow started. United Policyholders’ view: if a wildfire is not found to be the cause and you have a flood policy (NFIP or another flood insurer), you should have coverage for the damage, especially if there was extensive liquid mud.",
+  "hazards": [
+   "mudslide"
+  ]
  }
 }

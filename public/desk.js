@@ -5,9 +5,11 @@
 (function () {
   'use strict';
   var C = window.NS_CONTENT;
+  var H = window.NS_HAZARDS;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'ns-desk-v1';
-  var SOURCES = {};
+  var ALL_SOURCES = {};
+  var SOURCES = {};        // the open chat's pack of sources, from ALL_SOURCES
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LANG = window.nsLang && window.nsLang.current() === 'es' ? 'es' : 'en';
   var LOCALE = LANG === 'es' ? 'es-US' : 'en-US';
@@ -31,6 +33,9 @@
     doneEdit: 'To change it, type on the letter or tell me here.',
     doneMobile: 'Tap the card above to open it. To change it, type on it or tell me here.',
     next: 'Send it by email so there’s a record. The 15 days is your request, not a legal deadline. If you are still stuck, call the California Department of Insurance: ',
+    nextFlood: 'Send it by email so there’s a record. The 15 days is your request, not a legal deadline. If a federal flood policy claim is denied, you can appeal to FEMA [36].',
+    nextGeneral: 'Send it by email so there’s a record. The 15 days is your request, not a legal deadline.',
+    hzFirst: 'First, tap what happened.', hzQ: 'What happened?', hzSub: 'Pick the closest. It decides which rules and sources I use.', hzChange: 'Change',
     another: 'Write another letter', anotherDiff: 'Ask for something different',
     changed: 'Done. The changed lines are highlighted on your letter.',
     lostFacts: 'I couldn’t make that change without losing other details in your letter, so I left it as it was. You can type the change right on the letter.',
@@ -122,6 +127,9 @@
     doneEdit: 'Para cambiarla, escriba sobre la carta o dígamelo aquí.',
     doneMobile: 'Toque la tarjeta de arriba para abrirla. Para cambiarla, escriba sobre ella o dígamelo aquí.',
     next: 'Envíela por correo electrónico para que quede constancia. Los 15 días son su pedido, no un plazo legal. Si sigue sin avances, llame al Departamento de Seguros de California: ',
+    nextFlood: 'Envíela por correo electrónico para que quede constancia. Los 15 días son su pedido, no un plazo legal. Si rechazan un reclamo de una póliza federal de inundación, puede apelar ante FEMA [36].',
+    nextGeneral: 'Envíela por correo electrónico para que quede constancia. Los 15 días son su pedido, no un plazo legal.',
+    hzFirst: 'Primero, toque lo que pasó.', hzQ: '¿Qué pasó?', hzSub: 'Elija lo más parecido. Así sé qué reglas y fuentes usar.', hzChange: 'Cambiar',
     another: 'Escribir otra carta', anotherDiff: 'Pedir otra cosa',
     changed: 'Listo. Las líneas cambiadas están resaltadas en su carta.',
     lostFacts: 'No pude hacer ese cambio sin perder otros datos de su carta, así que la dejé como estaba. Puede escribir el cambio directamente en la carta.',
@@ -201,19 +209,36 @@
   };
   var T = LANG === 'es' ? T_ES : T_EN;
   /* Spanish names for source labels and the handoff; the documents themselves are in English. */
-  var LABEL_ES = { 'CDI bulletin 2025-2': 'boletín 2025-2 del CDI', 'CDI wildfire page': 'página del CDI sobre incendios', 'CDI smoke damage order': 'orden del CDI sobre daños por humo', 'CDI complaints': 'quejas ante el CDI', 'CDI SB 495 release': 'comunicado del CDI sobre la ley SB 495', 'CDI claim rights': 'derechos en el reclamo (CDI)', 'CDI living expenses': 'gastos de vida (CDI)', 'United Policyholders wildfire page': 'página de United Policyholders sobre incendios', 'LA County tenant guide': 'guía para inquilinos del Condado de Los Ángeles', 'FEMA rental assistance': 'ayuda de FEMA para el alquiler', 'CDI renters guide': 'guía del CDI para inquilinos', 'CDI top ten tips': 'diez consejos del CDI' };
+  var LABEL_ES = { 'CDI earthquake insurance': 'seguro de terremoto (CDI)', 'California Earthquake Authority': 'Autoridad de Terremotos de California (CEA)', 'United Policyholders, earthquake claim tips': 'United Policyholders, consejos para reclamos por terremoto', 'CDI claims guide': 'guía de reclamos del CDI', 'CDI winter storm tips': 'consejos del CDI para tormentas de invierno', 'CDI storm alert, November 2026': 'alerta del CDI sobre tormentas, noviembre de 2026', 'United Policyholders, California storms': 'United Policyholders, tormentas en California', 'CDI flood insurance': 'seguro de inundación (CDI)', 'FEMA flood claims': 'reclamos por inundación (FEMA)', 'FEMA flood claims checklist': 'lista para reclamos por inundación (FEMA)', 'FEMA flood appeals': 'apelaciones por inundación (FEMA)', 'United Policyholders, flood disputes': 'United Policyholders, desacuerdos por inundación', 'CDI mudslide fact sheet': 'hoja informativa del CDI sobre deslizamientos', 'CDI bulletin 2025-3': 'boletín 2025-3 del CDI', 'CDI mudslide notice, September 2026': 'aviso del CDI sobre deslizamientos, septiembre de 2026', 'United Policyholders, debris flow alert': 'United Policyholders, alerta sobre deslizamientos de escombros', 'CDI bulletin 2025-2': 'boletín 2025-2 del CDI', 'CDI wildfire page': 'página del CDI sobre incendios', 'CDI smoke damage order': 'orden del CDI sobre daños por humo', 'CDI complaints': 'quejas ante el CDI', 'CDI SB 495 release': 'comunicado del CDI sobre la ley SB 495', 'CDI claim rights': 'derechos en el reclamo (CDI)', 'CDI living expenses': 'gastos de vida (CDI)', 'United Policyholders wildfire page': 'página de United Policyholders sobre incendios', 'LA County tenant guide': 'guía para inquilinos del Condado de Los Ángeles', 'FEMA rental assistance': 'ayuda de FEMA para el alquiler', 'CDI renters guide': 'guía del CDI para inquilinos', 'CDI top ten tips': 'diez consejos del CDI' };
   function srcLabel(d) { var l = SOURCES[d].label; return LANG === 'es' ? (LABEL_ES[l] || l) : l; }
   var HANDOFF_ES = { '23': { title: 'United Policyholders: Ask an Expert', notes: 'United Policyholders es una organización sin fines de lucro para personas aseguradas. Su página Ask an Expert es un foro público y gratuito de preguntas, en inglés. No es una línea telefónica.' } };
 
   /* Public lines. A number shows only if it appears in that source's notes. */
+  var CDI_NUM = '1-800-927-4357';
   var PHONES = [
+    LANG === 'es' ? { num: '1-800-638-6620', who: 'Programa Nacional de Seguro contra Inundaciones (NFIP)', what: 'Reportar un reclamo de una póliza de inundación del NFIP', only: ['flood', 'mudslide'] } : { num: '1-800-638-6620', who: 'National Flood Insurance Program (NFIP)', what: 'Report a claim on an NFIP flood policy', only: ['flood', 'mudslide'] },
     LANG === 'es' ? { src: '2', num: '1-800-927-4357', who: 'Departamento de Seguros de California', what: 'Preguntas sobre su póliza o un desacuerdo con su aseguradora' } : { src: '2', num: '1-800-927-4357', who: 'California Department of Insurance', what: 'Questions about your policy or a dispute with your insurer' },
     LANG === 'es' ? { src: '4', num: '1-800-621-3362', who: 'Asistencia por desastre de FEMA', what: 'Ayuda con necesidades que el seguro no cubre' } : { src: '4', num: '1-800-621-3362', who: 'FEMA disaster assistance', what: 'Help with needs insurance does not cover' },
     LANG === 'es' ? { src: '3', num: '1-800-321-2752', who: 'Junta Estatal de Licencias de Contratistas', what: 'Verificar la licencia de un contratista' } : { src: '3', num: '1-800-321-2752', who: 'Contractors State License Board', what: 'Check a contractor’s license' },
     LANG === 'es' ? { src: '25', num: '988', who: '988 Línea de Prevención del Suicidio y Crisis', what: 'Llame o envíe un mensaje de texto a cualquier hora, por estrés o angustia', care: true } : { src: '25', num: '988', who: '988 Suicide & Crisis Lifeline', what: 'Call or text any time, for stress or distress', care: true }
   ];
   /* Insurance lines by default; the care card and the Phone lines page add the 988 line. */
-  function phones(withCare) { return PHONES.filter(function (p) { return (withCare || !p.care) && SOURCES[p.src] && SOURCES[p.src].notes.indexOf(p.num) !== -1; }); }
+  function phones(withCare) {
+    var h = hz();
+    return PHONES.filter(function (p) { return (withCare || !p.care) && (!p.only || p.only.indexOf(h) !== -1); }).map(function (p) {
+      var src = Object.keys(SOURCES).filter(function (k) { return SOURCES[k].notes.indexOf(p.num) !== -1; })[0];
+      return src ? { src: src, num: p.num, who: p.who, what: h === 'flood' && p.num === CDI_NUM ? (LANG === 'es' ? 'Preguntas sobre una póliza de vivienda (no una póliza federal de inundación)' : 'Questions about a home policy (not a federal flood policy)') : p.what, care: p.care } : null;
+    }).filter(Boolean);
+  }
+  function hz() { return H.of(chat && chat.hazard); }
+  /* Opening a chat, or choosing what happened, sets which sources and lines the Desk may show. */
+  var PAPERFINE = null;
+  function setPack() {
+    SOURCES = H.pack(ALL_SOURCES, hz());
+    var pf = document.querySelector('.paperfine');
+    if (pf) { if (PAPERFINE == null) PAPERFINE = pf.textContent; pf.textContent = PAPERFINE + (hz() === 'outside' ? ' ' + L(H.NOT_NOTICE) : ''); }
+  }
+  function sheetDef(kind) { return H.sheet(kind, hz(), SOURCES); }
   /* Places to turn that are not phone lines. A source marked pending (TAC, until it approves) is never shown. */
   function handoffs() { return Object.keys(SOURCES).filter(function (k) { return SOURCES[k].handoff && !SOURCES[k].pending && SOURCES[k].url; }).map(function (k) { return Object.assign({ id: k }, SOURCES[k]); }); }
   function tel(n) { return 'tel:' + n.replace(/\D/g, ''); }
@@ -236,6 +261,7 @@
   function newChat(seed) {
     var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), title: '', step: 'start', msgs: [] };
     if (seed) for (var k in seed) c[k] = seed[k];
+    if (!c.hazard && store.hazard) c.hazard = store.hazard;
     return c;
   }
   function persist() {
@@ -283,7 +309,8 @@
   }
   function linkNums(h) { return h.replace(/\b1-\d{3}-\d{3}-\d{4}\b/g, function (n) { return '<a class="num" href="' + tel(n) + '">' + n + '</a>'; }); }
   function linesHtml(list) {
-    return '<ul class="lines">' + (list || phones()).map(function (p) { return '<li><span class="who">' + esc(p.who) + '</span><a href="' + tel(p.num) + '">' + esc(p.num) + '</a></li>'; }).join('') + '</ul>';
+    if (!list) { list = phones(); if (!list.length) list = phones(true); }
+    return '<ul class="lines">' + list.map(function (p) { return '<li><span class="who">' + esc(p.who) + '</span><a href="' + tel(p.num) + '">' + esc(p.num) + '</a></li>'; }).join('') + '</ul>';
   }
 
   /* ---------- rendering the thread ---------- */
@@ -291,6 +318,7 @@
   function scrollDown() { requestAnimationFrame(function () { thread.scrollTop = thread.scrollHeight; }); }
 
   function renderAll() {
+    setPack();
     thread.innerHTML = '';
     if (!chat.msgs.length) renderOpening();
     chat.msgs.forEach(function (m, i) { thread.appendChild(renderMsg(m, i)); });
@@ -307,7 +335,12 @@
 
   function renderOpening() {
     var o = el('div', 'opening');
-    o.innerHTML = '<h1 tabindex="-1">' + esc(T.open) + '</h1><p class="sub">' + esc(T.openSub) + '</p>';
+    if (!chat.hazard) return renderHazardQ(o);
+    var general = !H.CHECKED[hz()];
+    o.innerHTML = '<h1 tabindex="-1">' + esc(T.open) + '</h1><p class="sub">' + esc(T.openSub) + '</p>' +
+      '<p class="hz-line"><span>' + esc(L(H.LABEL[hz()])) + '</span><button type="button" class="linkbtn" data-hz-change>' + esc(T.hzChange) + '</button></p>' +
+      (general ? '<p class="hz-note">' + (hz() === 'outside' ? esc(L(H.OUTSIDE_LINE)) + ' ' : '') + esc(L(H.GENERAL_LINE)) + '</p>' : '');
+    o.querySelector('[data-hz-change]').addEventListener('click', function () { if (busy) return; chat.hazard = null; renderAll(); var h = thread.querySelector('.opening h1'); if (h) h.focus(); });
     var ch = el('div', 'choices');
     [['push', T.o_push], ['msg', T.o_msg], ['call', T.o_call]].forEach(function (c) {
       var b = el('button', 'choice'); b.type = 'button'; b.dataset.open = c[0]; b.textContent = c[1];
@@ -322,6 +355,29 @@
     o.appendChild(lg);
     thread.appendChild(o);
   }
+
+  function renderHazardQ(o) {
+    o.innerHTML = '<h1 tabindex="-1">' + esc(T.hzQ) + '</h1><p class="sub">' + esc(T.hzSub) + '</p>';
+    var ch = el('div', 'choices hz');
+    H.ORDER.forEach(function (v) {
+      var b = el('button', 'choice'); b.type = 'button'; b.dataset.hz = v; b.textContent = L(H.LABEL[v]);
+      b.addEventListener('click', function () { if (!busy) chooseHazard(v); });
+      ch.appendChild(b);
+    });
+    o.appendChild(ch);
+    var lg = el('p', 'lang-line');
+    lg.innerHTML = '<button type="button" class="linkbtn" lang="' + (LANG === 'es' ? 'en' : 'es') + '" data-lang="' + (LANG === 'es' ? 'en' : 'es') + '">' + esc(T.langOther) + '</button>';
+    o.appendChild(lg);
+    thread.appendChild(o);
+  }
+  function chooseHazard(v) {
+    chat.hazard = v; store.hazard = v; save();
+    var go = pendingStart; pendingStart = null;
+    renderAll();
+    if (go) return go();
+    var h = thread.querySelector('.opening h1'); if (h) h.focus();
+  }
+  var pendingStart = null;
 
   function renderMsg(m, i) {
     if (m.r === 'u') {
@@ -501,7 +557,7 @@
   }
 
   function anotherLetter() {
-    var seed = { role: chat.role, sit: chat.sit, notes: chat.notes, flow: 'letter', title: '' };
+    var seed = { role: chat.role, sit: chat.sit, notes: chat.notes, flow: 'letter', title: '', hazard: chat.hazard };
     openChat(newChat(seed));
     say({ r: 'a', x: T.askAsk, ch: { key: 'ask', opts: asksFor(chat.sit).map(function (a) { return { v: a[0], l: L(a[2]), n: (PICK_IF[chat.sit] || {})[a[0]] }; }) } });
     chat.step = 'ask'; title(L(C.SIT_LABEL[chat.sit]));
@@ -539,7 +595,7 @@
     // No reply: a follow-up letter that points back to the earlier one, from what is saved about it
     var old = store.chats.filter(function (x) { return x.id === r.chat; })[0] || {};
     var subj = (((old.letter || '').match(/^Subject:\s*(.+)$/m) || [])[1] || r.summary || '').replace(/\s+-\s+Claim .*$/, '').slice(0, 120);
-    chat.flow = 'letter'; chat.ask = 'nr'; chat.sit = old.sit || 'other'; chat.role = old.role || ''; chat.title = T.titleNr;
+    chat.flow = 'letter'; chat.ask = 'nr'; chat.sit = old.sit || 'other'; chat.role = old.role || ''; chat.title = T.titleNr; chat.hazard = old.hazard || chat.hazard; setPack();
     chat.notes = T_EN.ciNotes.replace('{date}', function () { return enDate(r.date); }).replace('{subj}', function () { return subj; }).replace('{n}', due.n);
     me(T.ciNone); say({ r: 'a', x: T.ciFuLead });
     writeLetter();
@@ -563,6 +619,7 @@
     e.preventDefault();
     var text = input.value.trim();
     if (!text || busy) return;
+    if (!chat.hazard) { toast(T.hzFirst); var first = thread.querySelector('[data-hz]'); if (first) first.focus(); return; }
     input.value = ''; autosize();
     onTyped(text);
   });
@@ -658,7 +715,7 @@
       return nextStep();
     }
     if (a.type === 'letter' && !chat.letter && !chat.sheet) {
-      chat.sit = a.arg === 'smoke' || a.arg === 'other' || C.ASKS[a.arg] ? a.arg : 'other';
+      chat.sit = a.arg === 'smoke' && hz() !== 'wildfire' ? 'other' : a.arg === 'smoke' || a.arg === 'other' || C.ASKS[a.arg] ? a.arg : 'other';
       chat.flow = 'letter';
       if (chat.notes == null) chat.notes = userText;
       title(L(C.SIT_LABEL[chat.sit]));
@@ -678,7 +735,7 @@
   function careHtml() {
     return '<div class="care-in"><button class="btn ghost sm care-go" type="button">' + esc(T.careBreath) + '</button>' +
       '<div class="care-breath" hidden><div class="ring"></div><p class="care-word" aria-live="polite"></p></div>' +
-      '<p class="care-lbl">' + esc(T.careLines) + '</p>' + linesHtml(phones(true).filter(function (p) { return p.care || p.src === '2'; })) + '</div>';
+      '<p class="care-lbl">' + esc(T.careLines) + '</p>' + linesHtml(phones(true).filter(function (p) { return p.care || p.num === CDI_NUM; })) + '</div>';
   }
   function wireCare(node) {
     var go = node.querySelector('.care-go'); if (!go) return;
@@ -698,6 +755,7 @@
 
   /* Reads the server's event stream: {t} while writing, then {done,text,action} or {error}. */
   function stream(body, onText) {
+    body.hazard = hz();
     return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (!r.ok || ct.indexOf('text/event-stream') === -1) return r.json().catch(function () { return {}; }).then(function (j) { throw code(j.error || 'http_' + r.status); });
@@ -723,6 +781,7 @@
   }
   function code(c) { var e = new Error(c); e.code = c; return e; }
   function api(body) {
+    body.hazard = hz();
     return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw code(j.error || 'http_' + r.status); return j; });
     }, function () { throw code('network'); });
@@ -762,9 +821,10 @@
   }
   function finishLetter(basic) {
     chat.step = 'free';
-    var cdi = phones()[0];
+    var cdi = phones().filter(function (p) { return p.num === CDI_NUM; })[0];
     var blanks = /\[[^\]\n]{1,40}\]/.test(chat.letter || '');
-    var msg = (basic ? T.basicNote + '\n\n' : '') + (chat.flow === 'reply' ? (blanks ? T.replyDone : T.replyDoneNoBlanks) : (blanks ? T.done : T.doneNoBlanks)) + ' ' + (isPhone() ? T.doneMobile : T.doneEdit) + '\n\n' + T.next + (cdi ? cdi.num + ' [' + cdi.src + '].' : '');
+    var h = hz(), next = !H.CHECKED[h] ? T.nextGeneral : h === 'flood' ? T.nextFlood : T.next + (cdi && cdi.num === CDI_NUM ? cdi.num + ' [' + cdi.src + '].' : '');
+    var msg = (basic ? T.basicNote + '\n\n' : '') + (chat.flow === 'reply' ? (blanks ? T.replyDone : T.replyDoneNoBlanks) : (blanks ? T.done : T.doneNoBlanks)) + ' ' + (isPhone() ? T.doneMobile : T.doneEdit) + '\n\n' + next + (h === 'outside' ? '\n\n' + L(H.NOT_NOTICE) : '');
     say({ r: 'a', x: msg, ch: { key: 'more', inline: true, opts: [{ v: 'another', l: T.another }] } });
     setComposer();
     if (isPhone()) openPaper();
@@ -772,13 +832,13 @@
   function basicLetter() {
     var a = askSentence(), home = chat.role === 'rent' ? 'rental home' : 'home';
     var ctx = T_EN.basicCtx[chat.sit] || '';
-    var out = ['Subject: ' + (C.SIT_SUBJECT[chat.sit] || C.SIT_SUBJECT.other), '', 'Dear Claims Team,', '', 'I am writing about my claim for my ' + home + ', which was affected by the California wildfire. ' + ctx];
+    var out = ['Subject: ' + (C.SIT_SUBJECT[chat.sit] || C.SIT_SUBJECT.other), '', 'Dear Claims Team,', '', 'I am writing about my claim for my ' + home + ', ' + H.LETTER_WHAT[hz()].en + ' ' + ctx];
     if ((chat.notes || '').trim()) out.push('', T.inMyWords + chat.notes.trim().slice(0, 1200));
     out.push('', a, '', 'Please reply in writing within 15 calendar days of receiving this letter. I am keeping a record of all communication on this claim.', '', 'Thank you,', '[your name]');
     if (LANG === 'es') {
       // every line of the basic letter is ours, so its Spanish copy needs no model
       var ctxEs = { denied: 'Recibí su decisión sobre mi reclamo.', low: 'Recibí su oferta de liquidación de mi reclamo.', quiet: 'No he recibido respuesta a mis pedidos recientes.', smoke: 'Mi vivienda sigue en pie, pero entró humo y ceniza.', other: '' }[chat.sit] || '';
-      var es = ['Asunto: ' + (C.SIT_SUBJECT_ES[chat.sit] || C.SIT_SUBJECT_ES.other), 'Estimado equipo de reclamos:', 'Les escribo sobre mi reclamo por mi ' + (chat.role === 'rent' ? 'vivienda alquilada' : 'vivienda') + ', afectada por el incendio forestal de California. ' + ctxEs];
+      var es = ['Asunto: ' + (C.SIT_SUBJECT_ES[chat.sit] || C.SIT_SUBJECT_ES.other), 'Estimado equipo de reclamos:', 'Les escribo sobre mi reclamo por mi ' + (chat.role === 'rent' ? 'vivienda alquilada' : 'vivienda') + ', ' + H.LETTER_WHAT[hz()].es + ' ' + ctxEs];
       if ((chat.notes || '').trim()) es.push('En mis propias palabras (escritas en español): ' + chat.notes.trim().slice(0, 1200));
       es.push(askEs(), 'Les pido que respondan por escrito dentro de los 15 días calendario siguientes a la recepción de esta carta. Llevo un registro de toda la comunicación sobre este reclamo.', 'Gracias,\n[su nombre]');
       chat.letterEs = es.map(function (x) { return x.trim(); }); chat.esStale = false;
@@ -835,7 +895,7 @@
     return item.only.some(function (k) { return k === chat.sit || k === chat.home || (k === 'rent' && chat.role === 'rent') || (k === 'es' && LANG === 'es'); });
   }
   function sheetHtml(fresh) {
-    var sh = chat.sheet, def = C.SHEETS[sh.kind], used = [], gen = false;
+    var sh = chat.sheet, def = sheetDef(sh.kind), used = [], gen = false;
     function ref(item) {
       if (item.general) { gen = true; return ' <span class="gen">' + esc(T.general) + '</span>'; }
       return '<sup>' + item.src.map(String).filter(function (d) { return SOURCES[d]; }).map(function (d) { if (used.indexOf(d) === -1) used.push(d); return used.indexOf(d) + 1; }).sort(function (x, y) { return x - y; }).join(', ') + '</sup>';
@@ -868,13 +928,13 @@
     return out.join('');
   }
   function sheetHead() {
-    var sh = chat.sheet, def = C.SHEETS[sh.kind];
+    var sh = chat.sheet, def = sheetDef(sh.kind);
     return sh.kind === 'call' ? tr(def.title) + ' ' + (T.callAbout[chat.sit] || T.callAbout.other) : tr(def.title) + (chat.home === 'lost' ? T.visitLost : T.visitStanding);
   }
   function pointsHere(sec, sh) { return (sec.ask || (sh.kind === 'visit' && /show/i.test(sec.h))) && sh.points && sh.points.length; }
   function paraText(t) { return esc(t).replace(/\[[^\]\n]{1,40}\]/g, function (m) { return '<span class="blank">' + m + '</span>'; }); }
   function sheetText() {
-    var sh = chat.sheet, def = C.SHEETS[sh.kind], a = askOf(chat), lines = [];
+    var sh = chat.sheet, def = sheetDef(sh.kind), a = askOf(chat), lines = [];
     lines.push(sheetHead(), '');
     def.sections.forEach(function (sec) {
       lines.push(tr(sec.h).toUpperCase());
@@ -890,7 +950,7 @@
   }
   /* The same paper as blocks for the PDF: the sheet with its source numbers, the log and the sources at the end. */
   function sheetBlocks() {
-    var sh = chat.sheet, def = C.SHEETS[sh.kind], a = askOf(chat), b = [], used = [], gen = false;
+    var sh = chat.sheet, def = sheetDef(sh.kind), a = askOf(chat), b = [], used = [], gen = false;
     function ref(it) {
       if (it.general) { gen = true; return '  (' + T.general + ')'; }
       return ' ' + it.src.map(String).filter(function (d) { return SOURCES[d]; }).map(function (d) { if (used.indexOf(d) === -1) used.push(d); return used.indexOf(d) + 1; }).sort(function (x, y) { return x - y; }).map(function (n) { return '[' + n + ']'; }).join('');
@@ -941,7 +1001,7 @@
     var sh = chat.sheet, l = sh.log || {};
     if (!(l.said || l.next || l.looked)) { toast(T.fuNeedLog); var f = $('lg-said'); if (f) f.focus(); return; }
     if (!sh.recorded) sheetRecord();
-    var seed = { role: chat.role, sit: chat.sit || 'other', ask: 'fu', notes: logSummary(sh), flow: 'letter', title: T.titleFu };
+    var seed = { role: chat.role, sit: chat.sit || 'other', ask: 'fu', notes: logSummary(sh), flow: 'letter', title: T.titleFu, hazard: chat.hazard };
     openChat(newChat(seed));
     say({ r: 'a', x: T.fuLead });
     writeLetter();
@@ -1263,6 +1323,15 @@
   }
   var stageRole = 'own';
   function pageSteps() {
+    var h = hz();
+    if (h !== 'wildfire') {
+      var cards = H.CHECKED[h] ? H.STEPS[h] : H.STEPS.general;
+      var lead = H.CHECKED[h] ? L(H.STEPS_LEAD[h]) : (h === 'outside' ? L(H.OUTSIDE_LINE) + ' ' : '') + L(H.GENERAL_LINE);
+      return showPage('steps', '<h1>' + esc(T.stH) + '</h1><p class="lead">' + esc(lead) + '</p><ol class="stages">' + cards.map(function (s) {
+        var srcIds = s.src.map(String).filter(function (d) { return SOURCES[d]; });
+        return '<li><div><p class="when">' + esc(L(s.label)) + '</p><h2>' + esc(L(s.title)) + '</h2><ul>' + s.steps.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul>' + (s.general ? '<p class="src">' + esc(T.stGeneral) + '</p>' : srcLine(srcIds)) + '</div></li>';
+      }).join('') + '</ol>');
+    }
     if (chat && chat.role === 'rent') stageRole = 'rent';
     var order = stageRole === 'rent' ? C.RENT_ORDER : C.OWN_ORDER;
     var items = order.map(function (id) {
@@ -1298,6 +1367,8 @@
 
   function route() {
     var h = location.hash;
+    // the steps and the phone lines depend on what happened, so they wait for the answer
+    if ((h === '#/steps' || h === '#/phones') && chat && !chat.hazard) { pendingStart = route; closePage(); renderHistory(); return; }
     if (h === '#/steps') return pageSteps();
     if (h === '#/breathe') return pageBreathe();
     if (h === '#/phones') return pagePhones();
@@ -1306,9 +1377,13 @@
     if (st) {
       history_replace('');
       if (!chat || chat.msgs.length) openChat(newChat()); else { closePage(); renderAll(); }
-      if (st[1] === 'letter') return startWith('push', T.o_push);
-      if (st[1] === 'msg') return startWith('msg', T.o_msg);
-      chat.flow = st[1]; me(st[1] === 'call' ? T.k_call : T.k_visit); title(st[1] === 'call' ? T.titleCall : T.titleVisit); return nextStep();
+      var go = function () {
+        if (st[1] === 'letter') return startWith('push', T.o_push);
+        if (st[1] === 'msg') return startWith('msg', T.o_msg);
+        chat.flow = st[1]; me(st[1] === 'call' ? T.k_call : T.k_visit); title(st[1] === 'call' ? T.titleCall : T.titleVisit); return nextStep();
+      };
+      if (!chat.hazard) { pendingStart = go; return; }
+      return go();
     }
     var m = h.match(/^#\/c\/([\w]+)/);
     if (m) {
@@ -1369,6 +1444,9 @@
   /* ---------- start ---------- */
   function boot() {
     applyStatic();
+    // A chat from before the question existed was a wildfire chat, and so is that person's answer.
+    store.chats.forEach(function (c) { if (!c.hazard && c.msgs && c.msgs.length) c.hazard = 'wildfire'; });
+    if (!store.hazard && (store.chats.length || (store.record || []).length)) store.hazard = 'wildfire';
     var cur = store.chats.filter(function (c) { return c.id === store.cur; })[0];
     chat = cur || newChat();
     // Back after 15 days or more with a letter that may have had a reply: start on a clean Desk where the check-in shows.
@@ -1379,6 +1457,6 @@
     count('desk');
     window.addEventListener('resize', function () { if (!isPhone()) closePaper(); });
   }
-  fetch('/sources.json').then(function (r) { return r.json(); }).then(function (s) { SOURCES = s; }, function () {}).then(boot);
+  fetch('/sources.json').then(function (r) { return r.json(); }).then(function (s) { ALL_SOURCES = s; }, function () {}).then(boot);
   window.__desk = { state: function () { return { chat: chat, store: store, paste: Object.keys(pasteMem).length }; } };
 })();

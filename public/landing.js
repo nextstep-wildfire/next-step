@@ -6,9 +6,9 @@
   var LANG = window.nsLang && window.nsLang.current() === 'es' ? 'es' : 'en';
   /* Spanish: an unreviewed draft (listed for a native speaker in docs/DESIGN.md). */
   var ES = {
-    openDesk: 'Abrir el Escritorio', kicker: 'Para reclamos de seguro por incendios en California',
+    openDesk: 'Abrir el Escritorio', kicker: 'Para reclamos de seguro después de un desastre en California',
     h1: 'Cada palabra a su aseguradora cuenta. Que cada una sea la correcta.',
-    lede1: 'Una herramienta gratuita que le ayuda a comunicarse con su aseguradora después de un incendio en California.',
+    lede1: 'Una herramienta gratuita que le ayuda a comunicarse con su aseguradora después de un desastre en California.',
     lede2: 'Empiece con una carta: responda unas preguntas y reciba una carta lista que pide una sola cosa clara. También le explica sus respuestas y le ayuda a prepararse para las llamadas y la visita del ajustador.',
     start: 'Empezar', watch: 'Demo', skip: 'Saltar',
     honest: 'Información general de fuentes públicas, no es asesoría legal ni de seguros.',
@@ -35,8 +35,8 @@
   if (LANG === 'es') {
     [].forEach.call(document.querySelectorAll('[data-t]'), function (n) { var v = ES[n.dataset.t]; if (v) n.textContent = v; });
     var f3 = document.querySelector('[data-t="foot3"]'); if (f3) f3.hidden = false;
-    document.title = 'Next Step: cada intercambio con su aseguradora después de un incendio';
-    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', 'Para sobrevivientes de incendios en California: escriba a su aseguradora, entienda lo que le enviaron y prepárese para llamadas y la visita del ajustador. Información general de fuentes públicas, no es asesoría legal ni de seguros.');
+    document.title = 'Next Step: cada intercambio con su aseguradora después de un desastre en California';
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', 'Después de un desastre en California: escriba a su aseguradora, entienda lo que le enviaron y prepárese para llamadas y la visita del ajustador. Información general de fuentes públicas, no es asesoría legal ni de seguros.');
   }
   if (window.nsCount) window.nsCount('visit');
   var lb = document.getElementById('langBtn'), tb = document.getElementById('themeBtn');

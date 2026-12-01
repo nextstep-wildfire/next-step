@@ -64,9 +64,9 @@ const mockAI = {
     }
     if (sys.startsWith('Write a short letter')) {
       const ask = (last.match(/ASK: (.*)/) || [])[1] || '';
-      return { response: 'Subject: Request regarding my claim\n\nDear Claims Team,\n\nI am writing about my claim after the wildfire. My adjuster has not responded for several weeks and I need to move forward.\n\n' + ask + '\n\nPlease reply in writing within 15 calendar days of receiving this letter.\n\nThank you,\n[your name]' };
+      return { response: 'Subject: Request regarding my claim\n\nDear Claims Team,\n\nI am writing about my claim' + (/wildfire survivor/.test(sys) ? ' after the wildfire' : '') + '. My adjuster has not responded for several weeks and I need to move forward.\n\n' + ask + '\n\nPlease reply in writing within 15 calendar days of receiving this letter.\n\nThank you,\n[your name]' };
     }
-    if (sys.startsWith('You help a California wildfire survivor get ready')) {
+    if (/^You help .* get ready/.test(sys)) {
       const notes = (last.match(/<notes>([\s\S]*?)<\/notes>/) || [])[1] || '';
       const call = /SHEET: phone call/.test(last);
       if (/ECHO/.test(notes)) return { response: 'SAY: Hi, my name is [your name]. I am calling about claim HO-77812. Please send me a written update on my claim status and the next step.\nPOINT: I want to confirm that my claim number is HO-77812.\nPOINT: I would like the written update to include the current status of my claim.\nPOINT: I need to know what the next step is in the claims process.' };
@@ -81,6 +81,16 @@ const mockAI = {
     }
     if (sys.startsWith('You explain a message') && /FALLBACK/.test(last)) return { response: 'Your insurer is offering $42,300.\nPICK: other a1' };
     if (sys.startsWith('You explain a message') && /Spanish/.test(sys)) return { response: 'Su aseguradora le ofrece $41,200 por las reparaciones de su vivienda. La persona debe firmar y devolver el formulario de liberación antes del 15 de diciembre. No menciona la casa de huéspedes.\nPICK: low a1' };
+    // Another pack: an answer that mixes the pack's own fact with wildfire facts, so the tests can prove that only the
+    // pack's fact reaches the person (and, without checked sources, only general help).
+    const pack = (sys.match(/^You are Next Step, .*? claim after (an earthquake|wind or storm damage|a flood|a mudslide or debris flow|a disaster)( in California)?\./) || [])[1];
+    if (pack && !/^You (explain|translate|edit|help)/.test(sys)) {
+      const es = /LANGUAGE: the person reads Spanish/.test(sys);
+      const own = { 'an earthquake': 'Your insurer must open a claim when it gets your report [26].', 'wind or storm damage': 'Homeowners policies would generally pay for rain coming through a hole in the roof made by strong winds [30].', 'a flood': 'You can appeal to FEMA within 60 calendar days of the date written on the denial letter [36].', 'a mudslide or debris flow': 'If a wildfire was the efficient proximate cause of the flow, there may be coverage under the homeowners policy [38].', 'a disaster': 'Ask your insurer in writing for the exact policy wording they relied on.' }[pack];
+      if (es) return { response: (/NO checked/.test(sys) ? 'Pida a su aseguradora por escrito el texto exacto de la póliza.' : own) + ' Su aseguradora debe acusar recibo dentro de los 15 días siguientes al aviso [10]. Los daños por humo y ceniza deben investigarse a fondo [3]. Tiene derecho a un adelanto de cuatro meses de gastos de vida [1].\nACTION: letter:smoke' };
+      return { response: own + ' Your insurer must acknowledge a claim within 15 days of notice [10]. If you ask, your insurer must advance four months of living expenses [1]. Smoke and ash damage must be investigated fully [3]. The deductible is 15% of the dwelling limit.\nACTION: letter:smoke' };
+    }
+    if (/LEAKTEST/.test(last)) return { response: 'Your insurer must acknowledge a claim within 15 days of notice [10]. You can appeal to FEMA within 60 calendar days of the denial letter. The California Earthquake Authority (CEA) offers deductibles.\nACTION: none' };
     if (/LANGUAGE: the person reads Spanish/.test(sys) && /agotad|no puedo m|abrumad/i.test(last) && /BREATHE OFFERED: no/.test(sys)) return { response: 'Es mucho para cargar, y tiene sentido sentirse así. Vamos un paso pequeño a la vez.\nACTION: breathe' };
     if (/LANGUAGE: the person reads Spanish/.test(sys) && /h[aá]gala|m[aá]s corta|reclamo es/i.test(last) && /a letter to the insurer is written/.test(sys)) return { response: 'Hago ese cambio en su carta ahora.\nACTION: edit' };
     if (/LANGUAGE: the person reads Spanish/.test(sys)) return { response: 'Su aseguradora debe acusar recibo de un reclamo dentro de los 15 días siguientes al aviso [10]. También puedo escribirle una carta.\nACTION: letter:quiet' };
