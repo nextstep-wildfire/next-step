@@ -16,19 +16,7 @@ Never: flames, embers, people, personal belongings, real brands or addresses. As
 It must look like real footage, never animated or like a game. If it cannot, say so plainly.
 
 ## State
-- The new camera move is **not built**. `camera_at` in `scene.py` is still the old fly-in.
-- Start from the fixed camera in `ideas.py` (idea C: about (-9.5, 17.5, street height + 4.4), looking at (11, 42), 30 mm) and end near the wide drone position (about (.5, -30, 19), pitch -7, 27 mm). Pull-back path untested: check poles, lamps, trees and vehicles near it.
-- Unfinished lots at the end: `HOLD` in `scene.py`, off unless the variable `IDEA2` is set. Tested at 640x360. Choose the lots for the new last frame. The hero home is the right-side lot at y = 38 (index 1).
-- `PORTRAIT` exists but does nothing yet. Phones need their own framing: 375 px today is a crop that loses the street.
-
-## Known problems to fix
-1. Vehicles look like toys closer than about 45 m. The blue toilets and green dumpsters look plain.
-2. Cleared lots are flat, tan and all bare at once. They need different timing, ruts, damp soil. Loose lumber is one repeated scatter.
-3. Day sky dissolves into dusk. The sunset should climb from the horizon.
-4. Palms stay brown too long. Hill shrubs are evenly spaced.
-5. Text: white headline passes 3:1 on median in all animatic frames (lowest 3.29), but the smaller line was below 4.5:1 in 119 of 121 frames, as low as 2.7. Fix it in the sky and grade. No gradient, panel or scrim on the page. Re-measure for the new camera, at the real text positions.
-6. Flicker and pops were only checked on every second frame at 640x360, never at full rate. CPU and Metal renders may differ slightly: use one device for the whole film.
-7. Memory builds up over a long run: 17 GB of swap after about 30 frames with persistent data on. Keep it off (the default) and use `batch.sh`.
+Done on November 30, 2026. Both films are rendered and on the page. See REPORT.md for what changed, what was checked and what was not. The vehicle, cleared lot, sunset, palm and text problems that were listed here are fixed or described there.
 
 ## Measured
 - M2 Pro GPU, 1600x900, 192 samples: 50.5 to 69.2 s a frame, 58.6 s on average over five frames of the old move. CPU time is not measured. Peak memory up to about 8.5 GB at 640x360.

@@ -35,15 +35,15 @@ def load(fp):
     return f(c),np.minimum(f(env),f(c)),mist
 LUM=np.array([.2126,.7152,.0722])
 def lin(v): return np.where(v<=.04045,v/12.92,((np.maximum(v,0)+.055)/1.055)**2.4)
-def expo(t): return float(key([(0,4.7),(.14,4.4),(.31,2.15),(.56,2.2),(.74,2.2),(.95,2.65)],t)[0])
+def expo(t): return float(key([(0,4.7),(.14,4.4),(.31,2.15),(.55,2.15),(.645,1.62),(.76,1.95),(.95,2.65)],t)[0])
 def curve(c,t):
-    v=agx(c); tint=key([(0,(1.0,1.0,1.0)),(.2,(1,1,1)),(.72,(1.02,1,.97)),(.93,(1.015,1.0,.97))],t); v=look(v*tint,1.0,float(key([(0,1.56),(.2,1.50),(.33,1.40),(.93,1.36)],t)[0]),float(key([(0,1.12),(.3,1.12),(.93,1.18)],t)[0])); v=agx_out(v)
+    v=agx(c); tint=key([(0,(1.0,1.0,1.0)),(.2,(1,1,1)),(.55,(1,1,1)),(.645,(1.05,1,.92)),(.78,(1.02,1,.97)),(.93,(1.015,1.0,.97))],t); v=look(v*tint,1.0,float(key([(0,1.56),(.2,1.50),(.33,1.40),(.93,1.36)],t)[0]),float(key([(0,1.12),(.3,1.12),(.93,1.18)],t)[0])); v=agx_out(v)
     bp=float(key([(0,.030),(.33,.026),(.93,.016)],t)[0]); return np.clip((v-bp)/(1-bp),0,1)
 def zone(h,w):
     """where the words sit, 1 under them, 0 well below: the shape of the graduated filter"""
     y=np.linspace(0,1,h)[:,None]; x=np.linspace(0,1,w)[None,:]
     if h>w: return (1-sm(.455,.57,y))*np.ones_like(x)
-    a=(1-sm(.41,.51,y))*(1-.6*sm(.45,1.0,x)); b=1-sm(.07,.34,y); return 1-(1-a)*(1-b)
+    a=(1-sm(.41,.51,y))*(1-.6*sm(.66,1.0,x)); b=1-sm(.07,.34,y); return 1-(1-a)*(1-b)
 def level(t,d):
     """scene light of a grey that ends up at display luminance d"""
     lo,hi=-12.,5.
@@ -59,17 +59,19 @@ def burn(c,env,mist,t):
     """burn in the light behind the words, the way a print is burned in: broad and soft, so cloud texture stays. The sky's own share
     of every pixel is known (env), so leaves and the skyline keep their true edges."""
     h,w=mist.shape; k=max(1,min(h,w)//135); z=zone(h,w); sky=sm(.90,.995,mist)
-    land=np.maximum(c-env,0); far=blur(sm(.004,.012,np.minimum(mist,.03))*(1-sky),w/1920*1.6)*(1-sm(.56,.62,np.linspace(0,1,h)[:,None]))     # the sea sits under the same sky the lens sees
+    land=np.maximum(c-env,0); far=sm(.004,.011,blur(np.minimum(mist,.012),max(min(h,w)/1080*2.5,1.5)))*(1-sky)     # softened first: leaf gaps would print dots
+    far=far*(1-sm(.56,.62,np.linspace(0,1,h)[:,None]))     # the sea sits under the same sky the lens sees
     def gain(L,m,d,div):
         s=min(h,w)/k/div; num=blur(small(L*m,k),s); den=blur(small(m,k),s); Lb=big(num/np.maximum(den,1e-3),h,w); return np.maximum((1+(np.maximum(Lb,0)/level(t,d))**3)**(-1/3),1e-4)**z
     gs=gain(env@LUM,sky,SKYL,8); gl=gain(land@LUM,1-sky,GNDL,12)
     Lc=np.maximum(c@LUM,1e-5); share=blur(np.clip((env@LUM)/Lc,0,1),.6)     # a share, not a difference: the leftover noise of one pass cannot print dots
-    o=c*(share*gs+(1-share)*gl*(1-.5*sm(.54,.74,t)*far))[...,None]; l=(o@LUM)[...,None]
+    warm=sm(.54,.62,t)*(1-sm(.70,.82,t)); sea=1-(far[...,None]*(.5*sm(.54,.66,t)+warm*np.array([.0,.12,.22])))      # sea and headland take the evening with the sky
+    o=c*((share*gs)[...,None]+((1-share)*gl)[...,None]*sea); l=(o@LUM)[...,None]
     return np.maximum(l+(o-l)*(1+.15*share*(1-gs))[...,None],0),z
 def grade(fp, out, t):
-    c,env,mist=load(fp); x=expo(t); h,w=mist.shape; c,z=burn(c*x,env*x,mist,t)
+    c,env,mist=load(fp); x=expo(t); h,w=mist.shape; c,z=burn(c*x,env*x,mist,t); c=c+.0025*np.array([1.,.97,.95])      # veiling glare: no lens gives pure black, and the curve misbehaves there
     yy=np.linspace(0,1,h)[:,None,None]; xx=np.linspace(-1,1,w)[None,:,None]; rr=np.sqrt(xx**2+((yy*2-1)*h/w)**2*1.0); c=c*(1-.16*sm(.5,1.2,rr))
-    hi=np.maximum(c-1.1,0); c=c+.10*blur(np.minimum(hi,6),w/160)+.05*blur(np.minimum(hi,6),w/45)
+    hi=np.maximum(c-1.1,0); wide=lambda a,s:np.stack([big(blur(small(a[...,i],4),s/4),h,w) for i in range(3)],-1); c=c+.10*wide(np.minimum(hi,6),w/160)+.05*wide(np.minimum(hi,6),w/45)
     v=curve(c,t)
     # the last little bit: single bright spots behind the words roll off, nothing else is touched
     L_=lin(v)@LUM; k0,k1=.115,TOP; L2=np.where(L_>k0,k0+(k1-k0)*(1-np.exp(-(L_-k0)/(k1-k0))),L_); zc=sm(.55,.95,z); v=v*(((L_*(1-zc)+L2*zc)/np.maximum(L_,1e-5))**(1/2.3))[...,None]

@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../../x.js', import.meta.url))('playwright');
 const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' })); const out = {};
-for (const [w, h, kind] of [[1440,900,'land'],[1920,1080,'land'],[1280,720,'land'],[1000,750,'land'],[768,1024,'land'],[375,812,'port'],[375,667,'port'],[412,915,'port'],[320,640,'port']]) {
+for (const [w, h, kind] of [[1440,900,'land'],[1920,1080,'land'],[1280,720,'land'],[1000,750,'land'],[768,1024,'land'],[375,812,'port'],[375,667,'port'],[412,915,'port'],[320,640,'port'],[844,390,'land'],[360,740,'port']]) {
   for (const lang of ['en','es']) {
   const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.goto('http://127.0.0.1:8793/dev/concepts-3d/hero3.html' + (lang === 'es' ? '?lang=es' : '')); await p.evaluate(() => document.fonts.ready);
   out[`${w}x${h}-${lang}`] = { kind: await p.evaluate(() => { const i = document.querySelector('img.film'); return i.currentSrc.includes('phone') ? 'port' : 'land'; }), rects: await p.evaluate(() => {

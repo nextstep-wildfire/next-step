@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# final.sh <land folder> <port folder>: grade, encode, decode again, measure the words on every frame of the encoded films   (serve.mjs must run on 8793)
+cd "$(dirname "$0")"; ./grade_all.sh "$1"; ./grade_all.sh "$2"; ./encode.sh "$1" "$2"; node tools/rects.mjs --es > out/rects.json
+for x in land:"$1":hero port:"$2":hero-phone; do IFS=: read k d f <<< "$x"; mkdir -p out/dec/$f; ffmpeg -y -loglevel error -i ../concepts-3d/assets/hero3/$f.mp4 -vf "scale=in_color_matrix=bt709:in_range=tv:out_range=pc" -start_number 0 out/dec/$f/f%04d.png
+  for s in graded:"$d" encoded:out/dec/$f; do python3 tools/contrast.py out/rects.json $k ${s#*:}/f*.png > out/contrast-${s%%:*}-$k.txt; echo "$k ${s%%:*}: $(wc -l < out/contrast-${s%%:*}-$k.txt) text boxes on $(ls ${s#*:}/f*.png | wc -l) frames, boxes with any frame under the limit: $(grep -vc ': 0/240' out/contrast-${s%%:*}-$k.txt)"; for e in brand nav h1 lede; do grep "^$e" out/contrast-${s%%:*}-$k.txt | awk '{print $1,$2,$5}' | sort -k3 -n | head -1; done; done; done

@@ -9,7 +9,7 @@ for p in F:
         for k,(x0,y0,x1,y1,fs,fw) in d['rects'].items():
             b=L[max(0,int(y0*h)):int(np.ceil(y1*h)),max(0,int(x0*w)):int(np.ceil(x1*w))];s=max(1,int(round(12*w/fw)));hh,ww=b.shape[0]//s*s,b.shape[1]//s*s
             t=b[:hh,:ww].reshape(hh//s,s,ww//s,s).mean((1,3)) if hh and ww else b
-            c=1.05/(t.max()+.05);m=1.05/(np.median(b)+.05);q=W.setdefault((k,vp),[99,'',99,'',0,[]]);need=3 if fs>=24 else 4.5
+            c=1.05/(t.max()+.05);m=1.05/(np.median(b)+.05);q=W.setdefault((k,vp),[99,'',99,'',0,[]]);need=3 if k=='h1' else 4.5
             if c<q[0]:q[0],q[1]=c,p[-8:-4]
             if m<q[2]:q[2],q[3]=m,p[-8:-4]
             if c<need:q[4]+=1;q[5].append(int(p[-8:-4]))
