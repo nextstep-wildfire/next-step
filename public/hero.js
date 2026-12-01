@@ -1,26 +1,26 @@
-// The hero film plays once and rests on its last frame. Anything that stops it shows the finished street instead.
+// The hero film loops while it is on screen; its ending dissolves into its opening inside the file. Off screen it pauses.
+// Anything that stops it for good (blocked, slow, failed, reduced motion, data saver) shows the finished street instead.
 (function () {
-  var root = document.documentElement, film = document.getElementById('film'), skip = document.getElementById('skip'), start = document.getElementById('startBtn');
+  var root = document.documentElement, film = document.getElementById('film'), V = '?v=2';
   if (!film) return;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), timer, over = false;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), timer, over = false, away = false;
 
-  function done(why) {
-    if (over) return; over = true; clearTimeout(timer); root.dataset.film = why;
-    if (document.activeElement === skip) start.focus(); skip.hidden = true;
-  }
-  function still(why) { if (over) return; done(why); film.pause(); film.hidden = true; film.removeAttribute('src'); film.load(); }
-  function watch(ms, why) { clearTimeout(timer); timer = setTimeout(function () { still(why); }, ms); }
+  function still(why) { if (over) return; over = true; clearTimeout(timer); root.dataset.film = why; film.pause(); film.hidden = true; film.removeAttribute('src'); film.load(); }
+  function watch(ms) { clearTimeout(timer); timer = setTimeout(function () { if (document.hidden) watch(ms); else still('too-slow'); }, ms); }
+  function play() { watch(8000); var p = film.play(); if (p && p.catch) p.catch(function (e) { if (!over && e.name !== 'AbortError') still(e.name === 'NotAllowedError' ? 'blocked' : 'failed'); }); }
 
-  if (root.dataset.film !== 'pending') return done(root.dataset.film || 'still');
+  if (root.dataset.film !== 'pending') return;
   var phone = matchMedia('(max-aspect-ratio: 4/5)').matches ? '-phone' : '';
-  film.poster = '/hero/start' + phone + '.jpg'; film.muted = true; film.hidden = false;
+  film.poster = '/hero/start' + phone + '.jpg' + V; film.muted = true; film.loop = true; film.hidden = false;
   film.addEventListener('error', function () { still('failed'); });
-  film.addEventListener('ended', function () { done('rested'); });
-  film.addEventListener('playing', function () { clearTimeout(timer); if (!over) { root.dataset.film = 'playing'; skip.hidden = false; } });
-  film.addEventListener('waiting', function () { if (!over && root.dataset.film === 'playing') watch(6000, 'too-slow'); });
-  skip.addEventListener('click', function () { still('skipped'); });
+  film.addEventListener('playing', function () { clearTimeout(timer); if (!over) root.dataset.film = 'playing'; });
+  film.addEventListener('waiting', function () { if (!over && !away && root.dataset.film === 'playing') watch(6000); });
   calm.addEventListener('change', function () { if (calm.matches) still('reduced-motion'); });
-  watch(8000, 'too-slow');
-  film.src = '/hero/hero' + phone + '.mp4';
-  var p = film.play(); if (p && p.catch) p.catch(function (e) { if (!over && e.name !== 'AbortError') still(e.name === 'NotAllowedError' ? 'blocked' : 'failed'); });
+  film.src = '/hero/hero' + phone + '.mp4' + V;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    if (over) return;
+    away = !es[es.length - 1].isIntersecting;
+    if (away) { clearTimeout(timer); film.pause(); } else if (film.paused) play();
+  }).observe(film);
+  else play();
 })();

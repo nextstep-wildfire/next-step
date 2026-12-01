@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../lib/core.js';
+import { onRequest as heroFile } from '../functions/hero/[name].js';
 import { handleCount, handleFeedback } from '../lib/events.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -139,6 +140,12 @@ const server = http.createServer(async (req, res) => {
     if (process.env.FEEDBACK === 'on') env.FEEDBACK_WEBHOOK = 'http://inbox.test/hook';
     const r = url.pathname === '/api/count' ? await handleCount(request, env) : await handleFeedback(request, env, async (u, o) => { feedback.push(JSON.parse(o.body)); return { ok: true }; });
     res.writeHead(r.status, Object.assign(Object.fromEntries(r.headers), headersFor('/*'))); res.end(r.body ? await r.text() : ''); return;
+  }
+  // the film goes through the same range function as on the live site, so it loops and seeks the same way here
+  if (url.pathname.startsWith('/hero/')) {
+    const ASSETS = { fetch: async () => { const f = path.join(root, 'hero', path.basename(url.pathname)); return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-type': types[path.extname(f)] || 'application/octet-stream' } }) : new Response('not found', { status: 404 }); } };
+    const r = await heroFile({ request: new Request(url.href, { method: req.method, headers: req.headers.range ? { range: req.headers.range } : {} }), env: { ASSETS } });
+    res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); return;
   }
   let p = path.join(root, url.pathname);
   if (url.pathname.endsWith('/')) p = path.join(p, 'index.html');

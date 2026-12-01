@@ -1,60 +1,72 @@
-brand 320x640-en     worst patch  6.28 at 0180  worst median  6.62 at 0046  frames under: 0/240 
-brand 320x640-es     worst patch  6.28 at 0180  worst median  6.62 at 0046  frames under: 0/240 
-brand 360x740-en     worst patch  6.42 at 0190  worst median  6.62 at 0046  frames under: 0/240 
-brand 360x740-es     worst patch  6.42 at 0190  worst median  6.62 at 0046  frames under: 0/240 
-brand 375x667-en     worst patch  6.52 at 0046  worst median  6.62 at 0045  frames under: 0/240 
-brand 375x667-es     worst patch  6.52 at 0046  worst median  6.62 at 0045  frames under: 0/240 
-brand 375x812-en     worst patch  6.30 at 0060  worst median  6.63 at 0046  frames under: 0/240 
-brand 375x812-es     worst patch  6.30 at 0060  worst median  6.63 at 0046  frames under: 0/240 
-brand 412x915-en     worst patch  6.09 at 0058  worst median  6.63 at 0000  frames under: 0/240 
-brand 412x915-es     worst patch  6.09 at 0058  worst median  6.63 at 0000  frames under: 0/240 
-brand 768x1024-en    worst patch  6.01 at 0182  worst median  6.62 at 0004  frames under: 0/240 
-brand 768x1024-es    worst patch  6.01 at 0182  worst median  6.62 at 0004  frames under: 0/240 
-demo  320x640-en     worst patch  6.07 at 0171  worst median  6.44 at 0171  frames under: 0/240 
-demo  320x640-es     worst patch  6.01 at 0172  worst median  6.37 at 0172  frames under: 0/240 
-demo  360x740-en     worst patch  6.13 at 0173  worst median  6.36 at 0173  frames under: 0/240 
-demo  360x740-es     worst patch  6.05 at 0173  worst median  6.36 at 0173  frames under: 0/240 
-demo  375x667-en     worst patch  6.33 at 0172  worst median  6.55 at 0171  frames under: 0/240 
-demo  375x667-es     worst patch  6.33 at 0173  worst median  6.54 at 0171  frames under: 0/240 
-demo  375x812-en     worst patch  6.10 at 0175  worst median  6.32 at 0176  frames under: 0/240 
-demo  375x812-es     worst patch  6.03 at 0176  worst median  6.28 at 0177  frames under: 0/240 
-demo  412x915-en     worst patch  6.01 at 0181  worst median  6.19 at 0181  frames under: 0/240 
-demo  412x915-es     worst patch  5.96 at 0182  worst median  6.19 at 0183  frames under: 0/240 
-demo  768x1024-en    worst patch  5.87 at 0164  worst median  5.74 at 0164  frames under: 0/240 
-demo  768x1024-es    worst patch  5.90 at 0164  worst median  5.78 at 0163  frames under: 0/240 
-h1    320x640-en     worst patch  4.88 at 0056  worst median  6.54 at 0035  frames under: 0/240 
-h1    320x640-es     worst patch  4.88 at 0056  worst median  6.62 at 0034  frames under: 0/240 
-h1    360x740-en     worst patch  4.86 at 0064  worst median  6.62 at 0025  frames under: 0/240 
-h1    360x740-es     worst patch  4.87 at 0127  worst median  6.53 at 0043  frames under: 0/240 
-h1    375x667-en     worst patch  4.87 at 0114  worst median  6.42 at 0045  frames under: 0/240 
-h1    375x667-es     worst patch  4.87 at 0111  worst median  6.52 at 0045  frames under: 0/240 
-h1    375x812-en     worst patch  4.86 at 0107  worst median  6.63 at 0042  frames under: 0/240 
-h1    375x812-es     worst patch  4.86 at 0127  worst median  6.63 at 0042  frames under: 0/240 
-h1    412x915-en     worst patch  4.88 at 0063  worst median  6.64 at 0000  frames under: 0/240 
-h1    412x915-es     worst patch  4.86 at 0127  worst median  6.64 at 0000  frames under: 0/240 
-h1    768x1024-en    worst patch  4.83 at 0064  worst median  6.25 at 0044  frames under: 0/240 
-h1    768x1024-es    worst patch  4.83 at 0064  worst median  6.15 at 0044  frames under: 0/240 
-lede  320x640-en     worst patch  4.93 at 0130  worst median  6.03 at 0000  frames under: 0/240 
-lede  320x640-es     worst patch  4.89 at 0069  worst median  5.77 at 0000  frames under: 0/240 
-lede  360x740-en     worst patch  4.87 at 0064  worst median  5.69 at 0000  frames under: 0/240 
-lede  360x740-es     worst patch  4.91 at 0053  worst median  5.76 at 0000  frames under: 0/240 
-lede  375x667-en     worst patch  4.99 at 0173  worst median  6.23 at 0000  frames under: 0/240 
-lede  375x667-es     worst patch  4.92 at 0053  worst median  5.84 at 0001  frames under: 0/240 
-lede  375x812-en     worst patch  4.87 at 0069  worst median  5.78 at 0043  frames under: 0/240 
-lede  375x812-es     worst patch  4.86 at 0069  worst median  5.95 at 0044  frames under: 0/240 
-lede  412x915-en     worst patch  4.86 at 0064  worst median  6.23 at 0044  frames under: 0/240 
-lede  412x915-es     worst patch  4.86 at 0064  worst median  6.24 at 0045  frames under: 0/240 
-lede  768x1024-en    worst patch  4.84 at 0069  worst median  5.87 at 0044  frames under: 0/240 
-lede  768x1024-es    worst patch  4.85 at 0111  worst median  5.60 at 0000  frames under: 0/240 
-nav   320x640-en     worst patch  5.78 at 0126  worst median  6.63 at 0000  frames under: 0/240 
-nav   320x640-es     worst patch  5.77 at 0127  worst median  6.63 at 0000  frames under: 0/240 
-nav   360x740-en     worst patch  5.67 at 0128  worst median  6.63 at 0000  frames under: 0/240 
-nav   360x740-es     worst patch  5.67 at 0129  worst median  6.63 at 0000  frames under: 0/240 
-nav   375x667-en     worst patch  6.14 at 0180  worst median  6.56 at 0175  frames under: 0/240 
-nav   375x667-es     worst patch  6.14 at 0182  worst median  6.56 at 0172  frames under: 0/240 
-nav   375x812-en     worst patch  5.65 at 0132  worst median  6.63 at 0000  frames under: 0/240 
-nav   375x812-es     worst patch  5.65 at 0132  worst median  6.63 at 0000  frames under: 0/240 
-nav   412x915-en     worst patch  5.65 at 0136  worst median  6.63 at 0027  frames under: 0/240 
-nav   412x915-es     worst patch  5.67 at 0136  worst median  6.63 at 0027  frames under: 0/240 
-nav   768x1024-en    worst patch  4.83 at 0129  worst median  6.41 at 0167  frames under: 0/240 
-nav   768x1024-es    worst patch  4.83 at 0129  worst median  6.41 at 0168  frames under: 0/240 
+brand 320x640-en     worst patch  6.54 at 0121  worst median  6.68 at 0034  frames under: 0/336 
+brand 320x640-es     worst patch  6.54 at 0121  worst median  6.68 at 0034  frames under: 0/336 
+brand 360x740-en     worst patch  6.19 at 0122  worst median  6.68 at 0037  frames under: 0/336 
+brand 360x740-es     worst patch  6.19 at 0122  worst median  6.68 at 0037  frames under: 0/336 
+brand 375x667-en     worst patch  6.49 at 0055  worst median  6.68 at 0035  frames under: 0/336 
+brand 375x667-es     worst patch  6.49 at 0055  worst median  6.68 at 0035  frames under: 0/336 
+brand 375x812-en     worst patch  6.00 at 0125  worst median  6.68 at 0037  frames under: 0/336 
+brand 375x812-es     worst patch  6.00 at 0125  worst median  6.68 at 0037  frames under: 0/336 
+brand 412x915-en     worst patch  5.92 at 0123  worst median  6.57 at 0054  frames under: 0/336 
+brand 412x915-es     worst patch  5.92 at 0123  worst median  6.57 at 0054  frames under: 0/336 
+brand 768x1024-en    worst patch  6.65 at 0037  worst median  6.70 at 0032  frames under: 0/336 
+brand 768x1024-es    worst patch  6.65 at 0037  worst median  6.70 at 0032  frames under: 0/336 
+demo  320x640-en     worst patch  6.15 at 0174  worst median  6.42 at 0174  frames under: 0/336 
+demo  320x640-es     worst patch  6.12 at 0176  worst median  6.42 at 0174  frames under: 0/336 
+demo  360x740-en     worst patch  6.38 at 0135  worst median  6.42 at 0176  frames under: 0/336 
+demo  360x740-es     worst patch  6.34 at 0177  worst median  6.42 at 0177  frames under: 0/336 
+demo  375x667-en     worst patch  6.24 at 0174  worst median  6.42 at 0176  frames under: 0/336 
+demo  375x667-es     worst patch  6.16 at 0177  worst median  6.42 at 0176  frames under: 0/336 
+demo  375x812-en     worst patch  6.38 at 0139  worst median  6.40 at 0180  frames under: 0/336 
+demo  375x812-es     worst patch  6.36 at 0138  worst median  6.33 at 0180  frames under: 0/336 
+demo  412x915-en     worst patch  6.30 at 0139  worst median  6.30 at 0185  frames under: 0/336 
+demo  412x915-es     worst patch  6.32 at 0139  worst median  6.28 at 0185  frames under: 0/336 
+demo  768x1024-en    worst patch  6.25 at 0172  worst median  6.52 at 0171  frames under: 0/336 
+demo  768x1024-es    worst patch  6.35 at 0170  worst median  6.52 at 0170  frames under: 0/336 
+h1    320x640-en     worst patch  5.00 at 0133  worst median  6.70 at 0037  frames under: 0/336 
+h1    320x640-es     worst patch  5.00 at 0133  worst median  6.70 at 0037  frames under: 0/336 
+h1    360x740-en     worst patch  5.01 at 0126  worst median  6.70 at 0037  frames under: 0/336 
+h1    360x740-es     worst patch  4.97 at 0089  worst median  6.70 at 0034  frames under: 0/336 
+h1    375x667-en     worst patch  5.02 at 0123  worst median  6.70 at 0034  frames under: 0/336 
+h1    375x667-es     worst patch  5.00 at 0133  worst median  6.70 at 0036  frames under: 0/336 
+h1    375x812-en     worst patch  4.99 at 0092  worst median  6.70 at 0037  frames under: 0/336 
+h1    375x812-es     worst patch  4.99 at 0127  worst median  6.70 at 0037  frames under: 0/336 
+h1    412x915-en     worst patch  5.05 at 0089  worst median  6.70 at 0037  frames under: 0/336 
+h1    412x915-es     worst patch  5.07 at 0121  worst median  6.70 at 0037  frames under: 0/336 
+h1    768x1024-en    worst patch  4.97 at 0054  worst median  6.70 at 0000  frames under: 0/336 
+h1    768x1024-es    worst patch  4.97 at 0054  worst median  6.59 at 0033  frames under: 0/336 
+honest320x640-en     worst patch  5.00 at 0174  worst median  6.44 at 0138  frames under: 0/336 
+honest320x640-es     worst patch  5.06 at 0309  worst median  5.35 at 0157  frames under: 0/336 
+honest360x740-en     worst patch  5.07 at 0191  worst median  5.37 at 0160  frames under: 0/336 
+honest360x740-es     worst patch  4.94 at 0274  worst median  5.17 at 0309  frames under: 0/336 
+honest375x667-en     worst patch  4.94 at 0204  worst median  5.24 at 0292  frames under: 0/336 
+honest375x667-es     worst patch  4.99 at 0204  worst median  5.37 at 0151  frames under: 0/336 
+honest375x812-en     worst patch  5.09 at 0169  worst median  5.51 at 0165  frames under: 0/336 
+honest375x812-es     worst patch  5.03 at 0274  worst median  6.09 at 0160  frames under: 0/336 
+honest412x915-en     worst patch  5.21 at 0204  worst median  6.18 at 0335  frames under: 0/336 
+honest412x915-es     worst patch  5.18 at 0053  worst median  5.68 at 0000  frames under: 0/336 
+honest768x1024-en    worst patch  5.11 at 0089  worst median  5.77 at 0000  frames under: 0/336 
+honest768x1024-es    worst patch  5.42 at 0143  worst median  6.52 at 0037  frames under: 0/336 
+lede  320x640-en     worst patch  5.00 at 0102  worst median  5.93 at 0335  frames under: 0/336 
+lede  320x640-es     worst patch  4.99 at 0101  worst median  6.20 at 0037  frames under: 0/336 
+lede  360x740-en     worst patch  4.99 at 0101  worst median  6.11 at 0037  frames under: 0/336 
+lede  360x740-es     worst patch  5.01 at 0104  worst median  5.77 at 0000  frames under: 0/336 
+lede  375x667-en     worst patch  5.00 at 0088  worst median  5.87 at 0000  frames under: 0/336 
+lede  375x667-es     worst patch  5.02 at 0059  worst median  6.05 at 0044  frames under: 0/336 
+lede  375x812-en     worst patch  4.98 at 0099  worst median  6.19 at 0048  frames under: 0/336 
+lede  375x812-es     worst patch  4.96 at 0101  worst median  6.39 at 0043  frames under: 0/336 
+lede  412x915-en     worst patch  4.95 at 0101  worst median  6.49 at 0043  frames under: 0/336 
+lede  412x915-es     worst patch  4.95 at 0101  worst median  6.63 at 0048  frames under: 0/336 
+lede  768x1024-en    worst patch  4.99 at 0111  worst median  6.29 at 0033  frames under: 0/336 
+lede  768x1024-es    worst patch  4.96 at 0104  worst median  6.10 at 0047  frames under: 0/336 
+nav   320x640-en     worst patch  5.81 at 0131  worst median  6.68 at 0037  frames under: 0/336 
+nav   320x640-es     worst patch  5.81 at 0132  worst median  6.68 at 0037  frames under: 0/336 
+nav   360x740-en     worst patch  5.75 at 0132  worst median  6.68 at 0037  frames under: 0/336 
+nav   360x740-es     worst patch  5.79 at 0133  worst median  6.68 at 0037  frames under: 0/336 
+nav   375x667-en     worst patch  5.79 at 0132  worst median  6.68 at 0037  frames under: 0/336 
+nav   375x667-es     worst patch  5.79 at 0132  worst median  6.68 at 0037  frames under: 0/336 
+nav   375x812-en     worst patch  5.73 at 0135  worst median  6.68 at 0037  frames under: 0/336 
+nav   375x812-es     worst patch  5.75 at 0135  worst median  6.68 at 0037  frames under: 0/336 
+nav   412x915-en     worst patch  5.76 at 0138  worst median  6.70 at 0037  frames under: 0/336 
+nav   412x915-es     worst patch  5.74 at 0123  worst median  6.70 at 0037  frames under: 0/336 
+nav   768x1024-en    worst patch  6.05 at 0172  worst median  6.59 at 0037  frames under: 0/336 
+nav   768x1024-es    worst patch  6.05 at 0172  worst median  6.59 at 0037  frames under: 0/336 

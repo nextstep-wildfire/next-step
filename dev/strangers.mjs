@@ -49,7 +49,7 @@ for (const P of PEOPLE) {
     tapT(); await p.click('#watchBtn');
     await wait(() => p.waitForSelector('#dk.has-paper .dk-sheet p.subj', { timeout: 60000 }), 'watching the demo play');
     // (the preview's security policy blocks waitForFunction, so poll)
-    for (let i = 0; i < 100 && await p.evaluate(() => window.__demo.running()); i++) await p.waitForTimeout(200);
+    for (let i = 0; i < 100 && await p.evaluate(() => !window.__demo.resting()); i++) await p.waitForTimeout(200);
     await shot('demo-done');
     read('Play it again. A real letter takes about the same few taps, with your own details.', 'demo footer');
   }

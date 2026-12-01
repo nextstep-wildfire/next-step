@@ -537,11 +537,11 @@ await p.context().close();
   const ltxt = await p.evaluate(() => document.body.innerText);
   ok(!/[–—!]/.test(ltxt) && !/\b(seamless|empower|effortless|peace of mind|unlock|get more money)\b/i.test(ltxt), 'landing: no dashes, exclamation marks, banned words or money promises');
   const lcss = fs.readFileSync(new URL('../public/landing.css', import.meta.url), 'utf8');
-  ok(!/gradient\(|backdrop-filter|blur\(/.test(lcss), 'landing: no gradients or blur');
+  ok((lcss.match(/gradient\(/g) || []).length === 1 && /\.hero::after \{[^}]*linear-gradient\(/.test(lcss) && !/backdrop-filter|blur\(/.test(lcss), 'landing: one gradient only, where the film melts into the page, and no blur');
   ok(await p.locator('.art, .art svg').count() === 0 && await p.locator('img').count() === 1 && await p.locator('img.film').getAttribute('alt') === '' && await p.locator('video').count() === 1, 'landing: the film is the one picture (its still and the film, both decorative), no drawing');
   // the film: under reduced motion it never loads; the finished street is shown at once
-  const rest = await p.evaluate(() => { const i = document.querySelector('img.film'), v = document.getElementById('film'); return { film: document.documentElement.dataset.film, src: i.currentSrc.split('/').pop(), shown: getComputedStyle(i).visibility === 'visible' && i.naturalWidth > 0, video: !v.hidden || !!v.getAttribute('src'), skip: !document.getElementById('skip').hidden }; });
-  ok(rest.film === 'reduced-motion' && rest.src === 'end.jpg' && rest.shown && !rest.video && !rest.skip, 'landing film: reduced motion shows the finished street at once, no film, no Skip ' + JSON.stringify(rest));
+  const rest = await p.evaluate(() => { const i = document.querySelector('img.film'), v = document.getElementById('film'); return { film: document.documentElement.dataset.film, src: i.currentSrc.split('/').pop().split('?')[0], shown: getComputedStyle(i).visibility === 'visible' && i.naturalWidth > 0, video: !v.hidden || !!v.getAttribute('src'), skip: !!document.querySelector('.skip, #skip') }; });
+  ok(rest.film === 'reduced-motion' && rest.src === 'end.jpg' && rest.shown && !rest.video && !rest.skip, 'landing film: reduced motion shows the finished street at once, no film, and Skip is gone from the page ' + JSON.stringify(rest));
   ok(!fs.existsSync(new URL('../public/rebuild.js', import.meta.url)) && !/rebuild\.js/.test(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')), 'landing: the drawing script is gone from this version');
   const tels = await p.$$eval('a[href^="tel:"]', (a) => a.map((x) => x.textContent.trim()));
   ok(tels.every((n) => SRC_TEXT.includes(n)), 'landing: every number is in sources.json: ' + tels.join(', '));
@@ -550,13 +550,36 @@ await p.context().close();
   await p.locator('#demo').scrollIntoViewIfNeeded();
   await p.waitForSelector('#dk.has-paper .dk-sheet p.subj', { timeout: 90000 });
   ok(true, 'landing demo: plays through to the letter');
-  await p.waitForFunction(() => ['rested', 'too-slow', 'failed', 'blocked'].includes(document.documentElement.dataset.film), null, { timeout: 30000 });
-  const fend = await p.evaluate(() => { const v = document.getElementById('film'); return { film: document.documentElement.dataset.film, ended: v.ended, t: v.currentTime, skip: !document.getElementById('skip').hidden }; });
-  ok(fend.film === 'rested' && fend.ended && fend.t > 9.9 && !fend.skip, 'landing film: plays once by itself and rests on its last frame, Skip gone ' + JSON.stringify(fend));
-  await p.waitForTimeout(1200);
-  ok((await p.evaluate(() => document.getElementById('film').currentTime)) === fend.t, 'landing film: it does not play again');
-
-  await p.waitForFunction(() => !window.__demo.running(), null, { timeout: 10000 });
+  ok(!/Play it again|same few taps/.test(await p.evaluate(() => document.body.innerText)), 'landing demo: no Play it again and no sentence beside it');
+  // it rests on the letter, then starts over by itself
+  await p.waitForFunction(() => window.__demo.resting(), null, { timeout: 10000 });
+  await p.waitForFunction(() => !window.__demo.resting() && window.__demo.at() === 0 && !document.querySelector('#dk.has-paper'), null, { timeout: 12000 });
+  ok(true, 'landing demo: after the letter it starts over');
+  // rewind: one step back at a time, and it plays on from there
+  await p.waitForFunction(() => window.__demo.at() === 2, null, { timeout: 20000 });
+  ok((await p.locator('#dkBack').getAttribute('aria-label')) === 'Go back one step in the example' && (await p.locator('#dkBack').boundingBox()).height >= 44, 'landing demo: the rewind control has a name and is big enough to tap');
+  await p.locator('#dkBack').click();
+  const r1 = await p.evaluate(() => ({ at: window.__demo.at(), said: document.querySelectorAll('#dkThread .u').length }));
+  await p.locator('#dkBack').click();
+  const r0 = await p.evaluate(() => ({ at: window.__demo.at(), said: document.querySelectorAll('#dkThread .u').length }));
+  ok(r1.at === 1 && r1.said === 1 && r0.at === 0 && r0.said === 0, 'landing demo: each press of rewind goes back one step ' + JSON.stringify([r1, r0]));
+  await p.waitForFunction(() => window.__demo.at() === 1, null, { timeout: 8000 });
+  ok(true, 'landing demo: after rewind it plays on');
+  await p.evaluate(() => window.__demo.finished()); await p.locator('#dkBack').click();
+  ok((await p.evaluate(() => window.__demo.at())) === 4 && await p.locator('#dk.has-paper').count() === 0, 'landing demo: rewind from the finished letter goes to the last question');
+  // off screen both stop, back on screen both go on
+  await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await p.waitForTimeout(500);
+  const off = await p.evaluate(() => ({ film: document.getElementById('film').paused, t: document.getElementById('film').currentTime, demo: window.__demo.moving(), state: document.documentElement.dataset.film }));
+  await p.waitForTimeout(700);
+  ok(off.film && !off.demo && off.state === 'playing' && (await p.evaluate(() => document.getElementById('film').currentTime)) === off.t, 'landing: off screen the film and the demo stop ' + JSON.stringify(off));
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await p.waitForFunction((t) => { const v = document.getElementById('film'); return !v.paused && v.currentTime > t + 0.3; }, off.t, { timeout: 8000 });
+  ok(true, 'landing film: back on screen it goes on from where it stopped');
+  // it loops past its end
+  const flen = await p.evaluate(() => document.getElementById('film').duration);
+  await p.evaluate(() => { const v = document.getElementById('film'); v.currentTime = v.duration - 0.8; });
+  await p.waitForFunction(() => { const v = document.getElementById('film'); return v.currentTime > 0.2 && v.currentTime < 3 && !v.paused && !v.ended; }, null, { timeout: 8000 });
+  ok(Math.abs(flen - 14) < 0.1 && (await p.evaluate(() => document.documentElement.dataset.film)) === 'playing', 'landing film: 14 seconds, and it plays on past its end (' + flen + ' s)');
   ok(p.errs.length === 0, 'landing: no page errors ' + p.errs.join('|'));
   await p.setViewportSize({ width: 375, height: 760 });
   ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 375, 'landing demo: no sideways scroll at 375px');
@@ -805,7 +828,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
 {
   p = await page({}, '/');
   const big = p.locator('.hero .lede-big');
-  ok((await big.innerText()) === 'A free tool that helps you communicate with your insurer after a disaster in California.', 'landing intro: the first line under the headline names the tool');
+  ok((await big.innerText()) === 'A free tool that helps you communicate with your insurer after a California natural disaster.', 'landing intro: the first line under the headline names the tool');
   // on the film the full-strength colour is the headline's white, not the page's ink
   const st = await big.evaluate((e) => { const c = getComputedStyle(e); return { color: c.color, size: parseFloat(c.fontSize), body: getComputedStyle(document.querySelector('.hero h1')).color }; });
   ok(st.color === st.body && st.size >= 21, 'landing intro: the first line is in the headline’s full-strength colour, not grey, at least 21px (' + st.size + 'px)');
@@ -814,15 +837,22 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
   const hero = await p.locator('.hero').innerText();
   ok((hero.match(/\bfree\b/gi) || []).length === 1 && !/negotiat/i.test(await p.evaluate(() => document.body.innerText)), 'landing intro: "free" once in the hero, and "negotiate" nowhere');
   ok((await p.locator('#watchBtn').innerText()) === 'Demo' && (await p.locator('#watchBtn').getAttribute('href')) === '#demo', 'landing: the ghost button says Demo and goes to the demo');
-  ok((await p.locator('.hero + .honest').innerText()) === 'General information from public sources, not legal or insurance advice.' && (await p.locator('.hero .cta').evaluate((e) => e.nextElementSibling === null)), 'landing: only the general information line sits under the buttons, right under the film');
+  ok((await p.locator('.hero .words .cta + .honest').innerText()) === 'General information from public sources, not legal or insurance advice.' && (await p.locator('.hero .honest').evaluate((e) => e.nextElementSibling === null)), 'landing: only the general information line sits under Start, on the film');
+  const tags = await p.evaluate(() => [document.title, ...[...document.querySelectorAll('meta[name=description], meta[property="og:title"], meta[property="og:description"], meta[name="twitter:title"], meta[name="twitter:description"]')].map((m) => m.content)]);
+  ok(tags.length === 6 && tags.every((t) => /after a California natural disaster/i.test(t)) && !/wildfire|disaster in California/i.test(tags.join(' ')), 'landing: the title and every link preview line say California natural disaster');
+  const hb = await p.locator('.hero').evaluate((e) => ({ hero: e.getBoundingClientRect().bottom, vh: innerHeight }));
+  ok(hb.hero >= hb.vh, 'landing: the film fills the first screen ' + JSON.stringify(hb));
   await p.context().close();
   p = await page(PHONE, '/');
   const sb = await p.locator('#startBtn').boundingBox();
+  const hl = await p.locator('.hero .honest').boundingBox();
+  ok(hl.y + hl.height <= 760 && hl.y > sb.y + sb.height, 'landing intro: the general information line is on the first screen too, under Start (ends at ' + Math.round(hl.y + hl.height) + ')');
   ok(sb.y + sb.height <= 760, 'landing intro: Start is above the fold on a 375 by 760 phone (ends at ' + Math.round(sb.y + sb.height) + ')');
   await p.context().close();
   p = await page(Object.assign({ locale: 'es-MX' }, PHONE), '/?lang=es');
   ok((await p.locator('.hero .lede-big').innerText()).startsWith('Una herramienta gratuita que le ayuda a comunicarse') && /^Empiece con una carta/.test(await p.locator('.intro .lede').innerText()) && (await p.locator('#watchBtn').innerText()) === 'Demo', 'landing intro in Spanish: both lines and Demo');
-  ok((await p.locator('.hero + .honest').innerText()) === 'Información general de fuentes públicas, no es asesoría legal ni de seguros.', 'landing in Spanish: only the general information line under the buttons');
+  ok(/después de un desastre natural en California\.$/.test(await p.locator('.hero .lede-big').innerText()) && /desastre natural en California/.test(await p.title()) && (await p.locator('#dkBack').getAttribute('aria-label')) === 'Volver un paso en el ejemplo', 'landing in Spanish: desastre natural en California, and the rewind control is named in Spanish');
+  ok((await p.locator('.hero .cta + .honest').innerText()) === 'Información general de fuentes públicas, no es asesoría legal ni de seguros.', 'landing in Spanish: only the general information line under the buttons');
   const sbe = await p.locator('#startBtn').boundingBox();
   ok(sbe.y + sbe.height <= 760 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 375, 'landing intro in Spanish: Empezar above the fold on a 375 by 760 phone, no sideways scroll');
   await p.context().close();
@@ -885,7 +915,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   const ctx = await browser.newContext({ viewport: DESK }); p = await ctx.newPage();
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   const t0 = Date.now();
-  const first = await p.evaluate(() => { const v = document.getElementById('film'), i = document.querySelector('img.film'); return { film: document.documentElement.dataset.film, poster: v.poster.split('/').pop(), video: !v.hidden, endHidden: getComputedStyle(i).visibility === 'hidden' }; });
+  const first = await p.evaluate(() => { const v = document.getElementById('film'), i = document.querySelector('img.film'); return { film: document.documentElement.dataset.film, poster: v.poster.split('/').pop().split('?')[0], video: !v.hidden, endHidden: getComputedStyle(i).visibility === 'hidden' }; });
   ok(['pending', 'playing'].includes(first.film) && first.poster === 'start.jpg' && first.video && first.endHidden && Date.now() - t0 < 2000, 'landing film: at first paint the film shows its first frame (the poster), never its ending ' + JSON.stringify(first));
   await p.waitForFunction(() => { const v = document.getElementById('film'); return v.readyState >= 2 || document.documentElement.dataset.film !== 'pending'; }, null, { timeout: 10000 });
   const shot = await p.locator('.hero').screenshot();

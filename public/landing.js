@@ -1,21 +1,20 @@
 /* The landing page: its words in English or Spanish, the two settings, and the demo.
    This script runs at the end of the page, before it paints, so a Spanish reader never sees English first.
-   The demo is the Desk's own materials playing one short, scripted exchange, once, then resting.
-   Under reduced motion it simply shows the finished state. Nothing here calls the AI. */
+   The demo is the Desk's own materials playing one short, scripted exchange, over and over while it is on screen.
+   Under reduced motion it simply shows the finished letter. Nothing here calls the AI. */
 (function () {
   var LANG = window.nsLang && window.nsLang.current() === 'es' ? 'es' : 'en';
   /* Spanish: an unreviewed draft (listed for a native speaker in docs/DESIGN.md). */
   var ES = {
-    openDesk: 'Abrir el Escritorio', kicker: 'Para reclamos de seguro después de un desastre en California',
+    openDesk: 'Abrir el Escritorio', kicker: 'Para reclamos de seguro después de un desastre natural en California',
     h1: 'Cada palabra a su aseguradora cuenta. Que cada una sea la correcta.',
-    lede1: 'Una herramienta gratuita que le ayuda a comunicarse con su aseguradora después de un desastre en California.',
+    lede1: 'Una herramienta gratuita que le ayuda a comunicarse con su aseguradora después de un desastre natural en California.',
     lede2: 'Empiece con una carta: responda unas preguntas y reciba una carta lista que pide una sola cosa clara. También le explica sus respuestas y le ayuda a prepararse para las llamadas y la visita del ajustador.',
-    start: 'Empezar', watch: 'Demo', skip: 'Saltar',
+    start: 'Empezar', watch: 'Demo',
     honest: 'Información general de fuentes públicas, no es asesoría legal ni de seguros.',
     demoTitle: 'El Escritorio, escribiendo una carta',
     demoSr: 'Un ejemplo: a alguien su aseguradora le ofreció $42,300 frente a un presupuesto de contratista de $96,000. Responde cuatro preguntas con unos toques, y Next Step escribe una carta breve, en inglés, que pide explicar partida por partida cómo se calculó la oferta.',
     holder: 'Escriba lo que pasó o pegue su mensaje', yourLetter: 'Su carta', copy: 'Copiar', pdf: 'Descargar PDF',
-    again: 'Verlo otra vez', demoFoot: 'Una carta real toma más o menos los mismos toques, con sus propios datos. La carta va en inglés, con lo que dice en español debajo.',
     exLabel: 'Cada intercambio', exTitle: 'Un solo escritorio para todo lo que pasa entre usted y su aseguradora.',
     ex1h: 'La carta', ex1p: 'Dijeron que no, ofrecieron menos o dejaron de responder. Elija un pedido claro y reciba una carta lista para copiar en un correo.', ex1a: 'Escribir una carta',
     ex2h: 'Su mensaje', ex2p: 'Pegue lo que le enviaron. Léalo en palabras sencillas, vea qué pedir y reciba su respuesta.', ex2a: 'Explicar un mensaje',
@@ -29,14 +28,14 @@
     foot2: 'Sus conversaciones, cartas e Historial se quedan en este navegador. Cuando pide una carta o una respuesta, lo que escribió se envía a la IA para escribirla y no lo guardamos. Solo contamos cuántas personas visitan el sitio, abren el Escritorio, copian o envían una carta por correo, o descargan un PDF, sin cookies y sin nada que diga quién es usted.',
     foot3: 'La versión en español es un borrador que todavía no ha revisado un hablante nativo.'
   };
-  var EN = { foot3: 'The Spanish version is a draft not yet reviewed by a native speaker.', langOther: 'Español', dark: 'Dark mode', light: 'Light mode' };
-  ES.langOther = 'English'; ES.dark = 'Modo oscuro'; ES.light = 'Modo claro';
+  var EN = { foot3: 'The Spanish version is a draft not yet reviewed by a native speaker.', langOther: 'Español', dark: 'Dark mode', light: 'Light mode', back: 'Go back one step in the example' };
+  ES.langOther = 'English'; ES.dark = 'Modo oscuro'; ES.light = 'Modo claro'; ES.back = 'Volver un paso en el ejemplo';
   var W = LANG === 'es' ? ES : EN;
   if (LANG === 'es') {
     [].forEach.call(document.querySelectorAll('[data-t]'), function (n) { var v = ES[n.dataset.t]; if (v) n.textContent = v; });
     var f3 = document.querySelector('[data-t="foot3"]'); if (f3) f3.hidden = false;
-    document.title = 'Next Step: cada intercambio con su aseguradora después de un desastre en California';
-    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', 'Después de un desastre en California: escriba a su aseguradora, entienda lo que le enviaron y prepárese para llamadas y la visita del ajustador. Información general de fuentes públicas, no es asesoría legal ni de seguros.');
+    document.title = 'Next Step: cada intercambio con su aseguradora después de un desastre natural en California';
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', 'Después de un desastre natural en California: escriba a su aseguradora, entienda lo que le enviaron y prepárese para llamadas y la visita del ajustador. Información general de fuentes públicas, no es asesoría legal ni de seguros.');
   }
   if (window.nsCount) window.nsCount('visit');
   var lb = document.getElementById('langBtn'), tb = document.getElementById('themeBtn');
@@ -73,7 +72,7 @@
   ];
   var READY = LANG === 'es' ? 'Su carta está lista. Va en inglés, que es lo que su aseguradora lee, y debajo le muestro lo que dice en español.' : 'Your letter is ready. Fill in anything in [brackets], then copy it into an email to your adjuster.';
   var WRITING = LANG === 'es' ? 'Escribiendo su carta…' : 'Writing your letter…';
-  var timers = [], running = false;
+  var timers = [], at = 0, resting = false, seen = false, back = document.getElementById('dkBack');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
   function choice(c) { var b = el('span', 'dk-c'); if (Array.isArray(c)) { b.textContent = c[0]; b.appendChild(el('small', '', c[1])); } else b.textContent = c; return b; }
@@ -86,27 +85,29 @@
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     thread.innerHTML = ''; sheet.innerHTML = ''; dk.classList.remove('has-paper');
-    input.textContent = HOLDER; input.classList.remove('typed'); send.classList.remove('on');
+    input.textContent = HOLDER; input.classList.remove('typed'); send.classList.remove('on'); dk.classList.remove('turn');
+  }
+  // What the person has already said, up to step n.
+  function said(n) { STEPS.slice(0, n).forEach(function (s) { if (s.a) thread.appendChild(el('p', 'a', s.a)); thread.appendChild(el('p', 'u', s.type || label(s.ch[s.pick]))); }); }
+  function ask(s) {
+    if (s.a) thread.appendChild(el('p', 'a', s.a));
+    if (s.q) thread.appendChild(el('p', 'q', s.q));
+    if (s.ch) { s.box = el('div', 'dk-ch' + (s.inline ? ' inl' : '')); s.ch.forEach(function (c) { s.box.appendChild(choice(c)); }); thread.appendChild(s.box); }
   }
   function finished() {
-    reset();
-    STEPS.forEach(function (s) {
-      if (s.a) thread.appendChild(el('p', 'a', s.a));
-      thread.appendChild(el('p', 'u', s.type || label(s.ch[s.pick])));
-    });
+    reset(); at = STEPS.length; resting = true; said(STEPS.length);
     thread.appendChild(el('p', 'a', READY));
     dk.classList.add('has-paper'); letterLines(false);
   }
-  function play() {
+  // Rest on the finished letter, fade, start over.
+  function rest() { resting = true; later(5000, function () { dk.classList.add('turn'); }); later(5400, function () { playFrom(0); }); }
+  // Everything before step `from` is already on screen; play on from there.
+  function playFrom(from) {
     if (reduced) return finished();
-    reset(); running = true;
-    var t = 300;
-    STEPS.forEach(function (s) {
-      later(t, function () {
-        if (s.a) thread.appendChild(el('p', 'a', s.a));
-        if (s.q) thread.appendChild(el('p', 'q', s.q));
-        if (s.ch) { var box = el('div', 'dk-ch' + (s.inline ? ' inl' : '')); s.ch.forEach(function (c) { box.appendChild(choice(c)); }); thread.appendChild(box); s.box = box; }
-      });
+    reset(); resting = false; at = from; said(from);
+    var t = from ? 0 : 300;
+    STEPS.slice(from).forEach(function (s, i) {
+      later(t, function () { at = from + i; ask(s); });
       t += s.ch ? 1300 : 900;
       if (s.ch) {
         later(t, function () { s.box.children[s.pick].classList.add('on'); });
@@ -114,34 +115,36 @@
         later(t, function () { s.box.remove(); var q = thread.querySelector('.q'); if (q) q.remove(); thread.appendChild(el('p', 'u', label(s.ch[s.pick]))); });
         t += 650;
       } else if (s.type) {
-        var i = 0;
         later(t, function () { input.classList.add('typed'); input.textContent = ''; });
-        for (i = 1; i <= s.type.length; i++) (function (n) { later(t + n * 34, function () { input.textContent = s.type.slice(0, n); if (n === 3) send.classList.add('on'); }); })(i);
+        for (var k = 1; k <= s.type.length; k++) (function (n) { later(t + n * 34, function () { input.textContent = s.type.slice(0, n); if (n === 3) send.classList.add('on'); }); })(k);
         t += s.type.length * 34 + 500;
         later(t, function () { input.textContent = HOLDER; input.classList.remove('typed'); send.classList.remove('on'); thread.appendChild(el('p', 'u', s.type)); });
         t += 500;
       }
     });
-    later(t, function () { thread.appendChild(el('p', 'a st', WRITING)); });
+    later(t, function () { at = STEPS.length; thread.appendChild(el('p', 'a st', WRITING)); });
     t += 1100;
     later(t, function () { thread.lastChild.remove(); dk.classList.add('has-paper'); letterLines(true); });
     t += LETTER.length * 160 + 700;
-    later(t, function () { thread.appendChild(el('p', 'a', READY)); running = false; });
+    later(t, function () { thread.appendChild(el('p', 'a', READY)); rest(); });
   }
+  function stop() { timers.forEach(clearTimeout); timers = []; }
 
-  // Rest at the opening question until the demo is on screen, then play once.
+  // The opening question waits until the demo is on screen. Off screen it stops; back on screen it picks up at the same step.
   reset();
   if (reduced) finished();
   else {
-    thread.appendChild(el('p', 'q', STEPS[0].q));
-    var box = el('div', 'dk-ch'); STEPS[0].ch.forEach(function (c) { box.appendChild(choice(c)); }); thread.appendChild(box);
-    var played = false;
-    var go = function () { if (!played) { played = true; play(); } };
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { threshold: 0.45 });
-      io.observe(document.getElementById('dk'));
-    } else go();
+    ask(STEPS[0]);
+    back.setAttribute('aria-label', W.back); back.title = W.back; back.hidden = false;
+    back.addEventListener('click', function () { seen = true; playFrom(Math.max(0, at - 1)); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      if (reduced) return;
+      if (!e.isIntersecting) { seen = false; stop(); }
+      else if (!seen && e.intersectionRatio >= 0.3) { seen = true; if (resting) { dk.classList.remove('turn'); rest(); } else playFrom(at); }
+    }, { threshold: [0, 0.3] }).observe(dk);
+    else { seen = true; playFrom(0); }
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (e) { reduced = e.matches; back.hidden = reduced; if (reduced) finished(); else if (seen) rest(); });
   }
-  document.getElementById('dkAgain').addEventListener('click', function () { reduced ? finished() : play(); });
-  window.__demo = { finished: finished, play: play, running: function () { return running; } };
+  window.__demo = { finished: finished, play: function () { seen = true; playFrom(0); }, at: function () { return at; }, resting: function () { return resting; }, moving: function () { return timers.length > 0; } };
 })();

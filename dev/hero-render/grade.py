@@ -42,8 +42,10 @@ def curve(c,t):
 def zone(h,w):
     """where the words sit, 1 under them, 0 well below: the shape of the graduated filter"""
     y=np.linspace(0,1,h)[:,None]; x=np.linspace(0,1,w)[None,:]
-    if h>w: return (1-sm(.455,.57,y))*np.ones_like(x)
-    a=(1-sm(.41,.51,y))*(1-.6*sm(.66,1.0,x)); b=1-sm(.07,.34,y); return 1-(1-a)*(1-b)
+    if h>w: return (1-sm(.54,.65,y))*np.ones_like(x)
+    a=(1-sm(.41,.51,y))*(1-.6*sm(.66,1.0,x)); b=1-sm(.07,.34,y)
+    c=(1-sm(.475,.575,y))*(1-sm(.70,.88,x))     # the honesty line under Start reaches lower, on the left only: the last light on the right stays
+    return 1-(1-a)*(1-b)*(1-c)
 def level(t,d):
     """scene light of a grey that ends up at display luminance d"""
     lo,hi=-12.,5.
@@ -68,8 +70,8 @@ def burn(c,env,mist,t):
     warm=sm(.54,.62,t)*(1-sm(.70,.82,t)); sea=1-(far[...,None]*(.5*sm(.54,.66,t)+warm*np.array([.0,.12,.22])))      # sea and headland take the evening with the sky
     o=c*((share*gs)[...,None]+((1-share)*gl)[...,None]*sea); l=(o@LUM)[...,None]
     return np.maximum(l+(o-l)*(1+.15*share*(1-gs))[...,None],0),z
-def grade(fp, out, t):
-    c,env,mist=load(fp); x=expo(t); h,w=mist.shape; c,z=burn(c*x,env*x,mist,t); c=c+.0025*np.array([1.,.97,.95])      # veiling glare: no lens gives pure black, and the curve misbehaves there
+def grade(fp, out, t, seed=None, px=None):
+    c,env,mist=px or load(fp); x=expo(t); h,w=mist.shape; c,z=burn(c*x,env*x,mist,t); c=c+.0025*np.array([1.,.97,.95])      # veiling glare: no lens gives pure black, and the curve misbehaves there
     yy=np.linspace(0,1,h)[:,None,None]; xx=np.linspace(-1,1,w)[None,:,None]; rr=np.sqrt(xx**2+((yy*2-1)*h/w)**2*1.0); c=c*(1-.16*sm(.5,1.2,rr))
     hi=np.maximum(c-1.1,0); wide=lambda a,s:np.stack([big(blur(small(a[...,i],4),s/4),h,w) for i in range(3)],-1); c=c+.10*wide(np.minimum(hi,6),w/160)+.05*wide(np.minimum(hi,6),w/45)
     v=curve(c,t)
@@ -80,10 +82,10 @@ def grade(fp, out, t):
     for ch_,k_ in ((0,1.0006),(2,.9994)):
         sx_=np.clip((xi-cxx)*k_+cxx,0,w-1.001); sy_=np.clip((yi-cyy)*k_+cyy,0,h-1.001); x0_=sx_.astype(int); y0_=sy_.astype(int); fx_=sx_-x0_; fy_=sy_-y0_; a_=v[...,ch_]
         v[...,ch_]=(a_[y0_,x0_]*(1-fx_)+a_[y0_,x0_+1]*fx_)*(1-fy_)+(a_[y0_+1,x0_]*(1-fx_)+a_[y0_+1,x0_+1]*fx_)*fy_
-    v=v+.45*(v-blur(v,w/1600*1.0)); r=np.random.default_rng(int(t*1e5)); n=blur(r.normal(0,1,(h,w,1)),w/1600*.6)*1.6; v=v+n*.0045*(.4+v*(1-v)*2.4)
+    v=v+.45*(v-blur(v,w/1600*1.0)); r=np.random.default_rng(int(t*1e5) if seed is None else seed); n=blur(r.normal(0,1,(h,w,1)),w/1600*.6)*1.6; v=v+n*.0045*(.4+v*(1-v)*2.4)
     v=np.clip(v,0,1); o=oiio.ImageBuf(oiio.ImageSpec(w,h,3,oiio.UINT8)); o.set_pixels(oiio.ROI(0,w,0,h,0,1,0,3),np.ascontiguousarray(v.astype(np.float32))); o.write(out)
 if __name__=='__main__':
-    a=sys.argv[sys.argv.index('--')+1:]; d=os.path.join(HERE,a[0]); n=int(a[1]) if len(a)>1 and a[1] else 240; lo,hi=(int(x) for x in a[2].split('-')) if len(a)>2 else (0,n)
+    a=sys.argv[sys.argv.index('--')+1:]; o=a.pop(a.index('--to')+1) if '--to' in a else None; a=[k for k in a if k!='--to']; d=os.path.join(HERE,a[0]); n=int(a[1]) if len(a)>1 and a[1] else 240; lo,hi=(int(x) for x in a[2].split('-')) if len(a)>2 else (0,n)
     for fp in sorted(glob.glob(d+'/f*.exr')):
         f=int(os.path.basename(fp)[1:5])
-        if lo<=f<=hi: grade(fp,fp[:-4]+'.png',f/(n-1))
+        if lo<=f<=hi: grade(fp,os.path.join(o,os.path.basename(fp)[:-4]+'.png') if o else fp[:-4]+'.png',f/(n-1))

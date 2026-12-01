@@ -13,7 +13,7 @@ await page.goto('http://localhost:8797/');
 await page.evaluate(async () => {
   await document.fonts.ready; await new Promise((r) => { const i = document.querySelector('img.film'); if (i.complete) r(); else i.onload = r; });
   // a picture, not a page: no links to click, no button
-  document.querySelectorAll('.topnav, .cta').forEach((e) => { e.style.visibility = 'hidden'; });
+  document.querySelectorAll('.topnav').forEach((e) => { e.style.visibility = 'hidden'; }); document.querySelector('.cta').style.display = 'none';
 });
 const out = new URL('../public/og.png', import.meta.url).pathname;
 await page.screenshot({ path: out, clip: { x: 0, y: 0, width: 1200, height: 630 } });
