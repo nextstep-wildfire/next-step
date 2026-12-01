@@ -161,6 +161,7 @@ def add_lot(name, M, flip, v, idx, hero=False, survivor=False, tint=(.7,.65,.6),
                 if z0 < 0:
                     for q_ in range(nS): mb.box((2.4*q_/nS,ya,z0-.3),(2.4*(q_+1)/nS+.02,yb,z0+(.06-z0)*(q_+1)/nS))
                     mb.box((2.38,ya,-.3),(xg,yb,.06))
+                    for e0,e1 in ((ya-.40,ya),(yb,yb+.40)): mb.box((-.03,e0,z0-.4),(2.75,e1,.11)); mb.box((-.06,e0-.03,.11),(2.80,e1+.03,.17))    # cheek walls: they close the cut through the bank
                 else: mb.box((0,ya,-.3),(xg,yb,.06))
         for (a,b,ops) in []:
             for o in ops:
@@ -183,7 +184,7 @@ def add_lot(name, M, flip, v, idx, hero=False, survivor=False, tint=(.7,.65,.6),
         o = place(nm,me); o['tint'] = [*tint,1.]; o['lit'] = 0.; o['roof'] = [*ROOFS[(idx*5+2)%len(ROOFS) if not hero else 0],1.]
         if not survivor: vis(o, tb(u0), tb(u1) if u1 < 2 else 9)
         if 'lamps' in nm or 'lantern' in nm:
-            t0 = .735+rng(idx).uniform(0,.07) if not hero else .705; amp = (30. if 'lamps' in nm else 15.)*(1. if hero else (1. if r.random() < .90 else .0))*(r.uniform(.6,1.15) if not hero else 1.); prop(o,'lit',(lambda a,t0: (lambda t: a*float(smooth(t0,t0+.06,t))))(amp,t0))
+            t0 = .735+rng(idx).uniform(0,.07) if not hero else .705; amp = (30. if 'lamps' in nm else 15.)*(1. if hero else (1. if r.random() < .90 or not far else .0))*(r.uniform(.6,1.15) if not hero else 1.); prop(o,'lit',(lambda a,t0: (lambda t: a*float(smooth(t0,t0+.06,t))))(amp,t0))
     L = Lot(); L.name=name; L.M=M; L.MF=MF; L.v=v; L.hero=hero; L.far=far; L.s=s; L.survivor=survivor; L.off=off; L.goff=(HERO['g'] if hero else off*.6-.02)+(9 if hold else 0); L.c0=c0; L.c1=c1; L.ct=lambda x,c0=c0,c1=c1: c0+x*(c1-c0)/.14; L.b0=b0; L.b1=(9 if hold else b1); L.idx=idx; L.w=w; L.D=D; LOTS.append(L)
 
 # ---------- plants ----------
@@ -592,7 +593,7 @@ def lerp(ks, t):
 PORTRAIT = bool(int(os.environ.get('PORTRAIT','0'))); DUSK_ROT = float(os.environ.get('DUSK',4.15)); DAWN_ROT = float(os.environ.get('DAWN',5.8)); DAY_ROT = float(os.environ.get('DAY',4.6)); SA = float(os.environ.get('SA',.27)); SB = float(os.environ.get('SB',.40)); SC = float(os.environ.get('SC',.19))
 EV = lambda k,d: [float(v) for v in os.environ[k].split(',')] if k in os.environ else d
 # where the film opens and where it rests: position, the point looked at, lens
-C0 = EV('C0',[-9.5,17.5,float(zs(17.5))+5.4, 11.,42.,float(zs(40))+5.2, 30.]); C1 = EV('C1',[.5,-30.,19., 4.2,40.,13.0, 27.])
+C0 = EV('C0',[-9.5,17.5,float(zs(17.5))+5.4, 11.,42.,float(zs(40))+5.2, 30.]); C1 = EV('C1',[.5,-30.,19., 4.2,40.,16.2, 26.])
 if PORTRAIT: C0 = EV('C0',[-12.5,13.,float(zs(14.))+6.6, 11.2,40.,float(zs(40))+12., 25.]); C1 = EV('C1',[.5,-32.,21., 8.,40.,23.5, 25.])
 def settle(a, b, t):
     k = float(np.clip((t-a)/(b-a),0,1)); return k*k*k*(k*(k*6-15)+10)
@@ -657,7 +658,7 @@ def setup_render(w, h, spp):
     S.render.use_motion_blur = bool(int(os.environ.get('MB','1'))); S.render.motion_blur_shutter = .45
     for o in S.objects:
         if o != S.camera: o.cycles.use_motion_blur = False
-    vl = S.view_layers[0]; vl.use_pass_mist = False
+    vl = S.view_layers[0]; vl.use_pass_mist = True; vl.use_pass_environment = True; ms = S.world.mist_settings; ms.start = 0.; ms.depth = 58000.; ms.falloff = 'LINEAR'   # the grade reads it as a sky mask
     S.view_settings.view_transform = 'Raw' if False else 'Standard'
     im = S.render.image_settings
     try: im.media_type = 'MULTI_LAYER_IMAGE'

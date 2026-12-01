@@ -345,6 +345,8 @@ def house(vn, seed=1):
             cm_,cn_ = (xa+xb)/2,(y0_+y1_)/2; e0_ = r.uniform(.5,1.3); mb.box((cm_-.5,cn_-.5,Z0+H-.12),(cm_+.5,cn_+.5,Z0+H-.06),(e0_,)*3)
             for _ in range(int(r.integers(1,3))):
                 cx_,cy_ = r.uniform(xa,xb),r.choice([y0_,y1_]); z_ = Z0+r.choice([1.0,1.5,2.35]); e_ = r.uniform(1.6,3.6); mb.box((cx_-.16,cy_-.16,z_),(cx_+.16,cy_+.16,z_+.26),(e_*2.0,)*3)
+    for q2 in R[1:]:      # the smaller wings have windows too
+        cx_,cy_ = (q2['x0']+q2['x1'])/2,(q2['y0']+q2['y1'])/2; mb.box((cx_-.4,cy_-.4,Z0+H-.14),(cx_+.4,cy_+.4,Z0+H-.08),(1.,)*3); mb.box((cx_+.9,cy_-.9,Z0+1.1),(cx_+1.2,cy_-.6,Z0+1.36),(4.5,)*3)
     P('lamps',mb,'glow',.9)
     # wall lanterns by the garage and door
     mb = MB(); bk = MB()
