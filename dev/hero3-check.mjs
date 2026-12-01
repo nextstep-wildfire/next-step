@@ -1,0 +1,47 @@
+// Triggers every state of the hero page for real. node dev/hero3-check.mjs [folder for screenshots]
+import { createRequire } from 'node:module'; import { createServer } from 'node:http'; import { readFileSync, existsSync, mkdirSync } from 'node:fs'; import { extname, join, normalize } from 'node:path'; import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = fileURLToPath(new URL('../', import.meta.url)), shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true });
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+// The site's own content policy is sent too, so nothing works here that the live site would block.
+const CSP = /Content-Security-Policy: (.*)/.exec(readFileSync(join(root, 'public/_headers'), 'utf8'))[1];
+const missing = new Set(), server = createServer((q, r) => {
+  const p = normalize(join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+  if (!p.startsWith(root) || !existsSync(p) || !extname(p)) { missing.add(q.url); r.writeHead(404); return r.end(); }
+  const b = readFileSync(p), h = { 'content-type': T[extname(p)] || 'application/octet-stream', 'accept-ranges': 'bytes', 'cache-control': 'no-store', 'content-security-policy': CSP }, m = /bytes=(\d*)-(\d*)/.exec(q.headers.range || '');
+  if (m) { const a = +m[1] || 0, z = m[2] ? Math.min(+m[2], b.length - 1) : b.length - 1; r.writeHead(206, { ...h, 'content-range': `bytes ${a}-${z}/${b.length}` }); return r.end(b.subarray(a, z + 1)); }
+  r.writeHead(200, h); r.end(b);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${server.address().port}/dev/concepts-3d/hero3.html`;
+let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', m); };
+const open = async (o = {}, { args = [], init, route, q = '' } = {}) => {
+  const b = await chromium.launch({ args }).catch(() => chromium.launch({ channel: 'chrome', args })), c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', ...o }), p = await c.newPage(); p.errs = [];
+  p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) p.errs.push(m.text()); });
+  p.mp4 = []; p.on('request', (r) => { if (r.url().includes('.mp4')) p.mp4.push(r.url().split('/').pop()); });
+  if (init) await p.addInitScript(init); if (route) await route(p); await p.goto(url + q, { waitUntil: 'load' }); p.end = () => b.close(); return p;
+};
+const state = (p) => p.evaluate(() => { const i = document.querySelector('img.film'), v = document.getElementById('film'); return { film: document.documentElement.dataset.film, img: getComputedStyle(i).visibility === 'visible' && i.naturalWidth > 0, video: !v.hidden, t: v.currentTime, paused: v.paused, ended: v.ended, skip: !document.getElementById('skip').hidden, src: i.currentSrc.split('/').pop() }; });
+const until = async (p, s, ms = 14000) => { for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(100)) if (await p.evaluate(() => document.documentElement.dataset.film) === s) return true; return false; };   // polled from here: the site's policy blocks eval in the page
+const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+const shot = (p, n) => shots && p.screenshot({ path: `${shots}/${n}.png` });
+
+{ const p = await open(); ok(await until(p, 'playing'), 'normal: plays by itself'); let s = await state(p); ok(s.skip && s.video && !s.img, 'normal: Skip shown, ending hidden while it plays'); ok(p.mp4.every((f) => f === 'hero.mp4') && p.mp4.length > 0, 'normal: desktop film only'); ok(await until(p, 'rested', 16000), 'normal: reaches the end'); const t1 = (await state(p)).t; await p.waitForTimeout(1500); s = await state(p); ok(s.ended && s.t === t1 && !s.skip && s.video, `normal: plays once, rests on the last frame (${s.t.toFixed(2)} s)`); ok(!p.errs.length, 'normal: no console errors or policy blocks ' + p.errs.join('|')); await p.end(); }
+{ const p = await open(); await until(p, 'playing'); await p.waitForTimeout(1200); await p.focus('#skip'); await p.keyboard.press('Enter'); const s = await state(p); ok(s.film === 'skipped' && s.img && !s.video && !s.skip, 'skip by keyboard: finished street, Skip gone'); ok(await p.evaluate(() => document.activeElement.id === 'start'), 'skip: focus goes to Start'); await p.end(); }
+{ const p = await open(PHONE); ok(await until(p, 'playing'), 'phone: plays by itself'); ok(p.mp4.length && p.mp4.every((f) => f === 'hero-phone.mp4'), 'phone: phone film only'); await p.end(); }
+{ const p = await open({ reducedMotion: 'reduce' }); await p.waitForTimeout(1500); const s = await state(p); ok(s.film === 'reduced-motion' && s.img && !s.video && !s.skip, 'reduced motion: still'); ok(!p.mp4.length, 'reduced motion: film never downloaded'); await p.end(); }
+{ const p = await open(); await until(p, 'playing'); await p.emulateMedia({ reducedMotion: 'reduce' }); ok(await until(p, 'reduced-motion', 3000), 'reduced motion switched on mid film: still'); await p.end(); }
+{ const p = await open({}, { init: () => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }) }); await p.waitForTimeout(1500); const s = await state(p); ok(s.film === 'data-saver' && s.img && !s.video, 'data saver: still'); ok(!p.mp4.length, 'data saver: film never downloaded'); await p.end(); }
+{ const p = await open({}, { args: ['--autoplay-policy=document-user-activation-required'], init: () => { const real = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.muted = false; return real.call(this); }; } }); ok(await until(p, 'blocked', 5000), 'blocked autoplay: browser really refuses, still'); const s = await state(p); ok(s.img && !s.video && !s.skip, 'blocked autoplay: nothing left over'); await p.end(); }
+{ const p = await open({}, { route: (p) => p.route('**/*.mp4', (r) => r.fulfill({ status: 404, body: '' })) }); ok(await until(p, 'failed', 5000), 'missing film: still'); const s = await state(p); ok(s.img && !s.video && !s.skip, 'missing film: nothing left over'); await p.end(); }
+{ const p = await open({}, { route: (p) => p.route('**/*.mp4', (r) => r.fulfill({ status: 200, contentType: 'video/mp4', body: 'not a film' })) }); ok(await until(p, 'failed', 5000), 'broken film: still'); await p.end(); }
+{ const p = await open({}, { route: (p) => p.route('**/*.mp4', () => {}) }); ok(await until(p, 'too-slow', 11000), 'film that never arrives: still after 8 s'); await p.end(); }
+{ const p = await open(); await until(p, 'playing'); await p.evaluate(() => document.getElementById('film').dispatchEvent(new Event('waiting'))); await p.evaluate(() => { document.getElementById('film').pause(); }); ok(await until(p, 'too-slow', 8000), 'film that stalls halfway (stall event simulated): still after 6 s'); await p.end(); }
+{ const p = await open({ javaScriptEnabled: false }); await p.waitForTimeout(800); ok(await p.isVisible('img.film') && await p.isVisible('#start') && await p.isVisible('h1') && await p.isVisible('.honest'), 'no JavaScript: still, words, Start and honesty line'); ok(await p.isHidden('#skip') && await p.isHidden('#film') && await p.isHidden('#lang'), 'no JavaScript: no dead controls'); ok(!p.mp4.length, 'no JavaScript: film never downloaded'); await p.end(); }
+{ const p = await open({ reducedMotion: 'reduce' }, { q: '?lang=es' }); ok(await p.textContent('h1') === 'Cada palabra a su aseguradora cuenta. Que cada una sea la correcta.' && await p.getAttribute('html', 'lang') === 'es', 'Spanish: words and page language'); await p.click('#lang'); await p.waitForLoadState('load'); ok((await p.textContent('h1')).startsWith('Every word'), 'Spanish: the link goes back to English'); await p.end(); }
+for (const [w, h] of [[1440, 900], [1000, 750], [375, 812], [1920, 1080], [768, 1024], [375, 667], [320, 640], [844, 390]]) for (const lang of ['en', 'es']) {
+  const p = await open({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }, { q: '?lang=' + lang }); await p.evaluate(() => document.fonts.ready); await shot(p, `${w}x${h}-${lang}`);
+  const r = await p.evaluate(() => { const B = (s) => document.querySelector(s).getBoundingClientRect(), n = B('.nav'), b = B('.brand'), s = B('#start'), hero = B('.hero'), hon = B('.honest'); const small = [...document.querySelectorAll('h1,p,a,button')].filter((e) => e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 15).length; const tap = [...document.querySelectorAll('a,button')].filter((e) => e.offsetWidth && e.getBoundingClientRect().height < 43.5).length; return { side: document.documentElement.scrollWidth > innerWidth, navHit: n.left < b.right + 8 && n.top < b.bottom, startOut: s.bottom > hero.bottom, frac: s.bottom / hero.height, hon: hon.bottom <= innerHeight + 1, small, tap }; });
+  ok(!r.side && !r.navHit && !r.startOut && !r.small && !r.tap, `${w}x${h} ${lang}: fits (words end at ${Math.round(r.frac * 100)}% of the film, honesty line ${r.hon ? 'on' : 'below'} first screen) ${JSON.stringify(r)}`); await p.end();
+}
+console.log('missing files:', [...missing].filter((m) => !m.includes('favicon')).join(' ') || 'none'); console.log(bad ? `${bad} FAILED` : 'all passed'); server.close(); process.exit(bad ? 1 : 0);

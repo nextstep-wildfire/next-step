@@ -373,7 +373,7 @@ def ruin(vn, seed):
         while s < L-.3:
             w=r.uniform(.5,3.0); e=min(s+w,L)
             if r.random()<.62:
-                f=detail.wall_fragment(a3,d,n,s,e,r.choice([.35,.6,1.0,1.7,2.5],p=[.34,.26,.18,.13,.09]),r,int(r.integers(999)))
+                f=detail.wall_fragment(a3,d,n,s,e,r.choice([.35,.6,.9,1.2,1.6],p=[.36,.28,.20,.11,.05]),r,int(r.integers(999)))
                 for q_,c_,v_,u_ in zip(f.q,f.c,f.v,f.u): pass
                 k0=mb.n; mb.v+=f.v; mb.c+=f.c; mb.u+=f.u; mb.q+=[q_+k0 for q_ in f.q]; mb.t+=[q_+k0 for q_ in f.t]; mb.n+=f.n
             s=e+r.uniform(0,.8)
@@ -401,7 +401,7 @@ def ruin(vn, seed):
     C=np.c_[x,y,bedh(x,y)*inside(x,y,0)+sz*.25]; p=patch(x,y)
     for k in MBs:
         m=p==k; MBs[k].boxes(C[m],A[m],col[m],seed=k)
-    n2=900; a=r.random(n2)*6.28; q=R[0]; cx0,cy0=(q['x0']+q['x1'])/2,(q['y0']+q['y1'])/2; x=cx0+np.cos(a)*(q['x1']-q['x0'])/2*(1.05+.9*r.random(n2)**2.2); y=cy0+np.sin(a)*(q['y1']-q['y0'])/2*(1.02+.35*r.random(n2)**2); sz=.02+.09*r.random(n2)**3; M=rot_frames(n2,r,.9); A=M*(sz[:,None,None]*np.c_[r.uniform(.6,2.2,n2),r.uniform(.5,1.2,n2),r.uniform(.1,.5,n2)][:,:,None]); col=pal[r.choice(8,n2)]*.8; MBs[4].boxes(np.c_[x,y,sz*.2],A,col,seed=77)
+    n2=900; a=r.random(n2)*6.28; q=R[0]; cx0,cy0=(q['x0']+q['x1'])/2,(q['y0']+q['y1'])/2; x=cx0+np.cos(a)*(q['x1']-q['x0'])/2*(1.05+.9*r.random(n2)**2.2); y=cy0+np.sin(a)*(q['y1']-q['y0'])/2*(1.02+.35*r.random(n2)**2); sz=.02+.09*r.random(n2)**3; M=rot_frames(n2,r,.9); A=M*(sz[:,None,None]*np.c_[r.uniform(.6,2.2,n2),r.uniform(.5,1.2,n2),r.uniform(.1,.5,n2)][:,:,None]); col=pal[r.choice(8,n2)]*.8; kp=np.abs(y)<9.6; MBs[4].boxes(np.c_[x,y,sz*.2][kp],A[kp],col[kp],seed=77)
     # curled stucco sheets: a few big folded skins, many scraps
     for big,cnt in ((True,15),(False,120)):
         x,y=pick(cnt,.5); p=patch(x,y)

@@ -159,7 +159,7 @@ def build():
     x = N('brick'); n = x.noise(x.uv(1.),14.,5); c = x.mix(1., x.mix(n,(.080,.057,.048),(.150,.108,.092)), x.attr('Col').outputs['Color'],'MULTIPLY'); x.set('Roughness',.92); x.bump(x.noise(x.uv(1.),60,4),.5,.006); MAT['brick'] = x.m
     P = x.wpos(1.); s = x.ramp(x.noise(P,.9,6,.65),.40,.62); c2 = x.mix(x.math('MULTIPLY',s,.90), c, (.026,.024,.022)); lime = x.ramp(x.noise(P,1.9,6,.7),.56,.72)
     x.set('Base Color', x.mix(x.math('MULTIPLY',lime,.45), c2, (.40,.375,.35)))
-    x = N('mortar'); n = x.noise(x.wpos(1.),5.,6,.7); x.set('Base Color', x.mix(1., x.mix(n,(.10,.095,.09),(.27,.255,.24)), x.attr('Col').outputs['Color'],'MULTIPLY')); x.set('Roughness',.95); x.bump(n,.5,.02); MAT['mortar'] = x.m
+    x = N('mortar'); n = x.noise(x.wpos(1.),5.,6,.7); x.set('Base Color', x.mix(1., x.mix(x.ramp(x.noise(x.wpos(1.),1.4,6,.7),.35,.65),(.045,.042,.040),x.mix(n,(.09,.086,.08),(.21,.197,.182))), x.attr('Col').outputs['Color'],'MULTIPLY')); x.set('Roughness',.95); x.bump(n,.5,.02); MAT['mortar'] = x.m
     # --- asphalt with ash film
     x = N('asphalt'); w = x.wpos(.22); d,r,h = x.tex('asphalt_02', w); d2 = x.tex('asphalt_04', x.wpos(.06,.6),('diff',))[0]
     c = x.mix(.5, x.hsv(d,.5,.4,.75), x.hsv(d2,.5,.3,.42)); patch = x.ramp(x.noise(x.wpos(1.),.09,5),.42,.62); c = x.mix(x.math('MULTIPLY',patch,.35), c, (.045,.045,.047))
