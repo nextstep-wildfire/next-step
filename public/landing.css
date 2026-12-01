@@ -36,7 +36,7 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
    because dark film straight into cream goes through a cold grey. The stops are eased so no line shows. */
 .hero { --warm: #B98F66; }
 :root[data-theme="dark"] .hero { --warm: var(--paper); }
-.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10%; pointer-events: none;
   background: linear-gradient(to bottom,
     transparent 0%,
     color-mix(in srgb, color-mix(in srgb, var(--warm) 9%, var(--paper)) 0.0%, transparent) 7%,
