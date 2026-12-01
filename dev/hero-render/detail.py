@@ -131,7 +131,7 @@ def sheets(r, pts, bedh, big, seed):
     return out
 def wall_fragment(a3, d, n, s, e, hmax, r, seed):
     """stucco wall stub with a broken top and sometimes half a window"""
-    m = MB(); k = max(6,int((e-s)/.12)); t = np.linspace(s,e,k); stp = np.floor(fbm(t*1.1+seed,t*0,seed,2)*5)/5; top = hmax*np.clip(.35+.95*stp+.16*(fbm(t*6+seed,t*0,seed+1,3)-.5),.12,1.); top = np.round(top/.05)*.05
+    m = MB(); k = max(8,int((e-s)/.07)); t = np.linspace(s,e,k); stp = np.floor(fbm(np.floor(t*2.6)/2.6*1.1+seed,t*0,seed,2)*5)/5; top = hmax*np.clip(.35+.95*stp+.16*(fbm(t*6+seed,t*0,seed+1,3)-.5),.12,1.); top = top+np.where(r.random(k) < .3,r.normal(0,.025,k),0); top = np.maximum(np.round(top/.04)*.04,.10)
     nzr = 9
     for o in (0,.15):
         X = np.zeros((nzr,k,3)); C = np.zeros((nzr,k,3))

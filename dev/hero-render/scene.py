@@ -53,7 +53,7 @@ def build_street():
     for s in (-1,1):
         strip([s*a for a in (4.6,5.0,5.05,5.2,5.2)],[.012,.0,.15,.16,.0] if False else [.02,.0,.14,.15,-.3],'concrete',f'curb{s}')
         strip([s*a for a in (5.2,6.35)],[.14,.15],'lot',f'park{s}').__setitem__('u_soil',0.)
-        po = bpy.data.objects[f'park{s}']; po['u_green'] = 0.; prop(po,'u_soil',ss(.14,.3)); prop(po,'u_green',ss(.60,.80))
+        po = bpy.data.objects[f'park{s}']; po['u_green'] = 0.; prop(po,'u_soil',ss(.14,.3)); prop(po,'u_green',ss(.50,.72))
         for k in range(-24,60):
             pass
         strip([s*a for a in (6.35,6.35,7.75,7.75)],[-.3,.16,.16,-.3],'concrete',f'walk{s}')
@@ -98,17 +98,18 @@ def build_lots(near_only=False):
 
 ROOFS = [(1.,1.,1.),(.80,.78,.80),(1.12,1.12,1.10),(.72,.62,.58),(.95,1.08,1.15),(.62,.66,.70),(1.05,.92,.82)]
 STAG=(-.03,.075,.16,.02,.125,-.045,.10,.05,.17,.0)
-HOLD={0:'bare',2:'frame',4:'frame'} if os.environ.get('IDEA2') else {}   # idea test: lots that are not finished at the end
-T_CLEAR=(.16,.30); T_BUILD=(.27,.74)
+HOLD={7:'bare',2:'frame',10:'frame'}   # lots that are not finished at the end, so nothing promises that everyone is rebuilt
+T_CLEAR=(.165,.29); T_BUILD=(.27,.74); HERO=dict(c0=.148,c1=.212,b0=.205,b1=.53,g=-.115)   # story times, t = frame/239
 def add_lot(name, M, flip, v, idx, hero=False, survivor=False, tint=(.7,.65,.6), r=None, s=1, far=False):
-    MF = M @ flip; off = r.uniform(-.055,.07) if not hero else .0; dur = 1.; b0 = T_BUILD[0]+(STAG[idx%len(STAG)] if not hero else .0); b1 = .745+(STAG[idx%len(STAG)]*.28 if not hero else 0)+.012*math.sin(idx*2.4)
+    MF = M @ flip; off = r.uniform(-.015,.11) if not hero else .0; dur = 1.; b0 = T_BUILD[0]+(STAG[idx%len(STAG)] if not hero else .0); b1 = .745+(STAG[idx%len(STAG)]*.28 if not hero else 0)+.012*math.sin(idx*2.4)
+    c0 = HERO['c0'] if hero else T_CLEAR[0]+off; c1 = HERO['c1'] if hero else T_CLEAR[1]+off*.9; b0 = HERO['b0'] if hero else max(b0,c1-.005); b1 = HERO['b1'] if hero else b1
     tb = lambda u: b0+(b1-b0)*u*dur
-    tc = lambda k: T_CLEAR[0]+off*.8+(T_CLEAR[1]-T_CLEAR[0]-.03)*k
+    tc = lambda k: c0+(c1-c0-.01)*k
     hold = HOLD.get(idx)
     coll = S.collection
     # pad
     w = 10.4 if s >= 0 else 11.4; D = 31 if not far else 24
-    xs = np.linspace(.0,D,52); ys = np.linspace(-w,w,40); X,Y = np.meshgrid(xs,ys); rr = np.array(M)
+    xs = np.linspace(.0,D,52 if far else 150); ys = np.linspace(-w,w,40 if far else 104); X,Y = np.meshgrid(xs,ys); rr = np.array(M)
     Z = .10*(fbm(X*.3+idx*7,Y*.3,idx,4)-.5)-.02; edge = np.minimum.reduce([X,D-X,w-np.abs(Y)]); 
     V = house.VAR[v]; sgn = -1 if flip[1][1] < 0 else 1
     def zloc(yy):
@@ -137,8 +138,8 @@ def add_lot(name, M, flip, v, idx, hero=False, survivor=False, tint=(.7,.65,.6),
     g['u_soil'] = 0.; g['u_green'] = 0.
     if survivor: g['u_green'] = .75; g['u_soil'] = .6
     else:
-        prop(g,'u_soil',ss(T_CLEAR[0]+off,T_CLEAR[1]+off))
-        if not hold: prop(g,'u_green',ss(.62+off,.83+off))
+        prop(g,'u_soil',ss(c0,c1))
+        if not hold: prop(g,'u_green',ss(.47,.60) if hero else ss(.60+off*.5,.80+off*.4))
     # garden walls: cmu along sides and front
     if not far:
         mb = MB(); rw = rng(idx+500)
@@ -182,8 +183,8 @@ def add_lot(name, M, flip, v, idx, hero=False, survivor=False, tint=(.7,.65,.6),
         o = place(nm,me); o['tint'] = [*tint,1.]; o['lit'] = 0.; o['roof'] = [*ROOFS[(idx*5+2)%len(ROOFS) if not hero else 0],1.]
         if not survivor: vis(o, tb(u0), tb(u1) if u1 < 2 else 9)
         if 'lamps' in nm or 'lantern' in nm:
-            t0 = .815+rng(idx).uniform(0,.06); amp = (15. if 'lamps' in nm else 16.)*(1. if hero else (1. if r.random() < .75 else .0)); prop(o,'lit',(lambda a,t0: (lambda t: a*float(smooth(t0,t0+.06,t))))(amp,t0))
-    L = Lot(); L.name=name; L.M=M; L.MF=MF; L.v=v; L.hero=hero; L.far=far; L.s=s; L.survivor=survivor; L.off=off; L.goff=off+(9 if hold else 0); L.b0=b0; L.b1=(9 if hold else b1); L.idx=idx; L.w=w; L.D=D; LOTS.append(L)
+            t0 = .735+rng(idx).uniform(0,.07) if not hero else .705; amp = (30. if 'lamps' in nm else 15.)*(1. if hero else (1. if r.random() < .90 else .0))*(r.uniform(.6,1.15) if not hero else 1.); prop(o,'lit',(lambda a,t0: (lambda t: a*float(smooth(t0,t0+.06,t))))(amp,t0))
+    L = Lot(); L.name=name; L.M=M; L.MF=MF; L.v=v; L.hero=hero; L.far=far; L.s=s; L.survivor=survivor; L.off=off; L.goff=(HERO['g'] if hero else off*.6-.02)+(9 if hold else 0); L.c0=c0; L.c1=c1; L.ct=lambda x,c0=c0,c1=c1: c0+x*(c1-c0)/.14; L.b0=b0; L.b1=(9 if hold else b1); L.idx=idx; L.w=w; L.D=D; LOTS.append(L)
 
 # ---------- plants ----------
 PL = {}
@@ -205,7 +206,7 @@ def leaf_variant(m, kind):
         if src: nt.links.new(src,hs.inputs['Color'])
         else: hs.inputs['Color'].default_value = i.default_value
         bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(hs.outputs[0],bw.inputs[0]); mr = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(bw.outputs[0],mr.inputs[0])
-        ra,rb,sat,val,f = {'scorch':((.020,.013,.008),(.150,.088,.046),1,1,1.),'char':((.010,.009,.008),(.06,.055,.05),1,1,1.),'live':((0,0,0),(1,1,1),.78,.95,0.),'olive':((0,0,0),(1,1,1),.55,.62,0.),'lawn':((.028,.052,.010),(.17,.25,.06),1,1,.8),'bloom':((.03,.035,.012),(.26,.022,.10),1,1,.75),'hedge':((.006,.014,.004),(.075,.125,.032),1,1,.75),'dry':((.10,.07,.03),(.42,.32,.16),1,1,.6)}[kind]
+        ra,rb,sat,val,f = {'scorch':((.018,.013,.009),(.118,.080,.052),1,1,1.),'char':((.010,.009,.008),(.06,.055,.05),1,1,1.),'live':((0,0,0),(1,1,1),.78,.95,0.),'olive':((0,0,0),(1,1,1),.55,.62,0.),'lawn':((.028,.052,.010),(.17,.25,.06),1,1,.8),'bloom':((.03,.035,.012),(.26,.022,.10),1,1,.75),'hedge':((.006,.014,.004),(.075,.125,.032),1,1,.75),'dry':((.10,.07,.03),(.42,.32,.16),1,1,.6)}[kind]
         mr.color_ramp.elements[0].color = (*ra,1); mr.color_ramp.elements[1].color = (*rb,1); mr.color_ramp.elements[1].position = .35; hs.inputs['Saturation'].default_value = sat; hs.inputs['Value'].default_value = val
         mx.inputs[0].default_value = f; nt.links.new(hs.outputs[0],mx.inputs[6]); nt.links.new(mr.outputs[0],mx.inputs[7]); nt.links.new(mx.outputs[2],i)
         # object level random hue so instances differ
@@ -244,7 +245,10 @@ def palm_mesh(seed, h):
             mb.add(p,t=[[0,1,2],[0,2,3],[1,4,2],[2,4,3]],c=(dead,)*3)
     return tr, mb.mesh(f'pcr{seed}',mats.MAT['palmleaf'],False)
 
+def cam_clear(p):
+    return min(math.hypot(p[0]-c[0],p[1]-c[1]) for c in (camera_at(q/30)[0] for q in range(31)))
 def tree(me_key, p, scale, rz, t_on, burned, live='live', t_cut=None, stays=False):
+    if cam_clear(p) < 8.5: return
     """burned tree until cut, then a new one grows; or the same tree recovers leaf"""
     base = PL[me_key]; Mx = Matrix.Translation(p) @ Matrix.Rotation(rz,4,'Z')
     if burned:
@@ -298,7 +302,7 @@ def build_plants():
             sc = sc; sc *= rr.uniform(.75,1.1); 
             burned = rr.choice(['bare','scorch'],p=[.62,.38]); on = .60+rr.uniform(-.03,.08)+L.goff
             if L.survivor: tree(key,W(x,y),sc*.9,rr.random()*6.28,None,None,'live'); continue
-            tree(key,W(x,y),sc,rr.random()*6.28,on,burned,'live' if rr.random()<.6 else 'olive',t_cut=(T_CLEAR[0]+L.off+rr.uniform(.04,.12)))
+            tree(key,W(x,y),sc,rr.random()*6.28,on,burned,'live' if rr.random()<.6 else 'olive',t_cut=L.ct(rr.uniform(.04,.12)))
             # tree that is never replaced by the same stump: burned one is cut, new one grows
         # shrubs along the house and walls
         def line(n, fx, seed):
@@ -328,13 +332,13 @@ def build_plants():
                     ifs(o,(lambda t0: (lambda t: max(.001,float(smooth(t0,t0+.16,t)))))(.60+.018*j_+L.goff))
                     # what the old hedge looks like after the fire: bare sticks and brown remnants with gaps
                     k_ = rr.random(len(pts)) < (.60 if j_ < 3 else .78); kk = rr.choice(['char','scorch'],p=[.6,.4])
-                    if k_.sum() > 1: o,c = scatter(f'{L.name}_hb{j_}',pts[k_],rr.uniform(s0_*.65,s1_*.95,int(k_.sum())),variant(PL['searsia_lucida_c_LOD1' if j_%2 else 'searsia_burchellii_medium_LOD1'],kk),rr); vis(c,-1,T_CLEAR[0]+.06+.02*(j_%3)+L.off)
+                    if k_.sum() > 1: o,c = scatter(f'{L.name}_hb{j_}',pts[k_],rr.uniform(s0_*.65,s1_*.95,int(k_.sum())),variant(PL['searsia_lucida_c_LOD1' if j_%2 else 'searsia_burchellii_medium_LOD1'],kk),rr); vis(c,-1,L.ct(.06+.02*(j_%3)))
             for j,key in enumerate(bush):
                 pts = line(16, lambda q: (q.uniform(19.5,29.),q.uniform(-L.w+1.2,L.w-1.2)) if q.random() < .75 else (q.uniform(8,28),(L.w-1.5)*q.choice([-1,1])), L.idx*31+j)
                 o,c = scatter(f'{L.name}_b{j}', pts, rr.uniform(.6,1.35,len(pts)), variant(PL[key],'live' if j in (0,4) else 'olive'), rr)
                 if not L.survivor: ifs(o,(lambda t0: (lambda t: max(.001,float(smooth(t0,t0+.16,t)))))(.60+.02*j+L.goff))
                 if not L.survivor:
-                    o,c = scatter(f'{L.name}_bb{j}', pts, rr.uniform(.5,1.3,len(pts)), variant(PL[key],rr.choice(['char','scorch'])), rr); vis(c,-1,T_CLEAR[0]+.08+L.off)
+                    o,c = scatter(f'{L.name}_bb{j}', pts, rr.uniform(.5,1.3,len(pts)), variant(PL[key],rr.choice(['char','scorch'])), rr); vis(c,-1,L.ct(.08))
             # lawn blades close to camera
             if L.M.translation.y < 75:
                 if 'lawn' not in PL: PL['lawn'] = clump([k for k in PL if k.startswith('grass_bermuda_01_medium') or k.startswith('grass_bermuda_01_large')],170,.5,9,'lawnclump',scale=.8); PL['tuft'] = clump([k for k in PL if k.startswith('grass_medium_01') and 'tiny' not in k],16,.35,10,'tuftclump',scale=1.0)
@@ -356,25 +360,25 @@ def build_plants():
             if key not in PL: continue
             q_ = pts[b::4]; 
             if len(q_) < 2 or L.survivor: continue
-            o,c = scatter(f'{L.name}_lit{b}',q_,rr.uniform(.5,1.1,len(q_))*(.8 if b < 2 else 1.3),variant(PL[key],kd) if b < 2 else PL[key],rr); vis(c,-1,T_CLEAR[0]+.07+L.off)
+            o,c = scatter(f'{L.name}_lit{b}',q_,rr.uniform(.5,1.1,len(q_))*(.8 if b < 2 else 1.3),variant(PL[key],kd) if b < 2 else PL[key],rr); vis(c,-1,L.ct(.07))
     for sd in (-1,1):
-        n = 2600; y = r.uniform(-5,90,n); o_ = r.uniform(5.3,6.25,n)*sd; tx_,ty_ = tang(y); pts = np.c_[xc(y)+ty_*o_, y-tx_*o_, zs(y)+.13]; o,c = scatter(f'park_l{sd}', pts, r.uniform(.5,.9,n), variant(PL['lawn'],'lawn'), r); ifs(o,lambda t: max(.001,float(smooth(.64,.80,t))))
+        n = 2600; y = r.uniform(-5,90,n); o_ = r.uniform(5.3,6.25,n)*sd; tx_,ty_ = tang(y); pts = np.c_[xc(y)+ty_*o_, y-tx_*o_, zs(y)+.13]; o,c = scatter(f'park_l{sd}', pts, r.uniform(.5,.9,n), variant(PL['lawn'],'lawn'), r); ifs(o,lambda t: max(.001,float(smooth(.52,.72,t))))
     n = 60000; x = r.uniform(40,170,n); y = r.uniform(-10,190,n); d = side(x,y); ok = (d > 41)&(fbm(x*.09,y*.09,66,5) > .42); pts = np.c_[x[ok],y[ok],ground(x[ok],y[ok])-.05]; h_ = np.arange(len(pts))%3
     for b,(key,k_) in enumerate((('tuft','dry'),('tuft','olive'),('wild_rooibos_bush_a_LOD1','olive'))): o,c = scatter(f'cover{b}', pts[h_ == b], r.uniform(1.2,2.6,int((h_ == b).sum())), variant(PL[key],k_), r); ifs(o,(lambda t0: (lambda t: max(.001,float(smooth(t0,t0+.3,t)))))(.38+.06*b))
     # wild hillside and canyon: burned skeletons first, green chaparral later
-    n = 44000; x = r.uniform(-330,300,n); y = r.uniform(-20,420,n); d = side(x,y); ok = ((d > 41)|(d < -41)|(y > 178)); x=x[ok]; y=y[ok]
-    dens = fbm(x*.03,y*.03,55,6); ok = dens > .37; x=x[ok]; y=y[ok]; z = ground(x,y)-.1; pts = np.c_[x,y,z]; near = np.array([min([1e9]+[math.hypot(L.M.translation.x+ (L.M@Vector((12,0,0))).x-L.M.translation.x-a, (L.M@Vector((12,0,0))).y-b) for L in LOTS if L.far]) for a,b in zip(x,y)]) if len(x) else []; pts = pts[near > 15]
+    nc = 5200; cx_ = r.uniform(-330,300,nc); cy_ = r.uniform(-20,420,nc); kc = r.random(nc) < smooth(.36,.62,fbm(cx_*.022,cy_*.022,57,4)); cx_=cx_[kc]; cy_=cy_[kc]; nc = len(cx_); m_ = np.clip(r.lognormal(1.9,.75,nc).astype(int),1,40); rep_ = np.repeat(np.arange(nc),m_); sp_ = r.uniform(1.0,5.5,nc)[rep_]; x = np.r_[cx_[rep_]+r.normal(0,1,len(rep_))*sp_,r.uniform(-330,300,9000)]; y = np.r_[cy_[rep_]+r.normal(0,1,len(rep_))*sp_,r.uniform(-20,420,9000)]; n = len(x); d = side(x,y); ok = ((d > 41)|(d < -41)|(y > 178)); x=x[ok]; y=y[ok]
+    dens = fbm(x*.03,y*.03,55,6); ok = dens > .34; x=x[ok]; y=y[ok]; z = ground(x,y)-.1; pts = np.c_[x,y,z]; near = np.array([min([1e9]+[math.hypot(L.M.translation.x+ (L.M@Vector((12,0,0))).x-L.M.translation.x-a, (L.M@Vector((12,0,0))).y-b) for L in LOTS if L.far]) for a,b in zip(x,y)]) if len(x) else []; pts = pts[near > 15]
     keys = ['searsia_burchellii_medium_LOD1','searsia_lucida_c_LOD1','shrub_02_a_LOD1','searsia_burchellii_large_LOD2','wild_rooibos_bush_a_LOD1','shrub_02_c_LOD1']
-    idx = r.choice(len(keys),len(pts),p=[.2,.2,.2,.12,.13,.15]); sz = np.array([.8,1.1,1.5,.75,2.6,1.5])[idx]*r.uniform(.6,1.4,len(pts))
+    idx = r.choice(len(keys),len(pts),p=[.2,.2,.2,.12,.13,.15]); sz = np.array([.8,1.1,1.5,.75,2.6,1.5])[idx]*np.clip(r.lognormal(-.12,.42,len(pts)),.3,2.2)
     for k,key in enumerate(keys):
         m = idx == k; 
         for b in range(2):
-            mm = m & (np.arange(len(pts))%2 == b); o,c = scatter(f'hill{k}{b}', pts[mm], sz[mm], variant(PL[key],'olive' if b else 'live'), r); t0 = .40+.07*b+.02*k; ifs(o,(lambda t0: (lambda t: max(.001,float(smooth(t0,t0+.34,t)))))(t0))
-        bm_ = m & (r.random(len(pts)) < .62); o,c = scatter(f'hillb{k}', pts[bm_], sz[bm_]*.8, variant(PL[key],('char','scorch','char','char','scorch','char')[k]), r); vis(c,-1,.50+.02*k)
+            mm = m & (np.arange(len(pts))%2 == b); o,c = scatter(f'hill{k}{b}', pts[mm], sz[mm], variant(PL[key],'olive' if b else 'live'), r); t0 = .36+.07*b+.02*k; ifs(o,(lambda t0: (lambda t: max(.001,float(smooth(t0,t0+.34,t)))))(t0))
+        bm_ = m & (r.random(len(pts)) < .62); o,c = scatter(f'hillb{k}', pts[bm_], sz[bm_]*.8, variant(PL[key],('char','scorch','char','char','scorch','char')[k]), r); vis(c,-1,.47+.025*k)
     # larger trees on slopes and among far lots: scorched, recovering
     cand = np.c_[r.uniform(-260,200,900),r.uniform(10,380,900)]; d = side(cand[:,0],cand[:,1]); cand = cand[(np.abs(d) > 40)|(cand[:,1] > 180)][:230]
     for (a,b) in cand:
-        key,sc = (trees+[('pine_tree_01_c_LOD2',.7),('pine_tree_01_b_LOD2',.75)])[int(r.choice([0,1,2,3,4,5],p=[.16,.22,.2,.16,.13,.13]))]; tree(key,(a,b,float(ground(a,b))-.2),sc*r.uniform(.9,1.4),r.random()*6.28,.46+r.uniform(0,.2),r.choice(['bare','scorch'],p=[.5,.5]),r.choice(['live','olive']),t_cut=.48+r.uniform(0,.15))
+        key,sc = (trees+[('pine_tree_01_c_LOD2',.7),('pine_tree_01_b_LOD2',.75)])[int(r.choice([0,1,2,3,4,5],p=[.16,.22,.2,.16,.13,.13]))]; tree(key,(a,b,float(ground(a,b))-.2),sc*r.uniform(.9,1.4),r.random()*6.28,.42+r.uniform(0,.18),r.choice(['bare','scorch'],p=[.5,.5]),r.choice(['live','olive']),t_cut=.46+r.uniform(0,.14))
     # palms survive, blackened, and green up
     P = [palm_mesh(400+i,h) for i,h in enumerate((11.5,13.5,16.))]
     spots = [(24.5,62,1),(31,66,2),(9,92,0),(-6,100,1),(41,50,2),(44,88,1),(-46,120,2),(-50,96,1),(12,135,2),(-24,168,1),(30,120,0),(-75,150,2),(-82,92,1),(60,120,2),(58,90,0),(-110,200,1),(0,200,2),(16,215,1),(-40,230,2)]
@@ -384,7 +388,7 @@ def build_plants():
 
 def build_props():
     r = rng(123); mb = MB(); wr = MB(); tops = []
-    for y in np.arange(-32,172,34):
+    for y in np.arange(36,172,34):
         tx,ty = tang(y); p = np.array([xc(y)-ty*5.8, y+tx*5.8, zs(y)]); t = np.linspace(0,2*np.pi,12); X = np.zeros((2,12,3)); h=10.2
         for j,(z,rad) in enumerate(((-.3,.16),(h,.11))): X[j] = np.c_[p[0]+rad*np.cos(t),p[1]+rad*np.sin(t),np.full(12,p[2]+z)]
         mb.grid(X); n = np.array([ty,-tx,0]); 
@@ -401,7 +405,7 @@ def build_props():
     for y in (6,55,104,150):
         tx,ty = tang(y); p = (xc(y)+ty*5.75,y-tx*5.75,zs(y)+.1+1.45*3.25); mb = MB(); t = np.linspace(0,2*np.pi,10); X = np.zeros((4,10,3))
         for j,(zz_,rd) in enumerate(((-.16,.06),(-.05,.12),(.06,.12),(.16,.04))): X[j] = np.c_[rd*np.cos(t),rd*np.sin(t),np.full(10,zz_)]
-        mb.grid(X,c=(3,3,3)); o = obj('lampglow',mb.mesh('lampglow',mats.MAT['glow'],True),S.collection,Matrix.Translation(p)); o['lit'] = 0.; prop(o,'lit',lambda t: 9.*float(smooth(.80,.88,t)))
+        mb.grid(X,c=(3,3,3)); o = obj('lampglow',mb.mesh('lampglow',mats.MAT['glow'],True),S.collection,Matrix.Translation(p)); o['lit'] = 0.; prop(o,'lit',lambda t: 9.*float(smooth(.77,.81,t)))
     # construction clutter per lot: lumber stacks, portable toilet, dumpster, pallets of tile
     for L in LOTS:
         if L.survivor: continue
@@ -414,25 +418,25 @@ def build_props():
             mb = MB(); bx2 = q.uniform(2.5,5); 
             for k in range(14): mb.box((bx2,by+5,.1+k*.013),(bx2+1.22,by+7.44,.1+k*.013+.011),(1+q.normal(0,.04),)*3)
             o = obj('osbst',mb.mesh('osbst',mats.MAT['osb']),S.collection,M); vis(o,t0+.12,t0+.30)
-        if not L.far and q.random() < .55:
+        if False:
             mb = MB(); x,y = 1.5,q.uniform(-9,-8); mb.box((x,y,0),(x+1.1,y+1.1,2.1)); mb.box((x-.03,y-.03,2.1),(x+1.13,y+1.13,2.2),(1.8,1.8,1.8)); o = obj('loo',mb.mesh('loo',mats.MAT['blue']),S.collection,M); vis(o,t0-.03,L.b1-.02)
-        if not L.far and q.random() < .6:
+        if False:
             mb = MB(); x,y = -5.2,q.uniform(-6,-2); z = -1.1 if L.s > 0 else .4; mb.box((x,y,z),(x+2.2,y+5.5,z+.08)); mb.box((x,y,z),(x+.07,y+5.5,z+1.4)); mb.box((x+2.13,y,z),(x+2.2,y+5.5,z+1.4)); mb.box((x,y,z),(x+2.2,y+.07,z+1.4)); mb.box((x,y+5.43,z),(x+2.2,y+5.5,z+1.4)); o = obj('dump',mb.mesh('dump',mats.MAT['dumpster']),S.collection,M); vis(o,T_CLEAR[0]+L.off-.02,T_CLEAR[1]+.16)
         # straw wattles along the cleared lot edges (the real erosion rule after debris removal)
         if not L.far:
             q2 = rng(L.idx+8800); mb = MB(); t = np.linspace(0,2*np.pi,8)
             for (p0,p1) in (((.6,-L.w+.5),(.6,-1.)),((.6,3.2),(.6,L.w-.5)),((L.D-1,-L.w+.6),(L.D-1,L.w-.6)),((1.2,-L.w+.8),(L.D-2,-L.w+.8))):
-                n = 30; u = np.linspace(0,1,n); px = p0[0]+(p1[0]-p0[0])*u+.10*(fbm(u*9,u*0+L.idx,3,3)-.5); py = p0[1]+(p1[1]-p0[1])*u+.10*(fbm(u*9,u*0+L.idx,5,3)-.5); X = np.zeros((n,8,3)); along = abs(p1[1]-p0[1]) > abs(p1[0]-p0[0])
-                for i in range(n): X[i] = np.c_[px[i]+(.12*np.cos(t) if along else 0*t),py[i]+(0*t if along else .12*np.cos(t)),.06+.10*np.sin(t)+.03*math.sin(i*1.7)]
-                mb.grid(X,c=(.30,.215,.12))
-            o = obj('wattle',mb.mesh('wattle',mats.MAT['debris'],True),S.collection,M); vis(o,T_CLEAR[0]+L.off+.07,.66+L.goff)
+                n = 30; u = np.linspace(0,1,n); px = p0[0]+(p1[0]-p0[0])*u+.22*(fbm(u*3,u*0+L.idx,3,2)-.5); py = p0[1]+(p1[1]-p0[1])*u+.22*(fbm(u*3,u*0+L.idx,5,2)-.5); X = np.zeros((n,8,3)); along = abs(p1[1]-p0[1]) > abs(p1[0]-p0[0])
+                for i in range(n): X[i] = np.c_[px[i]+(.095*np.cos(t) if along else 0*t),py[i]+(0*t if along else .095*np.cos(t)),.03+.085*np.sin(t)+.012*math.sin(i*2.6+L.idx)]
+                mb.grid(X,c=np.repeat(np.repeat((np.array([.235,.180,.108])*(.75+.5*fbm(u*40,u*0+L.idx,6,2))[:,None])[:,None],8,1),1,0))
+            o = obj('wattle',mb.mesh('wattle',mats.MAT['debris'],True),S.collection,M); vis(o,L.ct(.08),.64+L.goff)
             # temporary chain link panels on the street side
             if q2.random() < .5:
                 mb = MB(); ys_ = np.arange(-L.w+.3,L.w-.3,2.6); x0 = .35; top = 1.85
                 for y0_ in ys_: mb.beams([[x0,y0_,0]],[[x0,y0_,top+.05]],.045,.045); mb.beams([[x0-.35,y0_,.03]],[[x0+.35,y0_,.03]],.2,.06)
                 mb.beams([[x0,ys_[0],top]],[[x0,ys_[-1],top]],.035,.035); mb.beams([[x0,ys_[0],.12]],[[x0,ys_[-1],.12]],.03,.03)
                 g_ = np.arange(ys_[0]-top,ys_[-1],.11); a_ = np.clip(g_,ys_[0],ys_[-1]); b_ = np.clip(g_+top,ys_[0],ys_[-1]); mb.beams(np.c_[g_*0+x0,a_,.12+(a_-g_)],np.c_[g_*0+x0,b_,.12+np.minimum(b_-g_,top-.12)],.006,.006); mb.beams(np.c_[g_*0+x0,a_,top-(a_-g_)],np.c_[g_*0+x0,b_,np.maximum(top-(b_-g_),.12)],.006,.006)
-                o = obj('fence',mb.mesh('fence',mats.MAT['galv']),S.collection,M); vis(o,T_CLEAR[0]+L.off-.03,.70+L.goff)
+                o = obj('fence',mb.mesh('fence',mats.MAT['galv']),S.collection,M); vis(o,L.ct(-.02),.67+L.goff)
             # scaffold for the plaster crew
             if q2.random() < .65 or L.hero:
                 mb = MB(); pk = MB(); V_ = house.VAR[L.v]
@@ -457,7 +461,7 @@ def build_props():
             n = 130; x_ = q2.uniform(2,24,n); y_ = q2.uniform(-L.w+2,L.w-2,n); th = q2.random(n)*6.28; ln = .08+.5*q2.random(n)**2; of.beams(np.c_[x_,y_,x_*0+.04],np.c_[x_+np.cos(th)*ln,y_+np.sin(th)*ln,x_*0+.05],.09,.038,seed=L.idx); o = obj('offcut',of.mesh('offcut',mats.MAT['lumber']),S.collection,M); vis(o,L.b0+.06,L.b1-.06)
         # soil piles while grading
         if q.random() < .7:
-            u = np.linspace(-1,1,30); X,Y = np.meshgrid(u,u); Z = np.maximum(0,1-np.sqrt(X*X+Y*Y))*1.3*(.7+.6*fbm(X*2,Y*2,L.idx,4)); mb = MB(); mb.grid(np.stack([24+X*2.6,q.uniform(-4,4)+Y*2.2,Z-.05],-1)); o = obj('pile',mb.mesh('pile',mats.MAT['lot'],True),S.collection,M); o['u_soil']=1.; o['u_green']=0.; vis(o,T_CLEAR[0]+L.off+.04,T_BUILD[0]+.2)
+            u = np.linspace(-1,1,30); X,Y = np.meshgrid(u,u); Z = np.maximum(0,1-np.sqrt(X*X+Y*Y))*1.3*(.7+.6*fbm(X*2,Y*2,L.idx,4)); mb = MB(); mb.grid(np.stack([24+X*2.6,q.uniform(-4,4)+Y*2.2,Z-.05],-1)); o = obj('pile',mb.mesh('pile',mats.MAT['lot'],True),S.collection,M); o['u_soil']=1.; o['u_green']=0.; vis(o,L.ct(.05),L.b0+.10)
     cc = [k for k in PL if k.startswith('covered_car')]
     for L in LOTS:
         q = rng(L.idx+9000)
@@ -485,12 +489,15 @@ def build_props():
                     yc = a[0][1]+o_[0]+o_[1]/2+side; xg = a[0][0]; sgn = np.sign(L.MF.determinant()); ML = L.M; yl = yc*sgn; wp = ML @ Vector((0,yl,0)); z0 = float(zs(wp.y))+.17-ML.translation.z; xx = xg-dx; tt = np.clip(xx/xg,0,1); zz = z0+(.13-z0)*(tt*tt*(3-2*tt)); sl = math.atan((.13-z0)/xg)
                     return ML @ Matrix.Translation((xx,yl,zz+.02)) @ Matrix.Rotation(math.pi if flip else 0,4,'Z') @ Matrix.Rotation(yaw,4,'Z') @ Matrix.Rotation(-sl*(1 if not flip else -1),4,'Y')
     def show(objs,t0,t1):
+        if objs and cam_clear(objs[0].matrix_world.translation) < 46:
+            for o in objs: bpy.data.objects.remove(o)
+            return
         for o in objs: vis(o,t0,t1)
     for i,(y,sd,kd,fl) in enumerate(((52.,1,'sedan',1),(58.5,1,'suv',0),(73.,-1,'pickup',1),(95.,1,'sedan',0),(121.,-1,'sedan',0))): show(detail.put_vehicle(S,kd,at_curb(y,sd,3.85+.1*(i%3),fl) @ Matrix.Rotation(.02*(i%3-1),4,'Z'),True,seed=i),-1,T_CLEAR[0]+.02+.012*i)
     for L in LOTS:
         q = rng(L.idx+9100)
         if L.far: continue
-        if not L.survivor and L.s < 0 and q.random() < .85: show(detail.put_vehicle(S,q.choice(['sedan','suv','pickup']),on_drive(L,3.4+q.uniform(-.5,.4),q.uniform(-.5,.5),q.normal(0,.05)),True,seed=int(q.integers(4))),-1,T_CLEAR[0]+.06+L.off)
+        if not L.survivor and L.s < 0 and q.random() < .85: show(detail.put_vehicle(S,q.choice(['sedan','suv','pickup']),on_drive(L,3.4+q.uniform(-.5,.4),q.uniform(-.5,.5),q.normal(0,.05)),True,seed=int(q.integers(4))),-1,L.ct(.06))
         if L.s > 0 or L.survivor: continue
         if  q.random() < .7: show(detail.put_vehicle(S,q.choice(['sedan','suv']),on_drive(L,3.1,q.uniform(-.8,.8),q.normal(0,.03)),False,q.choice(['carwhite','cardark','carsilver','carblue','carred'],p=[.3,.28,.25,.12,.05])),.77+q.uniform(0,.05),9)
     W_ = [(31.,1,'pickup','carwhite',0,.25,.44),(61.,-1,'van','carwhite',1,.30,.56),(50.5,1,'pickup','cardark',0,.33,.52),(73.,-1,'pickup','carwhite',1,.24,.58),(76.,1,'van','carwhite',0,.36,.64),(84.,1,'pickup','carsilver',0,.28,.49),(98.,-1,'pickup','carwhite',1,.29,.66),(107.,1,'van','cardark',0,.31,.60),(118.,1,'pickup','carwhite',1,.26,.55),(37.,1,'van','carwhite',0,.47,.66),(64.,1,'pickup','carwhite',0,.55,.70),(90.,-1,'van','carwhite',1,.5,.7),(132.,-1,'pickup','carred',1,.3,.6),
@@ -506,15 +513,35 @@ def build_props():
             for (a,b,ops) in house.VAR[L.v]['walls']:
                 for o_ in ops:
                     if o_[4] == 'garage': keep &= ~((yy_ > a[1]+o_[0]-.4)&(yy_ < a[1]+o_[0]+o_[1]+.4))
-            mb = MB(); mb.add(X.reshape(-1,3),q=qd[:,keep]); o = obj('screen',mb.mesh('screen',mats.MAT['screen'],True),S.collection,M); vis(o,T_CLEAR[0]+L.off+.0,.66+L.goff)
+            mb = MB(); mb.add(X.reshape(-1,3),q=qd[:,keep]); o = obj('screen',mb.mesh('screen',mats.MAT['screen'],True),S.collection,M); vis(o,L.ct(0.),.64+L.goff)
         for k in range(int(q.integers(0,2))):
             x0,y0 = (q.uniform(19.5,27),q.uniform(-8,8)); u,v = np.meshgrid(np.linspace(-.5,.5,26),np.linspace(-.5,.5,20)); a,b = q.uniform(1.2,2.6),q.uniform(.9,1.9); Z = .06+q.uniform(.25,.75)*np.clip(1.25-np.maximum(abs(u),abs(v))*2.5,0,1)**.5*(1+.3*fbm(u*4,v*4,k,3))+.05*fbm(u*9,v*9,k+3,3); mb = MB(); mb.grid(np.stack([x0+u*a+.1*fbm(v*5,u*0,k,2),y0+v*b+.1*fbm(u*5,v*0,k+1,2),Z],-1)); o = obj('tarp',mb.mesh('tarp',mats.MAT[q.choice(['tarp','plastic','screen'],p=[.25,.0,.75])],True),S.collection,M); vis(o,L.b0+q.uniform(-.02,.08),L.b1-q.uniform(.03,.2))
         for k in range(int(q.integers(0,2))):
-            x0,y0 = q.uniform(2,6),q.uniform(-9,9); u = np.linspace(-1,1,26); X,Y = np.meshgrid(u,u); R_ = np.sqrt(X*X+Y*Y); Z = np.maximum(0,1-R_*(1+.25*fbm(X*2,Y*2,k,3)))*q.uniform(.5,1.1); sc = q.uniform(.8,1.5); mb = MB(); mb.grid(np.stack([x0+X*sc,y0+Y*sc,Z-.04],-1)); o = obj('spoil',mb.mesh('spoil',mats.MAT['lot'],True),S.collection,M); o['u_soil'] = 1.; o['u_green'] = 0.; vis(o,T_CLEAR[1]+L.off-.02,L.b1-.08)
+            x0,y0 = q.uniform(2,6),q.uniform(-9,9); u = np.linspace(-1,1,26); X,Y = np.meshgrid(u,u); R_ = np.sqrt(X*X+Y*Y); Z = np.maximum(0,1-R_*(1+.25*fbm(X*2,Y*2,k,3)))*q.uniform(.5,1.1); sc = q.uniform(.8,1.5); mb = MB(); mb.grid(np.stack([x0+X*sc,y0+Y*sc,Z-.04],-1)); o = obj('spoil',mb.mesh('spoil',mats.MAT['lot'],True),S.collection,M); o['u_soil'] = 1.; o['u_green'] = 0.; vis(o,L.ct(.12),L.b0+(L.b1-L.b0)*.7)
+        if L.idx in (0,1,2):
+            z_ = .04; spots = {1:(4.6,-5.9),0:(5.2,6.5),2:(4.6,3.)}[L.idx]
+            for k in range(4): o = obj('bag',PL['trashbag'],S.collection,M @ Matrix.Translation((2.2+q.uniform(-.7,.7),8.2+q.uniform(-.8,.8),z_)) @ Matrix.Rotation(q.random()*6,4,'Z') @ Matrix.Scale(q.uniform(.8,1.1),4)); vis(o,L.b0+(L.b1-L.b0)*q.uniform(.3,.6),L.b0+(L.b1-L.b0)*.9)
+            mb = MB()
+            for hx_,hy_ in ((6.2,-7.4),(6.2,-5.6)):
+                for sy_ in (-.35,.35):
+                    for sx_ in (-.28,.28): mb.beams([[hx_+sx_,hy_+sy_,0]],[[hx_,hy_+sy_*.9,.78]],.038,.09,c=(.9,.85,.8))
+                mb.beams([[hx_,hy_-.5,.80]],[[hx_,hy_+.5,.80]],.09,.09)
+            mb.beams([[6.1,-8.4,.87]],[[6.15,-4.5,.87]],.24,.038); mb.beams([[6.35,-8.1,.87]],[[6.3,-4.9,.87]],.14,.038)
+            o = obj('horse',mb.mesh('horse',mats.MAT['lumber']),S.collection,M); vis(o,L.b0+(L.b1-L.b0)*.18,L.b0+(L.b1-L.b0)*.72)
+            mb = MB()
+            for k in range(60):
+                i_,j_,l_ = k%5,(k//5)%3,k//15
+                if l_ == 3 and q.random() < .5: continue
+                mb.boxes([[9.6+i_*.41,-10.0+j_*.21,.12+l_*.2]],[np.diag([.195,.095,.095])],(.62*q.uniform(.85,1.1),)*3,seed=k)
+            o = obj('blk',mb.mesh('blk',mats.MAT['newconcrete']),S.collection,M); vis(o,L.ct(.13),L.b0+(L.b1-L.b0)*.3)
         for key,nn,sc in ():
             for k in range(nn): o = obj(key,PL[key],S.collection,M @ Matrix.Translation((q.uniform(2,6),q.uniform(-7,7),.05)) @ Matrix.Rotation(q.random()*6.28,4,'Z') @ Matrix.Scale(sc,4)); vis(o,L.b0+.05,L.b1-.05)
         # wall-top debris: random lumber thrown down, cut studs leaning
-        n = 60; x_ = q.uniform(1.5,7,n); y_ = q.uniform(-L.w+1,L.w-1,n); th = q.normal(.3,.7,n); ln = q.uniform(.6,3.2,n); of = MB(); v = np.clip(q.normal(.95,.18,n),.5,1.35); of.beams(np.c_[x_,y_,.05+.05*q.random(n)],np.c_[x_+np.cos(th)*ln,y_+np.sin(th)*ln,.05+.12*q.random(n)],.09,.038,c=np.c_[v,v*.97,v*.93],seed=L.idx); o = obj('loose',of.mesh('loose',mats.MAT['lumber']),S.collection,M); vis(o,L.b0+.07,L.b1-.10)
+        of = MB(); npl = int(q.integers(2,5))
+        for k in range(npl):
+            n = int(q.integers(3,11)); a0 = q.random()*3.14; px,py = (q.uniform(1.8,4.2),q.uniform(-L.w+2,L.w-2)) if q.random() < .5 else (q.uniform(19.5,27),q.uniform(-L.w+2,L.w-2)); sp = q.uniform(.12,.55); th = a0+q.normal(0,q.choice([.04,.12,.5],p=[.5,.35,.15]),n); ln = q.choice([2.4,3.,3.6,4.8])*np.where(q.random(n) < .7,1,q.uniform(.3,.8,n)); x_ = px+q.normal(0,sp,n); y_ = py+q.normal(0,sp,n); z_ = .05+.04*np.arange(n)*q.uniform(.2,.6); v = np.clip(q.normal(.92,.14,n),.5,1.25); dx,dy = np.cos(th)*ln/2,np.sin(th)*ln/2
+            of.beams(np.c_[x_-dx,y_-dy,z_],np.c_[x_+dx,y_+dy,z_+.03*q.random(n)],q.choice([.09,.14]),.038,c=np.c_[v,v*.97,v*.92],seed=L.idx*7+k)
+        o = obj('loose',of.mesh('loose',mats.MAT['lumber']),S.collection,M); a_ = q.uniform(.02,.12); vis(o,L.b0+(L.b1-L.b0)*a_,L.b0+(L.b1-L.b0)*q.uniform(.5,.8))
     for y in (21.,71.,126.):
         tx,ty = tang(y); obj('hyd',PL['fire_hydrant'],S.collection,Matrix.Translation((xc(y)+ty*5.6,y-tx*5.6,zs(y)+.12)))
     # manhole lids and utility cuts on the road
@@ -529,28 +556,57 @@ def build_props():
 # ---------- light, sky, camera ----------
 def build_world():
     w = bpy.data.worlds.new('W'); S.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputWorld'); tc = nt.nodes.new('ShaderNodeTexCoord'); prev = None
+    def nd(t, **k):
+        x = nt.nodes.new(t)
+        for a_,b_ in k.items(): setattr(x,a_,b_)
+        return x
+    def put(v, sock): nt.links.new(v,sock) if hasattr(v,'links') else setattr(sock,'default_value',v)
+    def mth(op,a_,b_=0.,c_=0.):
+        m = nd('ShaderNodeMath',operation=op)
+        for k,v in enumerate((a_,b_,c_)): put(v,m.inputs[k])
+        return m.outputs[0]
+    def val(name): x = nd('ShaderNodeValue'); x.name = name; return x.outputs[0]
+    def stepf(x,a_,b_):
+        m = nd('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); put(x,m.inputs[0]); m.inputs[1].default_value = a_; m.inputs[2].default_value = b_; return m.outputs[0]
+    def cmix(f,a_,b_,mode='MIX'):
+        m = nd('ShaderNodeMix',data_type='RGBA',blend_type=mode); put(f,m.inputs[0]); put(a_,m.inputs[6]); put(b_,m.inputs[7]); return m.outputs[2]
+    def scale(c_,k_):
+        m = nd('ShaderNodeVectorMath',operation='SCALE'); put(c_,m.inputs[0]); put(k_,m.inputs['Scale']); return m.outputs[0]
+    gen = tc.outputs['Generated']; sx = nd('ShaderNodeSeparateXYZ'); put(gen,sx.inputs[0]); el = mth('MAXIMUM',sx.outputs[2],0.); cols = []
     for i,(h) in enumerate(('quarry_04_puresky','kloofendal_48d_partly_cloudy_puresky','belfast_sunset_puresky')):
-        mp = nt.nodes.new('ShaderNodeMapping'); mp.name = f'map{i}'; nt.links.new(tc.outputs['Generated'],mp.inputs[0]); e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{A}/hdri/{h}.hdr'); nt.links.new(mp.outputs[0],e.inputs[0]); b = nt.nodes.new('ShaderNodeBackground'); b.name = f'bg{i}'; hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = (.22,.92,1.)[i]; nt.links.new(e.outputs[0],hs.inputs['Color']); nt.links.new(hs.outputs[0],b.inputs[0])
-        if prev is None: prev = b.outputs[0]
-        else: a = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(prev,a.inputs[0]); nt.links.new(b.outputs[0],a.inputs[1]); prev = a.outputs[0]
-    # camera only: sky held back like a graduated filter, and melted into haze at the horizon
-    lp = nt.nodes.new('ShaderNodeLightPath'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'],sx.inputs[0])
-    mr = nt.nodes.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs[1].default_value = -.005; mr.inputs[2].default_value = .10; mr.inputs[3].default_value = .75; mr.inputs[4].default_value = 0.; mr.name = 'hzband'; nt.links.new(sx.outputs[2],mr.inputs[0])
-    hb = nt.nodes.new('ShaderNodeBackground'); hb.name = 'hzbg'; mx = nt.nodes.new('ShaderNodeMixShader'); blk = nt.nodes.new('ShaderNodeBackground'); blk.inputs[0].default_value = (0,0,0,1); dm = nt.nodes.new('ShaderNodeMixShader'); dm.name = 'skyf'; nt.links.new(blk.outputs[0],dm.inputs[1]); nt.links.new(prev,dm.inputs[2])
-    nt.links.new(mr.outputs[0],mx.inputs[0]); nt.links.new(dm.outputs[0],mx.inputs[1]); nt.links.new(hb.outputs[0],mx.inputs[2]); fin = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(lp.outputs['Is Camera Ray'],fin.inputs[0]); nt.links.new(prev,fin.inputs[1]); nt.links.new(mx.outputs[0],fin.inputs[2]); nt.links.new(fin.outputs[0],out.inputs[0])
+        mp = nd('ShaderNodeMapping'); mp.name = f'map{i}'; put(gen,mp.inputs[0]); e = nd('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{A}/hdri/{h}.hdr'); put(mp.outputs[0],e.inputs[0]); hs = nd('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = (.22,1.0,1.)[i]; put(e.outputs[0],hs.inputs['Color']); cols.append(hs.outputs[0])
+    flat = nd('ShaderNodeMapping'); flat.inputs['Scale'].default_value = (1.,1.,2.6); flat.name = 'mapn'; put(gen,flat.inputs[0]); nz = nd('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2; nz.inputs['Detail'].default_value = 6.; put(flat.outputs[0],nz.inputs['Vector'])
+    part = stepf(mth('ADD',mth('MULTIPLY',val('p01'),1.9),mth('MULTIPLY',nz.outputs[0],-1.)),-.10,.55)
+    climb = stepf(mth('ADD',mth('MULTIPLY',val('p12'),1.55),mth('MULTIPLY',mth('ADD',el,mth('MULTIPLY',nz.outputs[0],.22)),-1.)),-.12,.42)
+    both = []
+    for k in 'lc':   # l lights the scene, c is what the lens sees (held back like a graduated filter)
+        a_ = [scale(cols[i],val(f's{k}{i}')) for i in range(3)]; both.append(cmix(climb,cmix(part,a_[0],a_[1]),a_[2]))
+    bl = nd('ShaderNodeBackground'); put(both[0],bl.inputs[0]); lp = nd('ShaderNodeLightPath')
+    mr = nd('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs[1].default_value = -.005; mr.inputs[2].default_value = .10; mr.inputs[3].default_value = .75; mr.inputs[4].default_value = 0.; mr.name = 'hzband'; put(sx.outputs[2],mr.inputs[0])
+    hb = nd('ShaderNodeRGB'); hb.name = 'hzbg'; bc = nd('ShaderNodeBackground'); put(cmix(mr.outputs[0],both[1],hb.outputs[0]),bc.inputs[0]); fin = nd('ShaderNodeMixShader'); put(lp.outputs['Is Camera Ray'],fin.inputs[0]); put(bl.outputs[0],fin.inputs[1]); put(bc.outputs[0],fin.inputs[2]); put(fin.outputs[0],out.inputs[0])
     s = bpy.data.lights.new('sun','SUN'); o = bpy.data.objects.new('sun',s); S.collection.objects.link(o); s.angle = math.radians(.8)
     c = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam',c); S.collection.objects.link(co); S.camera = co; c.lens = 27; c.clip_end = 60000; c.clip_start=.5
 def lerp(ks, t):
     xs = [k[0] for k in ks]; vs = np.array([np.atleast_1d(k[1]) for k in ks],float); i = int(np.clip(np.searchsorted(xs,t)-1,0,len(xs)-2)); f = float(smooth(xs[i],xs[i+1],t)); return vs[i]*(1-f)+vs[i+1]*f
 
-PORTRAIT = False; DUSK_ROT = float(os.environ.get('DUSK',4.15)); DAWN_ROT = float(os.environ.get('DAWN',1.8)); DAY_ROT = float(os.environ.get('DAY',2.7))
+PORTRAIT = bool(int(os.environ.get('PORTRAIT','0'))); DUSK_ROT = float(os.environ.get('DUSK',4.15)); DAWN_ROT = float(os.environ.get('DAWN',5.8)); DAY_ROT = float(os.environ.get('DAY',4.6)); SA = float(os.environ.get('SA',.27)); SB = float(os.environ.get('SB',.40)); SC = float(os.environ.get('SC',.19))
+EV = lambda k,d: [float(v) for v in os.environ[k].split(',')] if k in os.environ else d
+# where the film opens and where it rests: position, the point looked at, lens
+C0 = EV('C0',[-9.5,17.5,float(zs(17.5))+5.4, 11.,42.,float(zs(40))+5.2, 30.]); C1 = EV('C1',[.5,-30.,19., 4.2,40.,13.0, 27.])
+if PORTRAIT: C0 = EV('C0',[-12.5,13.,float(zs(14.))+6.6, 11.2,40.,float(zs(40))+12., 25.]); C1 = EV('C1',[.5,-32.,21., 8.,40.,23.5, 25.])
+def settle(a, b, t):
+    k = float(np.clip((t-a)/(b-a),0,1)); return k*k*k*(k*(k*6-15)+10)
 def camera_at(t):
-    # one slow move: ease in, ease out, forward and down
-    e = t*t*(3-2*t)*.55+t*.45 if t < .9 else None
-    f = lambda q: q*q*(3-2*q); e = .35*t+.65*f(t); e = e if t < .86 else (.35*.86+.65*f(.86))+(1-(.35*.86+.65*f(.86)))*(1-(1-(t-.86)/.14)**2)
-    p = np.array([.5,-30,19.])*(1-e)+np.array([.2,14.5,7.0])*e
-    pitch = -7.0*(1-e)+-1.0*e; yaw = -3.*(1-e)+-13.*e
-    return p, pitch, yaw
+    # almost still, then one move that leaves and lands with no jolt; it rises a little before it pulls back
+    e = settle(.435,.925,t); ez = settle(.425,.89,t); er = settle(.43,.90,t); push = .55*settle(-.5,.5,t)
+    a,b = np.array(C0),np.array(C1); p = a[:3]*(1-e)+b[:3]*e; p[2] = a[2]*(1-ez)+b[2]*ez; q = a[3:6]*(1-er)+b[3:6]*er
+    d = q-p; d /= np.linalg.norm(d); p = p+d*push*(1-e); d = q-p
+    pitch = math.degrees(math.atan2(d[2],math.hypot(d[0],d[1]))); yaw = math.degrees(math.atan2(-d[0],d[1])); return p,pitch,yaw,a[6]*(1-er)+b[6]*er
+def key_camera(n):
+    c = S.camera
+    for f in range(-1,n+1):
+        p,pitch,yaw,lens = camera_at(f/(n-1)); c.location = p; c.rotation_euler = Euler((math.radians(90+pitch),0,math.radians(yaw)),'XYZ'); c.data.lens = lens
+        c.keyframe_insert('location',frame=f); c.keyframe_insert('rotation_euler',frame=f); c.data.keyframe_insert('lens',frame=f)
 
 def apply(t):
     n = 0
@@ -566,26 +622,25 @@ def apply(t):
         elif kind == 'ifs':
             v = pl(t); o.instance_faces_scale = v
             for c in o.children: h = v <= .01; c.hide_render = h
-    mats.set_global('burn', 1-float(smooth(.18,.50,t))); mats.set_global('green', float(smooth(.40,.90,t)))
-    nt = S.world.node_tree
-    g = lerp([(0,(.62,0,0)),(.20,(.60,0,0)),(.42,(.04,.58,0)),(.70,(0,.60,0)),(.86,(0,.0,.34)),(1,(0,0,.24))],t)
-    for i in range(3): nt.nodes[f'bg{i}'].inputs[1].default_value = g[i]
-    hz = lerp([(0,(.205,.205,.206)),(.20,(.21,.212,.216)),(.42,(.27,.31,.37)),(.72,(.27,.29,.32)),(.86,(.20,.145,.13)),(1,(.13,.09,.085))],t); hl = float(lerp([(0,1150),(.2,1400),(.45,2600),(.8,2000),(1,2000)],t)[0])
+    mats.set_global('burn', 1-float(smooth(.15,.46,t))); mats.set_global('green', float(smooth(.34,.82,t))); mats.set_global('palm', float(smooth(.40,.72,t)))
+    nt = S.world.node_tree; V = lambda k,v: setattr(nt.nodes[k].outputs[0],'default_value',float(v))
+    V('p01',smooth(.12,.33,t)); V('p12',smooth(.54,.83,t))
+    for k,v in (('sl0',.62),('sl1',.60),('sl2',lerp([(.6,.34),(.80,.34),(.95,.24)],t)[0]),('sc0',.62*SA),('sc1',.60*SB),('sc2',lerp([(.6,.34*.36),(.80,.34*.36),(.95,.24*SC)],t)[0])): V(k,v)
+    hz = lerp([(0,(.115,.117,.121)),(.14,(.125,.128,.135)),(.33,(.27,.31,.37)),(.56,(.27,.29,.32)),(.70,(.24,.20,.19)),(.80,(.20,.145,.13)),(.94,(.13,.09,.085))],t); hl = float(lerp([(0,1150),(.14,1400),(.35,2600),(.7,2000),(1,2000)],t)[0])
     for k,v in zip('rgb',hz): mats.set_global('hz'+k,float(v))
-    mats.set_global('hzL',hl); nt.nodes['hzbg'].inputs[0].default_value = (*hz,1); nt.nodes['hzband'].inputs[3].default_value = float(lerp([(0,.99),(.3,.8),(.72,.5),(.86,.12),(1,.08)],t)[0])
-    nt.nodes['skyf'].inputs[0].default_value = float(lerp([(0,float(os.environ.get('SA',.34))),(.2,float(os.environ.get('SA',.34))*1.12),(.45,.88),(.72,.85),(.86,.36),(1,float(os.environ.get('SC',.19)))],t)[0])
+    mats.set_global('hzL',hl); nt.nodes['hzbg'].outputs[0].default_value = (*hz,1); nt.nodes['hzband'].inputs[3].default_value = float(lerp([(0,.99),(.22,.8),(.56,.5),(.74,.12),(1,.08)],t)[0])
     drift = t*.28
     for i,rz in enumerate((DAWN_ROT,DAY_ROT,DUSK_ROT)): nt.nodes[f'map{i}'].inputs['Rotation'].default_value[2] = rz+drift*(1. if i < 2 else .25)
-    sun = bpy.data.objects['sun']; en = float(lerp([(0,.35),(.2,.5),(.36,4.6),(.7,5.0),(.82,2.2),(.90,.55),(1,.30)],t)[0]); az = float(lerp([(.2,-165),(.82,-82),(1,-62)],t)[0]); el = float(lerp([(.2,40),(.5,50),(.82,10),(1,4)],t)[0]); col = lerp([(.2,(1,.96,.9)),(.6,(1,.95,.88)),(.82,(1,.62,.34)),(1,(1,.5,.25))],t)
-    a = math.radians(az); e = math.radians(el); d = Vector((math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e))); sun.rotation_euler = (-d).to_track_quat('-Z','Y').to_euler(); sun.data.energy = en; sun.data.angle = math.radians(float(lerp([(0,25),(.22,25),(.36,.7),(1,1.5)],t)[0])); sun.data.color = col
-    p,pitch,yaw = camera_at(t); c = S.camera; c.location = p; c.rotation_euler = Euler((math.radians(90+pitch),0,math.radians(yaw)),'XYZ'); c.data.lens = 27
+    nt.nodes['mapn'].inputs['Location'].default_value[0] = t*.9
+    sun = bpy.data.objects['sun']; en = float(lerp([(0,.35),(.14,.5),(.29,4.6),(.54,5.0),(.71,2.2),(.83,.55),(.94,.30)],t)[0]); az = float(lerp([(.12,-100),(.5,-88),(.72,-74),(.95,-62)],t)[0]); el = float(lerp([(.12,38),(.34,46),(.72,10),(.95,4)],t)[0]); col = lerp([(.12,(1,.96,.9)),(.48,(1,.95,.88)),(.72,(1,.62,.34)),(.95,(1,.5,.25))],t)
+    a = math.radians(az); e = math.radians(el); d = Vector((math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e))); sun.rotation_euler = (-d).to_track_quat('-Z','Y').to_euler(); sun.data.energy = en; sun.data.angle = math.radians(float(lerp([(0,25),(.15,25),(.29,.7),(1,1.5)],t)[0])); sun.data.color = col
 
 def build(near_only=False, plants=True):
     global S
     bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene
     mats.build(); build_world(); build_terrain(); build_street(); build_lots(near_only)
     if plants: build_plants(); build_props()
-    mats.add_haze()
+    mats.add_haze(); key_camera(240)
     return S
 
 def setup_render(w, h, spp):
@@ -599,6 +654,9 @@ def setup_render(w, h, spp):
     try: c.denoising_use_gpu = True
     except Exception: pass
     S.render.use_persistent_data = bool(int(os.environ.get('PERSIST','0'))); c.texture_limit_render = os.environ.get('TEXL','2048'); S.render.resolution_x = w; S.render.resolution_y = h; S.render.resolution_percentage = 100
+    S.render.use_motion_blur = bool(int(os.environ.get('MB','1'))); S.render.motion_blur_shutter = .45
+    for o in S.objects:
+        if o != S.camera: o.cycles.use_motion_blur = False
     vl = S.view_layers[0]; vl.use_pass_mist = False
     S.view_settings.view_transform = 'Raw' if False else 'Standard'
     im = S.render.image_settings

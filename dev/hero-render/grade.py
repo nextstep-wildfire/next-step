@@ -30,12 +30,18 @@ def grade(fp, out, t):
     g=lambda sfx:px[...,[i for i,c in enumerate(ch) if c.endswith(sfx)][0]]
     c=np.stack([g('Combined.R'),g('Combined.G'),g('Combined.B')],-1) if any(x.endswith('Combined.R') for x in ch) else px[...,:3]
     h,w=c.shape[:2]; c=np.nan_to_num(c,nan=0,posinf=8,neginf=0)
-    exp=float(key([(0,4.3),(.2,3.9),(.45,1.95),(.72,1.75),(.84,1.9),(1,3.3)],t)[0]); c=c*exp
-    yy=np.linspace(0,1,h)[:,None,None]; nd=float(key([(0,.55),(.3,.50),(.45,.36),(.7,.40),(.88,.72),(1,.80)],t)[0]); c=c*(1-nd*(1-sm(0,.46,yy))); 
+    exp=float(key([(0,4.1),(.14,3.9),(.31,1.75),(.56,1.75),(.74,1.95),(.95,2.65)],t)[0]); c=c*exp
+    yy=np.linspace(0,1,h)[:,None,None]; nd=float(key([(0,.55),(.2,.50),(.33,.36),(.6,.40),(.78,.72),(.93,.80)],t)[0]); c=c*(1-nd*(1-sm(0,.46,yy))); 
     xx=np.linspace(-1,1,w)[None,:,None]; rr=np.sqrt(xx**2+((yy*2-1)*h/w)**2*1.0); c=c*(1-.16*sm(.5,1.2,rr))
     hi=np.maximum(c-1.1,0); c=c+.10*blur(np.minimum(hi,6),w/160)+.05*blur(np.minimum(hi,6),w/45)
-    v=agx(c); tint=key([(0,(1.0,1.0,1.0)),(.3,(1,1,1)),(.8,(1.02,1,.97)),(1,(1.015,1.0,.97))],t); v=look(v*tint,1.0,float(key([(0,1.78),(.3,1.60),(.45,1.40),(1,1.36)],t)[0]),float(key([(0,1.12),(.4,1.12),(1,1.18)],t)[0])); v=agx_out(v)
-    bp=float(key([(0,.045),(.45,.03),(1,.016)],t)[0]); v=np.clip((v-bp)/(1-bp),0,1)
+    v=agx(c); tint=key([(0,(1.0,1.0,1.0)),(.2,(1,1,1)),(.72,(1.02,1,.97)),(.93,(1.015,1.0,.97))],t); v=look(v*tint,1.0,float(key([(0,1.78),(.2,1.60),(.33,1.40),(.93,1.36)],t)[0]),float(key([(0,1.12),(.3,1.12),(.93,1.18)],t)[0])); v=agx_out(v)
+    bp=float(key([(0,.045),(.33,.03),(.93,.016)],t)[0]); v=np.clip((v-bp)/(1-bp),0,1)
+    # a graduated filter, as a camera operator would use: sky highlights behind the words roll off under a ceiling
+    y2=np.linspace(0,1,h)[:,None]; x2=np.linspace(0,1,w)[None,:]; tall=h>w
+    lo,hi_=(.38,.66) if tall else (.22,.54); left=1-.75*sm(.40,1.0,x2) if not tall else np.ones_like(x2); top=1-sm(.04,.36,y2)
+    zone=np.maximum((1-sm(lo,hi_,y2))*left,top*.97)
+    L_=((np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4))*np.array([.2126,.7152,.0722])).sum(-1); cap=.135+(1-zone)**1.6*1.3; kn=cap*.45
+    L2=np.where(L_>kn,kn+(cap-kn)*(1-np.exp(-(L_-kn)/(cap-kn))),L_); L2=L_*(1-sm(0,.06,zone))+L2*sm(0,.06,zone); v=np.clip(v,0,1)*((L2/np.maximum(L_,1e-5))**(1/2.3))[...,None]
     # the lens: a little red and blue fringe toward the corners
     yi,xi=np.mgrid[0:h,0:w].astype(np.float32); cxx,cyy=(w-1)/2,(h-1)/2
     for ch_,k_ in ((0,1.0006),(2,.9994)):

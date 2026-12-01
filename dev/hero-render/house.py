@@ -272,6 +272,7 @@ def house(vn, seed=1):
                 B3(dr,s0,s1,z0,z1,-.02,.03)
                 for j in range(3): B3(dr,s0+.15,s1-.15,.2+j*.63,.2+j*.63+.45,.03,.045)
             elif kind == 'garage':
+                B3(ga,s0-.05,s1+.05,z0,z1+.04,-.075,-.055,(.35,.35,.35))
                 for j in range(4):
                     zz=z0+h*j/4; B3(ga,s0,s1,zz+.012,zz+h/4-.012,-.05,.0)
                     for m in range(4): B3(ga,s0+w*(m+.12)/4,s0+w*(m+.88)/4,zz+.1,zz+h/4-.1,.0,.016)
@@ -338,9 +339,10 @@ def house(vn, seed=1):
     mb = MB()
     for k in range(4):
         for sd,(xa,xb) in enumerate(((q['x0']+.5,xm-.5),(xm+.5,q['x1']-.5))):
-            on = r.random() < (.97 if vn == 'A' else .55)
+            on = r.random() < (.97 if vn == 'A' else .88)
             if not on: continue
             y0_,y1_ = ys_[k]+.45+(.6 if sd else 0),ys_[k+1]-.45
+            cm_,cn_ = (xa+xb)/2,(y0_+y1_)/2; e0_ = r.uniform(.5,1.3); mb.box((cm_-.5,cn_-.5,Z0+H-.12),(cm_+.5,cn_+.5,Z0+H-.06),(e0_,)*3)
             for _ in range(int(r.integers(1,3))):
                 cx_,cy_ = r.uniform(xa,xb),r.choice([y0_,y1_]); z_ = Z0+r.choice([1.0,1.5,2.35]); e_ = r.uniform(1.6,3.6); mb.box((cx_-.16,cy_-.16,z_),(cx_+.16,cy_+.16,z_+.26),(e_*2.0,)*3)
     P('lamps',mb,'glow',.9)
@@ -395,7 +397,7 @@ def ruin(vn, seed):
     MBs={k:MB() for k in range(nx*ny)}; RU={k:MB() for k in range(nx*ny)}; CH={k:MB() for k in range(nx*ny)}
     # small chunks
     n=13000; x,y=pick(n,.9); n=len(x); sz=.018+.15*r.random(n)**5.; M=rot_frames(n,r,.9); A=M*(sz[:,None,None]*np.c_[r.uniform(.6,1.8,n),r.uniform(.5,1.2,n),r.uniform(.12,.6,n)][:,:,None])
-    pal=np.array([[.62,.61,.60],[.50,.49,.48],[.36,.355,.35],[.20,.195,.19],[.07,.068,.066],[.30,.20,.15],[.45,.28,.22],[.72,.70,.68]]); col=pal[r.choice(8,n,p=[.05,.08,.17,.22,.24,.13,.08,.03])]*r.uniform(.8,1.15,(n,1))
+    pal=np.array([[.62,.61,.60],[.50,.49,.48],[.36,.355,.35],[.20,.195,.19],[.07,.068,.066],[.30,.20,.15],[.36,.255,.21],[.72,.70,.68]]); col=pal[r.choice(8,n,p=[.05,.08,.17,.22,.24,.13,.08,.03])]*r.uniform(.8,1.15,(n,1))
     C=np.c_[x,y,bedh(x,y)*inside(x,y,0)+sz*.25]; p=patch(x,y)
     for k in MBs:
         m=p==k; MBs[k].boxes(C[m],A[m],col[m],seed=k)

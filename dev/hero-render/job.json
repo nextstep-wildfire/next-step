@@ -1,4 +1,3 @@
 {"jobs":[
- {"tag":"time1a","frames":[15],"args":"--w 1600 --h 900 --spp 192"},
- {"tag":"time1b","frames":[239],"args":"--w 1600 --h 900 --spp 192"},
- {"tag":"time1c","frames":[75,131],"shards":2,"args":"--w 1920 --h 1080 --spp 96"}]}
+ {"tag":"anim1-land","frames_range":[0,240],"shards":10,"args":"--w 960 --h 540 --spp 48","chunk":12},
+ {"tag":"anim1-port","frames_range":[0,240],"shards":10,"args":"--w 540 --h 960 --spp 48","vars":"PORTRAIT=1","chunk":12}]}
