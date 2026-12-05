@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Presenter</title>
+<style>
+  body{margin:0;background:#1F1B17;color:#F4F1EA;font:22px/1.45 "Instrument Sans",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+  header{padding:20px 28px;border-bottom:1px solid #3A342E}
+  #pos{font-size:22px;color:#A8A094}
+  main{padding:24px 28px;overflow:auto;white-space:pre-wrap;font-size:26px;line-height:1.5}
+  footer{display:flex;gap:16px;align-items:center;padding:16px 28px;border-top:1px solid #3A342E;color:#A8A094;font-size:20px}
+  button{background:#F4F1EA;color:#1F1B17;border:0;border-radius:4px;padding:12px 22px;font:inherit;cursor:pointer}
+  button.ghost{background:none;color:#F4F1EA;border:1px solid #7A7166}
+  #next{margin-left:auto}
+</style>
+<header><div id="here" style="font-size:30px"></div><div id="pos"></div></header>
+<main id="notes">Connecting…</main>
+<footer><button id="prev" class="ghost">Back</button><button id="nx">Next</button><span id="next"></span></footer>
+<script src="presenter.js"></script>
