@@ -351,8 +351,8 @@
     jumpDown();
   }
   function jumpDown() {
-    // the check-in is the first thing to read, so a Desk that has one opens at the top, not the bottom
-    var go = function () { thread.style.scrollBehavior = 'auto'; thread.scrollTop = thread.querySelector('.checkin') ? 0 : thread.scrollHeight; thread.style.scrollBehavior = ''; };
+    // the check-in, or a fresh chat's opening question, is the first thing to read, so those open at the top, not the bottom
+    var go = function () { thread.style.scrollBehavior = 'auto'; thread.scrollTop = thread.querySelector('.checkin') || !chat.msgs.length ? 0 : thread.scrollHeight; thread.style.scrollBehavior = ''; };
     go(); requestAnimationFrame(go);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
   }

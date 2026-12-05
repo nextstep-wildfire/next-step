@@ -1640,6 +1640,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   // at 375 px the fourth opening choice and the own-ask screen fit, with no sideways scroll
   q = await page(PHONE);
   ok(await q.evaluate(() => document.documentElement.scrollWidth <= 375), 'say it once: the opening fits at 375 px');
+  ok(await q.evaluate(() => { const r = document.querySelector('.opening h1').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'say it once: at 375 px the opening question is in view on load, not scrolled past');
   await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I own it');
   await tap(q, 'Something else, in my own words'); await q.waitForTimeout(300);
   ok(await q.evaluate(() => document.documentElement.scrollWidth <= 375), 'say it once: the own-ask step fits at 375 px');
