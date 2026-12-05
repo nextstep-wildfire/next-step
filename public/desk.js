@@ -91,13 +91,14 @@
     callLog: 'Call log', visitLog: 'Visit log', fromNotes: 'from your notes', genNote: 'Lines marked general guidance are common sense from us, not from a source. Your policy decides.',
     explainH: 'What their message says', pinReply: 'Your reply', pinExplained: 'Their message, explained', notSaved: '[Their message, not saved on this device]',
     histCall: ', call sheet', histVisit: ', visit sheet', histLetter: ', letter',
+    delChat: 'Delete chat', chatDeleted: 'Chat deleted.', chatBack: 'Chat restored.', undo: 'Undo',
     recH: 'Record', recLead: 'Every letter you send, call you make and visit you have, in one place. It stays on this device only.', recCopy: 'Copy as a summary', recAdd: 'Add a call or visit',
     rfWhat: 'What', rfCall: 'A call', rfVisit: 'A visit', rfLetter: 'A letter I sent', rfDate: 'Date', rfWho: 'Who', rfWhoHolder: 'Name and job title', rfSum: 'What was said or sent', save: 'Save', cancel: 'Cancel',
     recEmpty: 'Nothing here yet. When you copy a letter or save a call or visit log, it shows up here.', recOpen: 'Open', recRemove: 'Remove', recCopied: 'Copied. Paste it wherever you keep your notes.', recTitle: 'My claim record',
     kind: { letter: 'Letter', call: 'Call', visit: 'Visit' }, recInsurer: 'Your insurer', recLetter: 'Letter to the insurer', recCall: 'Call with the insurer', recVisit: 'Adjuster visit', recNext: 'Next: ',
     back: 'Back to the chat', phH: 'Phone lines', phLead: 'Next Step is an AI guide and is not staffed, so no one here will call you back. These are public lines, open to anyone.', phMore: 'Other places to turn', ph911: 'If someone is in danger right now, call 911.', openLink: 'Open',
     stH: 'Steps of a claim', stLead: 'The usual order of a wildfire claim in California. Yours may differ. Your policy decides.', own: 'I own', rent: 'I rent', stGeneral: 'General guidance, not checked against an official source.', home: 'Home',
-    brH: 'Take a breath', brLead: 'One minute. Breathe in while the circle grows, and out while it settles. You can stop any time.', start: 'Start', seconds: ' seconds', brDone: 'Done. Come back whenever you need to.',
+    brH: 'Take a breath', brLead: 'One minute. Breathe in as the shoulders rise, and out as they settle. You can stop any time.', start: 'Start', seconds: ' seconds', brDone: 'Done. Come back whenever you need to.',
     pdf: 'Download PDF', pdfDone: 'Saved as a PDF in your downloads.', pdfFooter: 'Next Step. General information from public sources, not legal or insurance advice.', pdfPage: 'Page',
     fileLetter: 'letter', fileReply: 'reply', fileCall: 'call-sheet', fileVisit: 'visit-sheet',
     langOther: 'Español', themeDark: 'Dark mode', themeLight: 'Light mode', settingsLbl: 'Settings',
@@ -185,13 +186,14 @@
     callLog: 'Registro de la llamada', visitLog: 'Registro de la visita', fromNotes: 'de sus notas', genNote: 'Las líneas marcadas como orientación general son sentido común nuestro, no de una fuente. Lo que cuenta es su póliza. Las fuentes están en inglés.',
     explainH: 'Lo que dice su mensaje', pinReply: 'Su respuesta', pinExplained: 'Su mensaje, explicado', notSaved: '[Su mensaje, no guardado en este dispositivo]',
     histCall: ', hoja para llamada', histVisit: ', hoja para visita', histLetter: ', carta',
+    delChat: 'Borrar conversación', chatDeleted: 'Conversación borrada.', chatBack: 'Conversación recuperada.', undo: 'Deshacer',
     recH: 'Historial', recLead: 'Cada carta que envía, llamada que hace y visita que recibe, en un solo lugar. Se queda solo en este dispositivo.', recCopy: 'Copiar como resumen', recAdd: 'Agregar una llamada o visita',
     rfWhat: 'Qué', rfCall: 'Una llamada', rfVisit: 'Una visita', rfLetter: 'Una carta que envié', rfDate: 'Fecha', rfWho: 'Quién', rfWhoHolder: 'Nombre y cargo', rfSum: 'Qué se dijo o se envió', save: 'Guardar', cancel: 'Cancelar',
     recEmpty: 'Todavía no hay nada aquí. Cuando copie una carta o guarde el registro de una llamada o visita, aparecerá aquí.', recOpen: 'Abrir', recRemove: 'Quitar', recCopied: 'Copiado. Péguelo donde guarde sus notas.', recTitle: 'Historial de mi reclamo',
     kind: { letter: 'Carta', call: 'Llamada', visit: 'Visita' }, recInsurer: 'Su aseguradora', recLetter: 'Carta a la aseguradora', recCall: 'Llamada con la aseguradora', recVisit: 'Visita del ajustador', recNext: 'Lo que sigue: ',
     back: 'Volver a la conversación', phH: 'Líneas telefónicas', phLead: 'Next Step es una guía de IA y no tiene personal, así que nadie de aquí le devolverá la llamada. Estas son líneas públicas, abiertas para cualquier persona.', phMore: 'Otros lugares donde pedir ayuda', ph911: 'Si alguien está en peligro ahora mismo, llame al 911.', openLink: 'Abrir',
     stH: 'Pasos de un reclamo', stLead: 'El orden habitual de un reclamo por incendio en California. El suyo puede ser distinto. Lo que cuenta es su póliza.', own: 'Es mía', rent: 'La alquilo', stGeneral: 'Orientación general, no verificada con una fuente oficial.', home: 'Vivienda',
-    brH: 'Respire un momento', brLead: 'Un minuto. Inhale mientras el círculo crece y exhale mientras se reduce. Puede parar cuando quiera.', start: 'Empezar', seconds: ' segundos', brDone: 'Listo. Vuelva cuando lo necesite.',
+    brH: 'Respire un momento', brLead: 'Un minuto. Inhale mientras los hombros suben y exhale mientras bajan. Puede parar cuando quiera.', start: 'Empezar', seconds: ' segundos', brDone: 'Listo. Vuelva cuando lo necesite.',
     pdf: 'Descargar PDF', pdfDone: 'Guardado como PDF en sus descargas.', pdfFooter: 'Next Step. Información general de fuentes públicas, no es asesoría legal ni de seguros.', pdfPage: 'Página',
     fileLetter: 'carta', fileReply: 'respuesta', fileCall: 'hoja-llamada', fileVisit: 'hoja-visita',
     langOther: 'English', themeDark: 'Modo oscuro', themeLight: 'Modo claro', settingsLbl: 'Ajustes',
@@ -734,13 +736,13 @@
   }
   function careHtml() {
     return '<div class="care-in"><button class="btn ghost sm care-go" type="button">' + esc(T.careBreath) + '</button>' +
-      '<div class="care-breath" hidden><div class="ring"></div><p class="care-word" aria-live="polite"></p></div>' +
+      '<div class="care-breath" hidden>' + breather() + '<p class="care-word" aria-live="polite"></p></div>' +
       '<p class="care-lbl">' + esc(T.careLines) + '</p>' + linesHtml(phones(true).filter(function (p) { return p.care || p.num === CDI_NUM; })) + '</div>';
   }
   function wireCare(node) {
     var go = node.querySelector('.care-go'); if (!go) return;
     go.addEventListener('click', function () {
-      var box = node.querySelector('.care-breath'), ring = box.querySelector('.ring'), word = box.querySelector('.care-word');
+      var box = node.querySelector('.care-breath'), ring = box.querySelector('.breather'), word = box.querySelector('.care-word');
       go.hidden = true; box.hidden = false;
       var end = Date.now() + 60000, inhale = true;
       (function cycle() {
@@ -751,6 +753,15 @@
         setTimeout(cycle, inhale ? 4000 : 6000); inhale = !inhale;
       })();
     });
+  }
+
+  /* A person breathing, drawn in one ink line: on the in-breath the shoulders and chest rise, on the out-breath they settle.
+     Hand-made, no photo or footage. Under reduced motion it stays still and only the words change. */
+  function breather(id) {
+    return '<svg class="breather" ' + (id ? 'id="' + id + '" ' : '') + 'viewBox="0 0 200 200" aria-hidden="true" focusable="false">' +
+      '<g class="torso"><path d="M32 212L33 160C33 138 38 126 50 121C62 116 80 112 88 106C90 104 90 102 90 98L90 74M110 74L110 98C110 102 110 104 112 106C120 112 138 116 150 121C162 126 167 138 167 160L168 212"/>' +
+      '<path d="M86 108C92 116 108 116 114 108M53 166C52 180 52 196 53 212M147 166C148 180 148 196 147 212"/></g>' +
+      '<g class="head"><ellipse cx="100" cy="58" rx="24" ry="28"/><path d="M87 60Q91.5 63.5 96 60M104 60Q108.5 63.5 113 60M96 73Q100 75 104 73"/></g></svg>';
   }
 
   /* Reads the server's event stream: {t} while writing, then {done,text,action} or {error}. */
@@ -1243,17 +1254,64 @@
   $('paperClose').addEventListener('click', closePaper);
 
   /* ---------- sidebar and history ---------- */
+  /* Each chat can be deleted from the history. It goes at once, and for 10 seconds an Undo sits where it was.
+     Its Record entries stay: the Record is the person's log of what was sent, called and visited, not part of the chat. */
+  var gone = null;
   function renderHistory() {
     var ul = $('history'); ul.innerHTML = '';
     var list = store.chats.filter(function (c) { return c.msgs && c.msgs.length; });
-    $('histEmpty').hidden = list.length > 0;
+    $('histEmpty').hidden = list.length > 0 || !!gone;
     list.forEach(function (c) {
-      var li = el('li'), a = el('a');
+      var li = el('li'), a = el('a'), name = c.title || T.untitled;
       a.href = '#/c/' + c.id;
-      a.innerHTML = esc(c.title || T.untitled) + '<small>' + esc(niceDate(c.at)) + (c.sheet ? (c.sheet.kind === 'call' ? T.histCall : T.histVisit) : c.letter ? T.histLetter : '') + '</small>';
+      a.innerHTML = esc(name) + '<small>' + esc(niceDate(c.at)) + (c.sheet ? (c.sheet.kind === 'call' ? T.histCall : T.histVisit) : c.letter ? T.histLetter : '') + '</small>';
       if (chat && c.id === chat.id && !location.hash.match(/^#\/(steps|breathe|phones|record)/)) a.setAttribute('aria-current', 'true');
-      li.appendChild(a); ul.appendChild(li);
+      var del = el('button'); del.type = 'button'; del.className = 'iconbtn h-del'; del.dataset.chat = c.id;
+      del.setAttribute('aria-label', T.delChat + ': ' + name); del.title = T.delChat;
+      del.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5h6.6L14 6M8.7 8.5v4.5M11.3 8.5v4.5"/></svg>';
+      del.addEventListener('click', function () { deleteChat(c); });
+      li.appendChild(a); li.appendChild(del); ul.appendChild(li);
     });
+    if (gone) {
+      var g = el('li', 'h-gone'), b = el('button', 'linkbtn', T.undo);
+      g.appendChild(el('span', '', T.chatDeleted)); b.type = 'button'; b.id = 'histUndo'; b.addEventListener('click', undoDelete); g.appendChild(b);
+      ul.insertBefore(g, ul.children[gone.pos] || null);
+    }
+  }
+  function deleteChat(c) {
+    forgetDeleted(true);
+    var pos = store.chats.filter(function (x) { return x.msgs && x.msgs.length; }).indexOf(c), ix = store.chats.indexOf(c);
+    if (ix === -1) return;
+    store.chats.splice(ix, 1);
+    gone = { chat: c, ix: ix, pos: Math.max(0, pos), open: chat === c };
+    if (store.cur === c.id) store.cur = null;
+    save();
+    if (gone.open) { chat = newChat(); if (/^#\/c\//.test(location.hash)) history_replace(''); closePage(); renderAll(); }
+    renderHistory();
+    // an open Record page loses its link to the chat; the entry itself stays
+    [].forEach.call(document.querySelectorAll('#page .r-act a[href="#/c/' + c.id + '"]'), function (x) { x.remove(); });
+    $('histSay').textContent = T.chatDeleted;
+    $('histUndo').focus();
+    gone.timer = setTimeout(function () { forgetDeleted(false); }, 10000);
+  }
+  // The Undo goes away; the chat is gone for good. Focus never falls off the page with it.
+  function forgetDeleted(quiet) {
+    if (!gone) return;
+    clearTimeout(gone.timer);
+    var focused = document.activeElement && document.activeElement.id === 'histUndo';
+    gone = null; renderHistory();
+    if (focused && !quiet) { var first = document.querySelector('#history a'); (first || $('newChat')).focus(); }
+  }
+  function undoDelete() {
+    var g = gone; if (!g) return;
+    clearTimeout(g.timer); gone = null;
+    store.chats.splice(Math.min(g.ix, store.chats.length), 0, g.chat);
+    save();
+    $('histSay').textContent = T.chatBack;
+    if (g.open && (!chat.msgs.length)) { chat = g.chat; store.cur = chat.id; save(); closePage(); renderAll(); }
+    if (location.hash === '#/record' && !$('page').hidden && !$('side').classList.contains('open')) pageRecord(false);
+    renderHistory();
+    var a = document.querySelector('#history a[href="#/c/' + g.chat.id + '"]'); if (a) a.focus();
   }
   function openChat(c) {
     chat = c; store.cur = c.id; save();
@@ -1346,7 +1404,7 @@
   }
   function pageBreathe() {
     showPage('breathe', '<h1>' + esc(T.brH) + '</h1><p class="lead">' + esc(T.brLead) + '</p>' +
-      '<div class="breath" aria-hidden="true"><div class="ring" id="ring"></div></div><p class="breath-word" id="bword" aria-live="polite"></p><p class="breath-left" id="bleft"></p>' +
+      '<div class="breath" aria-hidden="true">' + breather('ring') + '</div><p class="breath-word" id="bword" aria-live="polite"></p><p class="breath-left" id="bleft"></p>' +
       '<div class="row" style="justify-content:center;margin-top:28px"><button class="btn" type="button" id="bstart">' + esc(T.start) + '</button></div>');
     $('bstart').addEventListener('click', function () {
       var btn = $('bstart'); btn.hidden = true;
@@ -1413,8 +1471,10 @@
     var lb = $('langBtn'); lb.textContent = T.langOther; lb.setAttribute('lang', LANG === 'es' ? 'en' : 'es');
     setThemeLabel();
   }
-  function setThemeLabel() { var d = window.nsTheme && window.nsTheme.current() === 'dark'; var b = $('themeBtn'); b.textContent = d ? T.themeLight : T.themeDark; b.setAttribute('aria-pressed', d ? 'true' : 'false'); }
-  $('themeBtn').addEventListener('click', function () { if (window.nsTheme) window.nsTheme.toggle(); setThemeLabel(); });
+  // The theme is a sun or moon icon in the Desk itself: in the sidebar, beside the icons when the sidebar is closed, and in the phone's top bar.
+  // Like the landing page, the icon and its name are what a tap gives: a moon and "Dark mode" in light, a sun and "Light mode" in dark.
+  function setThemeLabel() { var d = window.nsTheme && window.nsTheme.current() === 'dark'; [].forEach.call(document.querySelectorAll('.themebtn'), function (b) { b.setAttribute('aria-label', d ? T.themeLight : T.themeDark); b.title = d ? T.themeLight : T.themeDark; }); }
+  [].forEach.call(document.querySelectorAll('.themebtn'), function (b) { b.addEventListener('click', function () { if (window.nsTheme) window.nsTheme.toggle(); setThemeLabel(); }); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-lang], #langBtn');
     if (!b || !window.nsLang) return;

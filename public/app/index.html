@@ -22,14 +22,15 @@
   <aside class="side" id="side" aria-label="Chats and help" data-ta="sideAria">
     <div class="side-top">
       <a class="brand" href="/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 16.5h5.5V11H12V5.5h5"/></svg>Next Step</a>
-      <button class="iconbtn side-fold" id="sideFold" type="button" aria-label="Close sidebar" title="Close sidebar" data-ta="foldSide" aria-controls="side" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M8 4.5v11"/></svg></button>
-      <button class="iconbtn side-close" id="sideClose" type="button" aria-label="Close menu" data-ta="closeMenu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+      <span class="side-icons"><button class="iconbtn themebtn" id="themeBtn" type="button" aria-label="Dark mode" title="Dark mode"><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/></svg></button><button class="iconbtn side-fold" id="sideFold" type="button" aria-label="Close sidebar" title="Close sidebar" data-ta="foldSide" aria-controls="side" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M8 4.5v11"/></svg></button>
+      <button class="iconbtn side-close" id="sideClose" type="button" aria-label="Close menu" data-ta="closeMenu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></span>
     </div>
     <button class="side-new" id="newChat" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span data-t="newChat">New chat</span></button>
     <nav class="side-history" aria-labelledby="histLbl">
       <p class="side-lbl" id="histLbl" data-t="histLbl">Chats</p>
       <ul id="history"></ul>
       <p class="side-empty" id="histEmpty" data-t="histEmpty">Your chats stay on this device.</p>
+      <p class="sr" id="histSay" aria-live="polite"></p>
     </nav>
     <nav class="side-links" aria-label="Help" data-ta="helpAria">
       <a href="#/record" data-page="record" data-t="record">Record</a>
@@ -39,7 +40,6 @@
     </nav>
     <div class="side-set">
       <button type="button" class="side-tog" id="langBtn" lang="es">Español</button>
-      <button type="button" class="side-tog" id="themeBtn" aria-pressed="false">Dark mode</button>
     </div>
     <p class="side-privacy" data-t="sidePrivacy">We only count visits, letters copied or emailed, and PDFs, with no cookies and nothing about you.</p>
   </aside>
@@ -49,11 +49,12 @@
     <div class="rail" id="rail">
       <button class="iconbtn side-unfold" id="sideUnfold" type="button" aria-label="Open sidebar" title="Open sidebar" data-ta="unfoldSide" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M8 4.5v11"/></svg></button>
       <button class="iconbtn" id="newChatRail" type="button" aria-label="New chat" title="New chat" data-ta="newChatRail"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.5 4H5a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 5 16h9a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M15.2 3.3a1.3 1.3 0 0 1 1.8 1.8L10.3 11.8 7.5 12.5l.7-2.8z"/></svg></button>
+      <button class="iconbtn themebtn" id="themeRail" type="button" aria-label="Dark mode" title="Dark mode"><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/></svg></button>
     </div>
     <header class="topbar">
       <button class="iconbtn" id="sideOpen" type="button" aria-label="Open menu" data-ta="openMenu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
       <a class="brand" href="/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 16.5h5.5V11H12V5.5h5"/></svg>Next Step</a>
-      <button class="iconbtn" id="newChatTop" type="button" aria-label="New chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      <span class="topbar-end"><button class="iconbtn themebtn" id="themeTop" type="button" aria-label="Dark mode" title="Dark mode"><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/></svg></button><button class="iconbtn" id="newChatTop" type="button" aria-label="New chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button></span>
     </header>
 
     <section class="talk" id="talk" aria-label="Chat" data-ta="chatAria">

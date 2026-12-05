@@ -61,35 +61,37 @@
 </header>
 
 <main>
-  <section class="intro wrap">
-    <p class="lede" data-t="lede2">Start with a letter: answer a few questions and get a finished letter that asks for one clear thing. It also explains their replies and helps you prepare for calls and the adjuster’s visit.</p>
-  </section>
-
-  <section class="demo wrap" id="demo" aria-labelledby="demoTitle">
-    <p class="sr" id="demoTitle" data-t="demoTitle">The Desk, writing a letter</p>
-    <p class="sr" data-t="demoSr">An example: someone whose insurer offered $42,300 against a $96,000 contractor estimate taps through four questions, and Next Step writes a short letter asking how the offer was calculated, line by line.</p>
-    <div class="dk" id="dk" aria-hidden="true">
-      <div class="dk-talk">
-        <div class="dk-thread" id="dkThread"></div>
-        <div class="dk-box"><span class="dk-in" id="dkIn" data-t="holder">Type what happened, or paste their message</span><span class="dk-send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></span></div>
-      </div>
-      <div class="dk-paper" id="dkPaper">
-        <div class="dk-bar"><span class="label" data-t="yourLetter">Your letter</span><span class="dk-btns"><span class="dk-b solid" data-t="copy">Copy</span><span class="dk-b" data-t="pdf">Download PDF</span></span></div>
-        <div class="dk-sheet" id="dkSheet"></div>
-      </div>
+  <!-- The Desk, shown beside what it does: words on the left, the live Desk on the right, as in the Desk itself.
+       On a computer the demo stays in view while the four exchanges scroll past it. On a phone it sits under the heading. -->
+  <section class="tour wrap" aria-labelledby="exTitle">
+    <div class="intro">
+      <h2 id="exTitle" data-t="exTitle">One desk for everything that passes between you and your insurer.</h2>
+      <p class="lede" data-t="lede2">Start with a letter: answer a few questions and get a finished letter that asks for one clear thing. It also explains their replies and helps you prepare for calls and the adjuster’s visit.</p>
     </div>
-    <button type="button" class="iconbtn back" id="dkBack" aria-label="Go back one step in the example" title="Back one step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.5 5.5 4.5 10l5 4.5zM16 5.5 11 10l5 4.5z"/></svg></button>
-  </section>
-
-  <section class="ex wrap" aria-labelledby="exTitle">
-    <h2 id="exTitle" data-t="exTitle">One desk for everything that passes between you and your insurer.</h2>
-    <ul class="ex-list">
-      <li><h3 data-t="ex1h">The letter</h3><p data-t="ex1p">They said no, offered less or went quiet. Pick one clear ask and get a finished letter to copy into an email.</p><a href="/app/#/start/letter" data-t="ex1a">Write a letter</a></li>
-      <li><h3 data-t="ex2h">Their message</h3><p data-t="ex2p">Paste what they sent. Read it in plain words, see what to ask for, and get your reply.</p><a href="/app/#/start/msg" data-t="ex2a">Explain a message</a></li>
-      <li><h3 data-t="ex3h">The call</h3><p data-t="ex3p">A call sheet with what to say first, what to ask for, and a log to fill in while you talk.</p><a href="/app/#/start/call" data-t="ex3a">Get ready for a call</a></li>
-      <li><h3 data-t="ex4h">The visit</h3><p data-t="ex4p">A visit sheet with what to have ready, what to ask, and what to photograph before the adjuster comes.</p><a href="/app/#/start/visit" data-t="ex4a">Get ready for a visit</a></li>
-    </ul>
-    <p class="ex-more" data-t="exMore">Every letter, call and visit goes into one Record you can copy, kept on your device only.</p>
+    <div class="demo" id="demo" role="group" aria-labelledby="demoTitle">
+      <p class="sr" id="demoTitle" data-t="demoTitle">The Desk, writing a letter</p>
+      <p class="sr" data-t="demoSr">An example: someone whose insurer offered $42,300 against a $96,000 contractor estimate taps through four questions, and Next Step writes a short letter asking how the offer was calculated, line by line.</p>
+      <div class="dk" id="dk" aria-hidden="true">
+        <div class="dk-talk">
+          <div class="dk-thread" id="dkThread"></div>
+          <div class="dk-box"><span class="dk-in" id="dkIn" data-t="holder">Type what happened, or paste their message</span><span class="dk-send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></span></div>
+        </div>
+        <div class="dk-paper" id="dkPaper">
+          <div class="dk-bar"><span class="label" data-t="yourLetter">Your letter</span><span class="dk-btns"><span class="dk-b solid" data-t="copy">Copy</span><span class="dk-b" data-t="pdf">Download PDF</span></span></div>
+          <div class="dk-sheet" id="dkSheet"></div>
+        </div>
+      </div>
+      <button type="button" class="iconbtn back" id="dkBack" aria-label="Go back one step in the example" title="Back one step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.5 5.5 4.5 10l5 4.5zM16 5.5 11 10l5 4.5z"/></svg></button>
+    </div>
+    <div class="ex">
+      <ul class="ex-list">
+        <li><h3 data-t="ex1h">The letter</h3><p data-t="ex1p">They said no, offered less or went quiet. Pick one clear ask and get a finished letter to copy into an email.</p><a href="/app/#/start/letter" data-t="ex1a">Write a letter</a></li>
+        <li><h3 data-t="ex2h">Their message</h3><p data-t="ex2p">Paste what they sent. Read it in plain words, see what to ask for, and get your reply.</p><a href="/app/#/start/msg" data-t="ex2a">Explain a message</a></li>
+        <li><h3 data-t="ex3h">The call</h3><p data-t="ex3p">A call sheet with what to say first, what to ask for, and a log to fill in while you talk.</p><a href="/app/#/start/call" data-t="ex3a">Get ready for a call</a></li>
+        <li><h3 data-t="ex4h">The visit</h3><p data-t="ex4p">A visit sheet with what to have ready, what to ask, and what to photograph before the adjuster comes.</p><a href="/app/#/start/visit" data-t="ex4a">Get ready for a visit</a></li>
+      </ul>
+      <p class="ex-more" data-t="exMore">Every letter, call and visit goes into one Record you can copy, kept on your device only.</p>
+    </div>
   </section>
 
   <section class="band" aria-labelledby="bandTitle">
