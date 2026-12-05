@@ -18,8 +18,18 @@
   var T_EN = {
     open: 'What’s happening with your insurer?',
     openSub: 'Tap what fits, or tell me in your own words. I’ll help you write to them, one clear ask at a time.',
-    o_push: 'They pushed back on my claim', o_msg: 'I got a message from them', o_call: 'A call or visit is coming up',
-    s_denied: 'They said no', s_low: 'They offered less', s_quiet: 'They went quiet', s_other: 'Something else',
+    o_push: 'They pushed back on my claim', o_msg: 'I got a message from them', o_call: 'A call or visit is coming up', o_deep: 'I’m deep in a claim and stuck',
+    s_denied: 'They said no', s_low: 'They offered less', s_quiet: 'They went quiet or keep stalling', s_other: 'Something else',
+    askStory: 'Tell me what has happened so far, in your own words: dates, who you contacted, and what you are still waiting on. Paste your own notes or emails if that is easier. You only need to say it once.',
+    factsAI: 'What you type is sent to the AI to write your letter, and kept only on this device.',
+    holderStory: 'What has happened so far, with dates if you have them',
+    historyTaken: 'I’ll use this as your claim history, so you won’t need to say it again. It is sent to the AI to write your letter, and kept only on this device.',
+    longFacts: 'That is a lot of history, so the letter works from the first part and the most recent part of it.',
+    usingRecord: 'Your letter also recaps the {n} dated entries in your Record. They are sent to the AI with your words to write it.',
+    ownAsk: 'Something else, in my own words', ownAskQ: 'What do you want them to do? Write it as one ask, in your own words.',
+    ownAskNote: 'Your ask goes in the letter in your words. Next Step does not check it against any rule, so read it before you send.',
+    holderOwnAsk: 'What you want them to do', oneAsk: 'One ask per letter keeps it clear. Which one goes first? You can write another letter for the rest.',
+    laterAsk: 'From before: ',
     askSit: 'That’s a hard place to be, and putting it in writing is a good next step. What did they do?',
     askRole: 'Do you own the home, or rent it?',
     r_own: 'I own it', r_rent: 'I rent it', r_unsure: 'Not sure',
@@ -55,7 +65,7 @@
     breathe: 'If it would help, take one minute to breathe before the next step. Or see the public phone lines.',
     breatheBtn: 'Take a breath', phonesBtn: 'Phone lines',
     phonesIntro: 'Next Step is not staffed, so no one here will call you back. These are public lines:',
-    holder: 'Type what happened, or paste their message', holderNotes: 'What happened, in your own words', holderFree: 'Ask a question, or tell me what to change',
+    holder: 'Type what happened in your own words, or paste their message', holderNotes: 'What happened, in your own words', holderFree: 'Ask a question, or tell me what to change',
     kLetter: 'Your letter', kReply: 'Their message and your reply',
     copied: 'Copied. Paste it into an email.', copy: 'Copy',
     sourceOne: 'Source: ', sourceMany: 'Sources: ',
@@ -112,8 +122,18 @@
   var T_ES = {
     open: '¿Qué está pasando con su aseguradora?',
     openSub: 'Toque lo que corresponda o cuéntemelo con sus palabras. Le ayudo a escribirles, con un pedido claro a la vez.',
-    o_push: 'Me pusieron trabas con el reclamo', o_msg: 'Recibí un mensaje de ellos', o_call: 'Tengo una llamada o una visita pronto',
-    s_denied: 'Dijeron que no', s_low: 'Ofrecieron menos', s_quiet: 'Dejaron de responder', s_other: 'Otra cosa',
+    o_push: 'Me pusieron trabas con el reclamo', o_msg: 'Recibí un mensaje de ellos', o_call: 'Tengo una llamada o una visita pronto', o_deep: 'Llevo tiempo con el reclamo y estoy atascado',
+    s_denied: 'Dijeron que no', s_low: 'Ofrecieron menos', s_quiet: 'Dejaron de responder o siguen dando largas', s_other: 'Otra cosa',
+    askStory: 'Cuénteme lo que ha pasado hasta ahora, con sus palabras: fechas, con quién habló y qué sigue esperando. Si le resulta más fácil, pegue sus propias notas o correos. Solo tiene que decirlo una vez.',
+    factsAI: 'Lo que escriba se envía a la IA para escribir su carta y se guarda solo en este dispositivo.',
+    holderStory: 'Lo que ha pasado hasta ahora, con fechas si las tiene',
+    historyTaken: 'Uso esto como el historial de su reclamo, así no tiene que repetirlo. Se envía a la IA para escribir su carta y se guarda solo en este dispositivo.',
+    longFacts: 'Es un historial largo, así que la carta usa la primera parte y la parte más reciente.',
+    usingRecord: 'Su carta también resume las {n} entradas con fecha de su Historial. Se envían a la IA junto con sus palabras para escribirla.',
+    ownAsk: 'Otra cosa, con mis palabras', ownAskQ: '¿Qué quiere que hagan? Escríbalo como un solo pedido, con sus palabras.',
+    ownAskNote: 'Su pedido va en la carta con sus palabras, traducido al inglés. Next Step no lo compara con ninguna regla, así que léalo antes de enviarla.',
+    holderOwnAsk: 'Lo que quiere que hagan', oneAsk: 'Un solo pedido por carta lo mantiene claro. ¿Cuál va primero? Puede escribir otra carta para lo demás.',
+    laterAsk: 'De antes: ',
     askSit: 'Es una situación difícil, y ponerlo por escrito es un buen siguiente paso. ¿Qué hicieron?',
     askRole: '¿La vivienda es suya o la alquila?',
     r_own: 'Es mía', r_rent: 'La alquilo', r_unsure: 'No lo sé',
@@ -149,7 +169,7 @@
     breathe: 'Si le ayuda, tómese un minuto para respirar antes del siguiente paso. O vea las líneas telefónicas públicas.',
     breatheBtn: 'Respirar un momento', phonesBtn: 'Líneas telefónicas',
     phonesIntro: 'Next Step no tiene personal, así que nadie de aquí le devolverá la llamada. Estas son líneas públicas:',
-    holder: 'Escriba lo que pasó o pegue su mensaje', holderNotes: 'Lo que pasó, con sus palabras', holderFree: 'Haga una pregunta o dígame qué cambiar',
+    holder: 'Escriba con sus palabras lo que pasó o pegue su mensaje', holderNotes: 'Lo que pasó, con sus palabras', holderFree: 'Haga una pregunta o dígame qué cambiar',
     kLetter: 'Su carta', kReply: 'Su mensaje y su respuesta',
     copied: 'Copiada. Péguela en un correo.', copy: 'Copiar',
     sourceOne: 'Fuente: ', sourceMany: 'Fuentes: ',
@@ -342,7 +362,7 @@
       (general ? '<p class="hz-note">' + (hz() === 'outside' ? esc(L(H.OUTSIDE_LINE)) + ' ' : '') + esc(L(H.GENERAL_LINE)) + '</p>' : '');
     o.querySelector('[data-hz-change]').addEventListener('click', function () { if (busy) return; chat.hazard = null; renderAll(); var h = thread.querySelector('.opening h1'); if (h) h.focus(); });
     var ch = el('div', 'choices');
-    [['push', T.o_push], ['msg', T.o_msg], ['call', T.o_call]].forEach(function (c) {
+    [['push', T.o_push], ['msg', T.o_msg], ['call', T.o_call], ['deep', T.o_deep]].forEach(function (c) {
       var b = el('button', 'choice'); b.type = 'button'; b.dataset.open = c[0]; b.textContent = c[1];
       b.addEventListener('click', function () { if (!busy) startWith(c[0], c[1]); });
       ch.appendChild(b);
@@ -395,7 +415,7 @@
     if (m.k === 'care') html += careHtml();
     a.innerHTML = html;
     if (m.k === 'care') wireCare(a);
-    if (m.ch) a.appendChild(renderChoices(m, i));
+    if (m.ch && !m.ch.hidden) a.appendChild(renderChoices(m, i));
     return a;
   }
 
@@ -438,13 +458,75 @@
     if (kind === 'push') { chat.flow = 'letter'; me(label); askSit(); }
     else if (kind === 'msg') { me(label); askPaste(); }
     else if (kind === 'call') { me(label); askKind(); }
+    else if (kind === 'deep') { chat.flow = 'letter'; me(label); askStory(); }
     title(kind === 'msg' ? T.titleMsg : '');
+  }
+  /* Someone deep in a claim says what has happened once, in their own words. Everything after builds on it. */
+  function askStory() {
+    if (openQ('story')) return setComposer();
+    chat.step = 'story';
+    say({ r: 'a', x: T.askStory, note: T.factsAI, ch: { key: 'story', hidden: true, opts: [] } });
+    setComposer();
+    if (!isPhone()) $('composerIn').focus();
+  }
+
+  /* ---------- say it once: every question is asked at most once, and what the person typed is kept ---------- */
+  var QKEYS = { sit: 1, role: 1, ask: 1, notes: 1, kind: 1, home: 1, ownPick: 1, story: 1 };
+  /* The question with this key that is still waiting for an answer, if there is one. */
+  function openQ(key) {
+    for (var i = chat.msgs.length - 1; i >= 0; i--) { var m = chat.msgs[i]; if (m.ch && m.ch.key === key) return m.ch.picked == null ? { m: m, i: i } : null; }
+    return null;
+  }
+  function anyOpenQ() { return Object.keys(QKEYS).some(function (k) { return k !== 'story' && openQ(k); }); }
+  /* A question answered some other way (typed, or read from their words) shows that answer and closes. */
+  function closeQ(key, v) {
+    var q = openQ(key); if (!q) return;
+    q.m.ch.picked = v;
+    var node = thread.querySelector('.m-a[data-i="' + q.i + '"]'); if (node) node.parentNode.replaceChild(renderMsg(q.m, q.i), node);
+  }
+  /* What the person tells us is added to their facts, never replaced, so nothing they typed is lost or asked again. */
+  function addFacts(text) {
+    var t = String(text || '').trim(); if (!t) return;
+    if (t.length < 160 && /\?\s*$/.test(t) && !/\d/.test(t)) return;   // a short question is not a fact
+    var have = chat.notes || '';
+    if (have.indexOf(t) === -1) chat.notes = have ? have + '\n\n' + t : t;
+    if (!chat.role) { var r = guessRole(t); if (r) { chat.role = r; closeQ('role', r); } }
+    if (chat.notes.length > NOTES_MAX && !chat.saidLong) { chat.saidLong = true; chat.longNote = true; }
+    persist();
+  }
+  var NOTES_MAX = 6000;
+  function guessRole(t) {
+    if (/\b(i rent|i'?m renting|i am renting|renters?|tenants?|my landlord|our landlord)\b|alquil[oa]|inquilin|arrendatari|mi casero|mi due[ñn]o de casa/i.test(t)) return 'rent';
+    if (/\b(i own|we own|homeowners?|my mortgage|our mortgage)\b|soy (el |la )?due[ñn][oa]|es m[ií]a|mi hipoteca/i.test(t)) return 'own';
+    return '';
+  }
+  /* The closest situation in their own words, only when one clearly wins. */
+  function guessSit(t) {
+    t = String(t || '');
+    var n = function (re) { return (t.match(re) || []).length; };
+    var sc = {
+      denied: n(/\b(denied|denial|deny|denying|rejected|said no|not covered|won'?t cover|refused)\b|negaron|negado|rechaz|dijeron que no|no (lo )?cubre/gi),
+      low: n(/\b(lowball|too low|low offer|offered (me )?(only|just)?|offer of|settlement offer|less than (my|the) (estimate|cost))\b|oferta|ofrecieron|muy baj/gi),
+      quiet: n(/\b(no (reply|response|answer|update)|not (responding|replying|answering|returning|doing anything)|(hasn'?t|haven'?t|has not|have not|never|didn'?t|did not) (respond|responded|replied|reply|answer|answered|heard|gotten back|called back|returned)|ignor\w*|stall\w*|stonewall\w*|ghost\w*|still waiting|follow(ed)?[- ]?ups?|no one (answers|calls)|nothing (is|has) (happen|mov)\w*|voicemails?)\b|no (me )?(responden|contestan|han respondido)|sin respuesta|sigo esperando|dando largas|no hacen nada/gi)
+    };
+    var best = '', top = 0, tie = false;
+    Object.keys(sc).forEach(function (k) { if (sc[k] > top) { best = k; top = sc[k]; tie = false; } else if (sc[k] && sc[k] === top) tie = true; });
+    return top && !tie ? best : '';
+  }
+  /* In the letter flow, every message ends with a question still waiting or the next step. Never a dead end, never a repeat. */
+  function keepMoving() {
+    if (busy || chat.letter || chat.sheet || chat.flow !== 'letter' || anyOpenQ()) return;
+    if (!chat.sit) { var s = guessSit(chat.notes); if (s) { chat.sit = s; title(L(C.SIT_LABEL[s])); } }
+    var st = openQ('story'); if (st) st.m.ch.picked = '_typed';
+    nextStep();
   }
   function title(t) { if (t && !chat.title) { chat.title = t; persist(); } }
 
   function askSit() {
+    if (chat.sit) return nextStep();
+    if (openQ('sit')) return setComposer();
     chat.step = 'sit';
-    say({ r: 'a', x: T.askSit, ch: { key: 'sit', opts: [{ v: 'denied', l: T.s_denied }, { v: 'low', l: T.s_low }, { v: 'quiet', l: T.s_quiet }] } });
+    say({ r: 'a', x: T.askSit, ch: { key: 'sit', opts: [{ v: 'denied', l: T.s_denied }, { v: 'low', l: T.s_low }, { v: 'quiet', l: T.s_quiet }, { v: 'other', l: T.s_other }] } });
     setComposer();
   }
   function askKind() {
@@ -453,11 +535,13 @@
     setComposer();
   }
   function askCallSit() {
+    if (openQ('sit')) return setComposer();
     chat.step = 'sit';
     say({ r: 'a', x: T.askCallSit, ch: { key: 'sit', opts: [{ v: 'denied', l: T.c_denied }, { v: 'low', l: T.c_low }, { v: 'quiet', l: T.c_quiet }, { v: 'other', l: T.c_other }] } });
     setComposer();
   }
   function askHome() {
+    if (openQ('home')) return setComposer();
     chat.step = 'home';
     say({ r: 'a', x: T.askHome, ch: { key: 'home', inline: true, opts: [{ v: 'standing', l: T.h_standing }, { v: 'lost', l: T.h_lost }] } });
     setComposer();
@@ -486,20 +570,56 @@
     return writeLetter();
   }
   function askRole() {
+    if (chat.role) return nextStep();
+    if (openQ('role')) return setComposer();
     chat.step = 'role';
     say({ r: 'a', x: T.askRole, ch: { key: 'role', inline: true, opts: [{ v: 'own', l: T.r_own }, { v: 'rent', l: T.r_rent }, { v: 'unsure', l: T.r_unsure }] } });
     setComposer();
   }
-  function askAsk(lead) {
-    chat.step = 'ask';
+  function askOpts() {
     var opts = asksFor(chat.sit).map(function (a) { return { v: a[0], l: L(a[2]), n: (PICK_IF[chat.sit] || {})[a[0]] }; });
-    say({ r: 'a', x: lead || T.askAsk, ch: { key: 'ask', opts: opts } });
+    // asks the person wrote before and set aside for another letter come back here, in their words
+    (chat.laterAsks || []).forEach(function (t, i) { opts.push({ v: 'later' + i, l: t, n: T.laterAsk.replace(/: $/, '') }); });
+    if (!isSheetFlow()) opts.push({ v: 'own', l: T.ownAsk });
+    return opts;
+  }
+  function askAsk(lead) {
+    if (openQ('ask')) return setComposer();
+    chat.step = 'ask';
+    say({ r: 'a', x: lead || T.askAsk, ch: { key: 'ask', opts: askOpts() } });
     setComposer();
   }
+  /* Their own ask, in their own words. Still one per letter. */
+  function askOwn() {
+    chat.step = 'ownAsk';
+    say({ r: 'a', x: T.ownAskQ, note: T.ownAskNote });
+    setComposer();
+    if (!isPhone()) $('composerIn').focus();
+  }
+  /* Splits a typed ask where it clearly holds more than one: separate sentences, lines, semicolons, or "and also". */
+  function splitAsks(t) {
+    var parts = String(t).replace(/\s*\n+\s*/g, '\n').split(/\n|;\s+|(?<=[.?!])\s+(?=\S)|,?\s+and (?=also\b|then\b|please\b|i (?:also )?(?:want|need|would like)\b|they (?:should|need to)\b|can you\b|could you\b)|,?\s+y (?=también\b|además\b|que\b|por favor\b)/i)
+      .map(function (x) { return x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').replace(/^(also|then|además|también)\s+/i, '').trim(); })
+      .filter(function (x) { return x.replace(/[^\p{L}]/gu, '').length >= 6; });
+    return parts.length ? parts.slice(0, 4) : [String(t).trim()];
+  }
+  /* "I want them to pay for the hotel" becomes "Please pay for the hotel." Their words, as one polite request. */
+  function politeAsk(t) {
+    var x = String(t).trim().replace(/[.!?\s]+$/, '');
+    if (LANG === 'es') return x + '.';
+    x = x.replace(/^(i (?:would like|want|need) (?:you|them|the insurer|my insurer|the adjuster|my adjuster) to|i(?:'d| would) like (?:you|them) to|can you|could you|would you|will you|they (?:should|need to|must)|you (?:should|need to|must)|ask (?:them|the insurer) to|please)\s+/i, '');
+    return 'Please ' + x.charAt(0).toLowerCase() + x.slice(1) + '.';
+  }
+  function setOwnAsk(t, rest) {
+    chat.ask = 'own'; chat.ownAsk = politeAsk(t).slice(0, 300); chat.ownAskEn = LANG === 'es' ? '' : chat.ownAsk;
+    if (rest && rest.length) chat.laterAsks = rest;
+    nextStep();
+  }
   function askNotes() {
+    if (openQ('notes')) return setComposer();
     chat.step = 'notes';
     var sheet = isSheetFlow();
-    say({ r: 'a', x: chat.flow === 'call' ? T.askCallNotes : chat.flow === 'visit' ? T.askVisitNotes : T.askNotes, ch: { key: 'notes', inline: true, opts: [{ v: 'skip', l: sheet ? T.skipSheet : T.skipNotes }] } });
+    say({ r: 'a', x: chat.flow === 'call' ? T.askCallNotes : chat.flow === 'visit' ? T.askVisitNotes : T.askNotes, note: sheet ? '' : T.factsAI, ch: { key: 'notes', inline: true, opts: [{ v: 'skip', l: sheet ? T.skipSheet : T.skipNotes }] } });
     setComposer();
     if (!isPhone()) $('composerIn').focus();
   }
@@ -521,7 +641,13 @@
     if (key === 'home') { chat.home = v; me(label); return nextStep(); }
     if (key === 'sit') { chat.sit = v; me(label); if (!isSheetFlow()) title(L(C.SIT_LABEL[v])); return nextStep(); }
     if (key === 'role') { chat.role = v; me(label); return nextStep(); }
-    if (key === 'ask') { chat.ask = v; me(label); return nextStep(); }
+    if (key === 'ask') {
+      me(label);
+      if (v === 'own') return askOwn();
+      if (/^later\d$/.test(v)) { var lt = chat.laterAsks || [], k = +v.slice(5); return setOwnAsk(lt[k], lt.filter(function (x, j) { return j !== k; })); }
+      chat.ask = v; return nextStep();
+    }
+    if (key === 'ownPick') { me(label); var pt = chat.ownParts || []; chat.ownParts = null; return setOwnAsk(pt[+v], pt.filter(function (x, j) { return j !== +v; })); }
     if (key === 'notes') { chat.notes = ''; me(label); return nextStep(); }
     if (key === 'more') {
       me(label);
@@ -551,15 +677,15 @@
       me(label);
       if (v === 'breathe') location.hash = '#/breathe';
       else if (v === 'phones') location.hash = '#/phones';
-      else if (v === 'keep' && chat.afterCare) { var ac = chat.afterCare; chat.afterCare = null; act(ac.a, ac.t); }
+      else if (v === 'keep') { var ac = chat.afterCare; chat.afterCare = null; if (ac) act(ac.a, ac.t); keepMoving(); }
       setComposer();
     }
   }
 
   function anotherLetter() {
-    var seed = { role: chat.role, sit: chat.sit, notes: chat.notes, flow: 'letter', title: '', hazard: chat.hazard };
+    var seed = { role: chat.role, sit: chat.sit, notes: chat.notes, laterAsks: chat.laterAsks, flow: 'letter', title: '', hazard: chat.hazard };
     openChat(newChat(seed));
-    say({ r: 'a', x: T.askAsk, ch: { key: 'ask', opts: asksFor(chat.sit).map(function (a) { return { v: a[0], l: L(a[2]), n: (PICK_IF[chat.sit] || {})[a[0]] }; }) } });
+    say({ r: 'a', x: T.askAsk, ch: { key: 'ask', opts: askOpts() } });
     chat.step = 'ask'; title(L(C.SIT_LABEL[chat.sit]));
     setComposer();
   }
@@ -605,15 +731,15 @@
   var input = $('composerIn');
   function setComposer() {
     var step = chat.step, form = $('composer');
-    form.classList.toggle('tall', step === 'paste');
-    input.placeholder = step === 'paste' ? T.pasteHolder : step === 'notes' ? T.holderNotes : (chat.letter || chat.sheet) ? T.holderFree : T.holder;
+    form.classList.toggle('tall', step === 'paste' || step === 'story');
+    input.placeholder = step === 'paste' ? T.pasteHolder : step === 'notes' ? T.holderNotes : step === 'story' ? T.holderStory : step === 'ownAsk' ? T.holderOwnAsk : (chat.letter || chat.sheet) ? T.holderFree : T.holder;
     $('composerLbl').textContent = step === 'paste' ? T.pasteHolder : T.msgLbl;
     autosize();
   }
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, window.innerHeight * 0.4) + 'px'; $('send').disabled = !input.value.trim() || busy; }
   input.addEventListener('input', autosize);
   input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && chat.step !== 'paste' && !isPhone()) { e.preventDefault(); $('composer').requestSubmit(); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && chat.step !== 'paste' && chat.step !== 'story' && !isPhone()) { e.preventDefault(); $('composer').requestSubmit(); }
   });
   $('composer').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -624,20 +750,45 @@
     onTyped(text);
   });
 
-  function looksPasted(t) { return t.length > 400 && /(dear|claim|policy|sincerely|regards|adjuster|estimad[oa]|reclamo|p[oó]liza|atentamente|ajustador|asegurad)/i.test(t) && (t.match(/[.!?]\s/g) || []).length >= 3; }
+  /* A long paste is their insurer's message only when it reads like one: written to them ("we", "your claim",
+     a salutation and sign-off) and not in their own voice. Their own history, notes or an email thread with both
+     sides is kept as their facts instead, so it is never mistaken for a message to explain. */
+  function pasteKind(t) {
+    if (t.length <= 400) return '';
+    var n = function (re) { return (t.match(re) || []).length; };
+    var mine = n(/\b(I|I'm|I've|I'd|me|my|mine)\b/g) + n(/(?<![\p{L}])(yo|mi|mis|me|conmigo)(?![\p{L}])/giu);
+    var theirs = n(/\b(we|our|us|you|your)\b/gi) + n(/(?<![\p{L}])(nosotros|nuestr[oa]s?|usted|su|sus)(?![\p{L}])/giu);
+    var formal = n(/\b(dear\b|sincerely|regards|we have (reviewed|received|completed|determined)|we are (unable|writing)|please be advised|this letter|enclosed|our (review|investigation|records))|estimad[oa]|atentamente|hemos (revisado|recibido|determinado)|le informamos/gi);
+    if (formal >= 1 && theirs >= 2 && theirs > mine * 2) return 'insurer';
+    return 'own';
+  }
+  // kept for the older check of long pastes in tests and the demo
+  function looksPasted(t) { return pasteKind(t) === 'insurer'; }
 
   function onTyped(text) {
     var step = chat.step;
-    // A step that was waiting on a tap: the person typed instead, so the open choices are closed.
+    // A question waiting on a tap stays open when they type: their words are taken as facts, and the same
+    // question is never posted again. Only the paste question and the pause close.
     var lastA = chat.msgs[chat.msgs.length - 1];
-    var keep = { more: 1, care: 1 };
-    if (lastA && lastA.ch && lastA.ch.picked == null && step !== 'notes' && !keep[lastA.ch.key]) { lastA.ch.picked = '_typed'; var nodes = thread.querySelectorAll('.choices:not(.done)'); [].forEach.call(nodes, function (n) { if (keep[n.firstChild && n.firstChild.dataset.key]) return; n.classList.add('done'); [].forEach.call(n.children, function (b) { b.disabled = true; }); }); }
+    if (lastA && lastA.ch && lastA.ch.picked == null && (lastA.ch.key === 'isPaste' || lastA.ch.key === 'pause')) { lastA.ch.picked = '_typed'; renderAll(); }
     if (step === 'paste') { return explain(text); }
-    if (step === 'notes') {
-      if (lastA && lastA.ch) { lastA.ch.picked = '_typed'; var n2 = thread.querySelector('.choices:not(.done)'); if (n2) n2.classList.add('done'); }
-      chat.notes = text; me(text); return nextStep();
+    if (step === 'ownAsk') {
+      me(text);
+      var parts = splitAsks(text);
+      if (parts.length > 1) {
+        chat.ownParts = parts; chat.step = 'ownPick';
+        say({ r: 'a', x: T.oneAsk, ch: { key: 'ownPick', opts: parts.map(function (x, i) { return { v: String(i), l: x }; }) } });
+        return setComposer();
+      }
+      return setOwnAsk(parts[0]);
     }
-    if (!chat.letter && !chat.sheet && looksPasted(text)) {
+    if (step === 'notes') {
+      closeQ('notes', '_typed');
+      addFacts(text); if (chat.notes == null) chat.notes = text;
+      me(text); return nextStep();
+    }
+    if (!chat.letter && !chat.sheet && step !== 'story' && pasteKind(text) === 'insurer' && !chat.askedPaste) {
+      chat.askedPaste = true;
       chat.pendingText = text;
       var id = 'p' + Date.now().toString(36); pasteMem[id] = text; chat.pendingPaste = id;
       me('', { paste: id });
@@ -645,7 +796,13 @@
       return;
     }
     if (chat.letter && looksLikeEdit(text)) { me(text); return revise(text); }
-    talk(text);
+    // A new fact after the letter is written goes into the letter, and into the facts for any next letter.
+    if (chat.letter && !chat.sheet && looksLikeFact(text)) { me(text); addFacts(text); return revise('Add this fact to the letter, with the other facts and in date order. Do not add a request: ' + text); }
+    talk(text, false, !chat.letter && !chat.sheet && text.length > 400 ? T.historyTaken : '');
+  }
+  /* Something that happened, said in passing: a past attempt or what the insurer did. Not a question. */
+  function looksLikeFact(t) {
+    return t.length < 1200 && !/\?\s*$/.test(t) && /\b(i|we) (also |then |just |already )?(called|emailed|e-mailed|sent|wrote|spoke|talked|mailed|faxed|submitted|uploaded|left|received|got|heard|followed up|asked|filed)\b|\bthey (said|told|never|haven'?t|have not|denied|offered|sent|asked|closed|stopped)\b|(?<![\p{L}])(llam[eé]|envi[eé]|escrib[ií]|habl[eé]|mand[eé]|dej[eé]|recib[ií]|me dijeron|nunca respondieron)(?![\p{L}])/iu.test(t);
   }
   // Clear requests to change the letter go straight to the rewrite, so they never depend on the chat model.
   function looksLikeEdit(t) {
@@ -668,10 +825,23 @@
     return out.slice(-8);
   }
   function fixedAsk(id) { return id === 'fu' || id === 'nr'; }
-  function askOf(c) { if (c.ask === 'fu') return C.FOLLOWUP; if (c.ask === 'nr') return C.NOREPLY; return c.ask && askById(c.sit, c.ask); }
+  function askOf(c) {
+    if (c.ask === 'fu') return C.FOLLOWUP; if (c.ask === 'nr') return C.NOREPLY;
+    // their own ask: the English sentence once the server has it, their own words until then
+    if (c.ask === 'own') return ['own', c.ownAskEn || c.ownAsk || '', { en: c.ownAskEn || c.ownAsk || '', es: c.ownAsk || '' }];
+    return c.ask && askById(c.sit, c.ask);
+  }
   function askSentence() { var a = askOf(chat); return a ? a[1] : ''; }
-  function askEs() { if (LANG !== 'es') return ''; if (fixedAsk(chat.ask)) return C.ASK_ES[chat.ask]; return ((C.ASK_ES[chat.sit] || {})[chat.ask]) || ''; }
-  function subjectsOf(c) { return { en: fixedAsk(c.ask) ? C.ASK_SUBJECT[c.ask] : (C.ASK_SUBJECT[c.sit] || {})[c.ask] || '', es: fixedAsk(c.ask) ? C.ASK_SUBJECT_ES[c.ask] : (C.ASK_SUBJECT_ES[c.sit] || {})[c.ask] || '' }; }
+  function askEs() { if (LANG !== 'es') return ''; if (chat.ask === 'own') return chat.ownAsk || ''; if (fixedAsk(chat.ask)) return C.ASK_ES[chat.ask]; return ((C.ASK_ES[chat.sit] || {})[chat.ask]) || ''; }
+  var OWN_SUBJECT = { en: 'Request regarding my claim', es: 'Solicitud sobre mi reclamo' };
+  function subjectsOf(c) { if (c.ask === 'own') return OWN_SUBJECT; return { en: fixedAsk(c.ask) ? C.ASK_SUBJECT[c.ask] : (C.ASK_SUBJECT[c.sit] || {})[c.ask] || '', es: fixedAsk(c.ask) ? C.ASK_SUBJECT_ES[c.ask] : (C.ASK_SUBJECT_ES[c.sit] || {})[c.ask] || '' }; }
+  /* The dated entries in the Record (letters sent, calls, visits), oldest first, so the letter can recap what was
+     already tried. This chat's own letter is left out: it is the one being written. */
+  function recordForLetter() {
+    return (store.record || []).filter(function (r) { return r.chat !== chat.id && /^\d{4}-\d{2}-\d{2}$/.test(r.date || ''); })
+      .slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(-12)
+      .map(function (r) { return r.date + ': ' + ({ letter: 'letter sent to the insurer', call: 'phone call with the insurer', visit: 'adjuster visit' }[r.kind] || r.kind) + (r.who && r.who !== T.recInsurer ? ', with ' + r.who : '') + (r.summary ? '. ' + r.summary : ''); });
+  }
 
   function setBusy(b) { busy = b; $('send').disabled = b || !input.value.trim(); document.body.classList.toggle('busy', b); }
 
@@ -681,8 +851,9 @@
       // Spanish: agobiado, abrumado, no puedo más, ya no aguanto, es demasiado, estoy agotado, me rindo, sin esperanza
       /agobiad|abrumad|no puedo m[aá]s|ya no puedo|no (lo )?aguanto|ya no aguanto|es demasiado|demasiado para m[ií]|(muy |tan )?cansad[oa] de|agotad[oa]|me rindo|sin esperanza|desesperad[oa]|me estoy derrumbando|me siento perdid[oa]|ataque de p[aá]nico|no puedo con (esto|todo)/i.test(t);
   }
-  function talk(text, alreadyShown) {
+  function talk(text, alreadyShown, note) {
     if (!alreadyShown) me(text);
+    if (!chat.letter && !chat.sheet) addFacts(text);
     var care = soundsOverwhelmed(text) && !store.breathe;
     if (!chat.title) title(text.length > 42 ? text.slice(0, 40).replace(/\s+\S*$/, '') + '…' : text);
     var node = el('div', 'm-a'); node.innerHTML = '<p class="tx"><span class="typing" aria-hidden="true"></span></p>';
@@ -694,10 +865,12 @@
       scrollDown();
     }).then(function (fin) {
       node.remove(); setBusy(false);
-      say({ r: 'a', x: fin.text });
+      say({ r: 'a', x: fin.text, note: note || (chat.longNote ? T.longFacts : '') });
+      chat.longNote = false;
       // With the care card up, the next step waits for "Keep going" instead of rushing on.
       if (care) { offerCare(); chat.afterCare = fin.action ? { a: fin.action, t: text } : null; persist(); return; }
       act(fin.action, text);
+      keepMoving();
     }, function (err) {
       node.remove(); setBusy(false);
       if (care) offerCare();
@@ -708,20 +881,30 @@
   function act(a, userText) {
     if (!a) return;
     if (a.type === 'edit' && chat.letter) return revise(userText);
-    if ((a.type === 'call' || a.type === 'visit') && !chat.letter && !chat.sheet) {
+    if ((a.type === 'call' || a.type === 'visit') && !chat.letter && !chat.sheet && chat.flow !== 'letter') {
       chat.flow = a.type;
       if (chat.notes == null) chat.notes = userText;
       title(a.type === 'call' ? T.titleCall : T.titleVisit);
       return nextStep();
     }
-    if (a.type === 'letter' && !chat.letter && !chat.sheet) {
-      chat.sit = a.arg === 'smoke' && hz() !== 'wildfire' ? 'other' : a.arg === 'smoke' || a.arg === 'other' || C.ASKS[a.arg] ? a.arg : 'other';
+    if (a.type === 'letter' && !chat.letter && !chat.sheet && !isSheetFlow()) {
+      // what they did is decided once: a later message never resets it or posts the asks again
+      if (!chat.sit) {
+        chat.sit = a.arg === 'smoke' && hz() !== 'wildfire' ? 'other' : a.arg === 'smoke' || a.arg === 'other' || C.ASKS[a.arg] ? a.arg : 'other';
+        closeQ('sit', chat.sit);
+        title(L(C.SIT_LABEL[chat.sit]));
+      }
       chat.flow = 'letter';
       if (chat.notes == null) chat.notes = userText;
-      title(L(C.SIT_LABEL[chat.sit]));
-      return chat.role ? askAsk() : askRole();
+      return anyOpenQ() ? setComposer() : nextStep();
     }
-    if (a.type === 'choices' && !chat.letter) return askSit();
+    if (a.type === 'choices' && !chat.letter && !chat.sheet) {
+      // they already told us what happened: read it from their words instead of asking for it again
+      if (!chat.sit) { var g = guessSit(chat.notes); if (g) { chat.sit = g; chat.flow = chat.flow || 'letter'; closeQ('sit', g); title(L(C.SIT_LABEL[g])); } }
+      if (chat.sit && chat.flow === 'letter') return anyOpenQ() ? setComposer() : nextStep();
+      chat.flow = chat.flow || 'letter';
+      return askSit();
+    }
     if (a.type === 'paste') return askPaste();
     if (a.type === 'phones') return say({ r: 'a', k: 'phones', x: T.phonesIntro });
     if (a.type === 'breathe') offerCare();
@@ -800,17 +983,21 @@
   /* ---------- the letter ---------- */
   function letterBody() {
     var notes = (chat.notes || '').trim();
-    var subj = fixedAsk(chat.ask) ? C.ASK_SUBJECT[chat.ask] : (C.ASK_SUBJECT[chat.sit] || {})[chat.ask];
-    var subjEs = fixedAsk(chat.ask) ? C.ASK_SUBJECT_ES[chat.ask] : (C.ASK_SUBJECT_ES[chat.sit] || {})[chat.ask];
-    return { mode: 'letter', lang: LANG, subject: subj || '', subjectEs: subjEs || '', askEs: askEs(), sit: chat.sit, sitLabel: L(C.SIT_LABEL[chat.sit]), role: chat.role === 'rent' ? 'rent' : 'own', ask: askSentence(), notes: notes, paste: chat.flow === 'reply' && chat.pasteId ? (pasteMem[chat.pasteId] || '') : '', name: '', claim: '', insurer: '', who: 'me' };
+    var sj = subjectsOf(chat);
+    var own = chat.ask === 'own';
+    return { mode: 'letter', lang: LANG, subject: sj.en || '', subjectEs: sj.es || '', askEs: askEs(), sit: chat.sit, sitLabel: L(C.SIT_LABEL[chat.sit]), role: chat.role === 'rent' ? 'rent' : 'own', ask: own && !chat.ownAskEn ? chat.ownAsk : askSentence(), askOwn: own && !chat.ownAskEn, notes: notes, record: recordForLetter().join('\n'), paste: chat.flow === 'reply' && chat.pasteId ? (pasteMem[chat.pasteId] || '') : '', name: '', claim: '', insurer: '', who: 'me' };
   }
   function writeLetter() {
     chat.step = 'writing'; setComposer();
     var s = status(chat.flow === 'reply' ? T.writingReply : T.writing); setBusy(true);
     var body = letterBody();
     if (chat.flow === 'reply' && !body.paste) body.notes = (body.notes ? body.notes + '\n' : '') + 'I am replying to a message from my insurer.';
+    // said plainly, once per letter: the Record goes to the AI too
+    var nRec = body.record ? body.record.split('\n').length : 0;
+    if (nRec && chat.saidRecord !== nRec) { chat.saidRecord = nRec; s.remove(); say({ r: 'a', x: T.usingRecord.replace('{n}', nRec) }); s = status(chat.flow === 'reply' ? T.writingReply : T.writing); }
     api(body).then(function (j) {
       s.remove(); setBusy(false);
+      if (j.askEn && chat.ask === 'own') chat.ownAskEn = j.askEn;
       chat.letterEs = LANG === 'es' ? (j.es || 'failed') : null; chat.esStale = false;
       placeLetter(j.text, true);
       finishLetter();

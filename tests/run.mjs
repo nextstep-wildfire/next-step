@@ -8,7 +8,7 @@ for (const dir of [new URL('../', import.meta.url).pathname, process.env.PLAYWRI
 if (!chromium) { console.log('Playwright not found. Run: npm i -D playwright && npx playwright install chromium (or set PLAYWRIGHT_DIR)'); process.exit(1); }
 import { server, calls, counts, feedback } from '../dev/dev-server.js';
 
-const PORT = 8799;
+const PORT = Number(process.env.TEST_PORT || 8799);
 await new Promise((r) => server.listen(PORT, r));
 const base = 'http://localhost:' + PORT;
 let fails = 0;
@@ -93,7 +93,7 @@ await p.context().close();
 // 2. the Desk opening: one question, three taps, a box to type or paste, no paper yet
 p = await page({ colorScheme: 'dark' });
 ok((await p.locator('.opening h1').innerText()) === 'What’s happening with your insurer?', 'opening asks what is happening with the insurer');
-ok((await p.locator('.opening .choice').allInnerTexts()).join('|') === 'They pushed back on my claim|I got a message from them|A call or visit is coming up', 'opening offers the three exchanges');
+ok((await p.locator('.opening .choice').allInnerTexts()).join('|') === 'They pushed back on my claim|I got a message from them|A call or visit is coming up|I’m deep in a claim and stuck', 'opening offers the three exchanges, and a way in for someone deep in a claim');
 ok(await p.locator('#composerIn').isVisible() && /paste/i.test(await p.locator('#composerIn').getAttribute('placeholder')), 'a box to type or paste is always there');
 ok(await p.locator('#paperwrap').isHidden() && !(await p.locator('#desk').evaluate((e) => e.classList.contains('has-paper'))), 'no paper until there is one to show; chat is centered');
 ok((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(244, 241, 234)', 'light loads first even on a dark device');
@@ -112,7 +112,7 @@ await p.context().close();
 p = await page();
 await tap(p, 'They pushed back on my claim');
 ok(await p.locator('.opening').count() === 0 && (await p.locator('.m-u').first().innerText()) === 'They pushed back on my claim', 'a tap becomes the person’s message');
-ok((await p.locator('.choices:not(.done) .choice').allInnerTexts()).join('|') === 'They said no|They offered less|They went quiet', 'then: said no, offered less, went quiet');
+ok((await p.locator('.choices:not(.done) .choice').allInnerTexts()).join('|') === 'They said no|They offered less|They went quiet or keep stalling|Something else', 'then: said no, offered less, went quiet or stalling, something else');
 await tap(p, 'They offered less');
 ok((await p.locator('.choices:not(.done) .choice').allInnerTexts()).join('|') === 'I own it|I rent it|Not sure', 'then own, rent or not sure, as one quick tap');
 await tap(p, 'I own it');
@@ -1056,7 +1056,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(await p.locator('.checkin').isVisible() && /It has been 20 days since the letter you copied on/.test(await p.locator('.ci-lead').innerText()) && /Did your insurer reply\?/.test(await p.locator('.ci-lead').innerText()), 'check-in: after 15 days or more the Desk asks whether the insurer replied');
   ok((await p.locator('.checkin .ci-sub').innerText()) === 'Request for a written update on my claim', 'check-in: it names which letter');
   ok((await p.locator('.checkin .choice').allInnerTexts()).join('|') === 'They replied. Explain it|No reply yet. Write a follow-up', 'check-in: offers to explain the reply or write a follow-up');
-  ok(await p.locator('.opening .choice').count() === 5 && await p.locator('.opening h1').isVisible(), 'check-in: it sits on a clean Desk, above the usual three choices (the old chat is in the history)');
+  ok(await p.locator('.opening .choice').count() === 6 && await p.locator('.opening h1').isVisible(), 'check-in: it sits on a clean Desk, above the usual four choices (the old chat is in the history)');
   ok((await p.locator('#history li').count()) === 1 && !(await p.evaluate(() => window.__desk.state().chat.letter)), 'check-in: the old letter chat is untouched in the history and the Desk starts on a new chat');
   const nets = p.reqs.filter((u) => u.startsWith('/api/') && u !== '/api/count'); ok(nets.length === 0, 'check-in: working it out sends nothing; it only reads this device (' + nets.join(',') + ')');
   ok(/stays?|only what is saved on this device/i.test(await p.locator('.ci-foot').innerText()), 'check-in: says it uses only what is on this device');
@@ -1424,6 +1424,126 @@ const flat = (t) => t.replace(/\s+/g, ' ');
     ok(L.letter.includes(W) && (h === 'wildfire' || !NO_WILDFIRE_WORD.test(L.letter)) && (lang === 'en' || (h === 'wildfire' ? /incendio forestal/.test(es) : !/incendio/.test(es))), 'basic letter: ' + h + ' ' + lang + ': names this disaster, and no other');
     await q.context().close();
   }
+}
+
+// ---------- say it once (Dec 5): nobody types the same thing twice ----------
+{
+  const core = await import('../lib/core.js');
+  const lastLetter = () => [...calls].reverse().find((c) => c.sys.startsWith('Write a short letter'));
+  const sitQs = (q) => q.locator('.thread .m-a', { has: q.locator('.choice[data-v="denied"]') }).count();
+
+  // a question is never posted twice, even when they type instead of tapping and the model asks for the buttons again
+  let q = await page();
+  await tap(q, 'They pushed back on my claim');
+  await send(q, 'It is complicated'); await q.waitForSelector('.thread .m-a .tx:has-text("one small step")'); await q.waitForTimeout(200);
+  ok(await sitQs(q) === 1 && await q.locator('.choices:not(.done) .choice[data-v="quiet"]').count() === 1, 'say it once: typing while a question is open keeps it open and never posts it again');
+  await send(q, 'My insurer has not answered in 7 weeks');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("I own it")');
+  ok(await sitQs(q) === 1 && await q.locator('.choice[data-v="quiet"][aria-pressed="true"]').count() === 1, 'say it once: what they typed answers the open question (went quiet), so it is not asked again');
+  await q.context().close();
+
+  // facts typed across several messages all reach the letter; own or rent is read from their words
+  q = await page();
+  await send(q, 'I rent. On Oct 2 I emailed my adjuster for an update and got nothing.');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Something else, in my own words")');
+  await send(q, 'I also called on Oct 20 and left a voicemail.'); await q.waitForSelector('.thread .m-a:last-child .tx'); await q.waitForTimeout(300);
+  await send(q, 'They still have not replied as of Nov 18.'); await q.waitForTimeout(600);
+  ok(await q.locator('.thread .m-a', { has: q.locator('.choice[data-v="denied"]') }).count() === 0 && await q.locator('.choice:has-text("I own it")').count() === 0, 'say it once: renting and what the insurer did are read from their words, not asked');
+  ok(await q.locator('.thread .m-a', { has: q.locator('.choice[data-v="a1"]') }).count() === 1, 'say it once: the asks are posted once, however many messages they send');
+  await q.locator('.choices:not(.done) .choice').first().click();
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  const L1 = lastLetter().userFull;
+  ok(/Oct 2\b/.test(L1) && /Oct 20/.test(L1) && /Nov 18/.test(L1) && /HOME: rental home/.test(L1), 'say it once: facts from the first, second and third message all reach the letter');
+  ok(!/In a few words, what happened/.test(await q.locator('.thread').innerText()), 'say it once: having told it, they are not asked "what happened" again');
+  // a new fact after the letter goes into the letter
+  await send(q, 'I also called them on Nov 25 and left a voicemail.');
+  await q.waitForSelector('.thread .m-a .tx:has-text("changed lines")');
+  ok(/Nov 25/.test([...calls].reverse().find((c) => c.sys.startsWith('You edit')).userFull), 'say it once: a fact typed after the letter is written goes into the letter');
+  await q.context().close();
+
+  // their own long history is their history, not an insurer message
+  q = await page();
+  const HIST = 'Here is my claim history so far. I filed my renters claim in August after the fire. I sent my inventory list on Sep 3. I emailed my adjuster on Sep 20 and again on Oct 2. I called on Oct 14 and left a voicemail. My adjuster said in September that someone would follow up, but nobody did. I have kept copies of every email I sent. On Oct 28 I wrote to the claims inbox asking who my adjuster is now. Dear adjuster, I wrote, please tell me where my claim stands. Sincerely, me. I still have no answer, and the hotel receipts keep piling up.';
+  await send(q, HIST); await q.waitForSelector('.thread .m-a .note:has-text("claim history")');
+  ok(await q.locator('.choice:has-text("Yes, explain it")').count() === 0, 'say it once: long history in their own voice is not mistaken for an insurer message');
+  ok(/sent to the AI/.test(await q.locator('.thread .m-a .note').last().innerText()), 'say it once: it says plainly that the history goes to the AI and stays on the device');
+  ok((await q.evaluate(() => window.__desk.state().chat.notes)).includes('Oct 14'), 'say it once: the history becomes their facts');
+  await q.context().close();
+
+  // long text is no longer cut at 1500 or 2000 characters; past the limit the start and the end are kept
+  const long = 'Start of my history. ' + 'I emailed my adjuster again. '.repeat(160) + 'Latest: no reply as of Nov 18.';
+  ok(long.length > 4000 && core.letterUserPrompt({ notes: long, ask: 'x' }).includes('Latest: no reply as of Nov 18.'), 'say it once: notes of ' + long.length + ' characters reach the letter whole');
+  const huge = 'FIRST ' + 'more history here. '.repeat(600) + ' LAST';
+  const ht = core.headTail(huge, core.NOTES_CHARS);
+  ok(ht.length <= core.NOTES_CHARS && ht.startsWith('FIRST') && ht.endsWith('LAST') && ht.includes('[...]'), 'say it once: past the limit the first part and the most recent part are kept');
+  // a dated recap sentence that mentions the earlier ask is history, not a second request
+  const kept = core.scrubLetter('Dear Claims Team,\n\nOn October 2, I asked for a written update on my claim status and the next step.\n\nPlease send me a written update on my claim status and the next step.', 'Please send me a written update on my claim status and the next step.', 'Oct 2 asked update');
+  ok(/On October 2, I asked/.test(kept), 'say it once: dated recap sentences survive the second-request check');
+
+  // the Record reaches the letter, and the chat says so
+  q = await page();
+  await q.evaluate(() => { const s = JSON.parse(localStorage.getItem('ns-desk-v1') || '{}'); s.chats = s.chats || []; s.record = [{ id: 'r1', kind: 'letter', date: '2026-10-02', who: 'Your insurer', summary: 'Request for a written update on my claim' }, { id: 'r2', kind: 'call', date: '2026-10-20', who: 'Dana, adjuster', summary: 'Said she would call back' }]; localStorage.setItem('ns-desk-v1', JSON.stringify(s)); });
+  await q.reload(); await q.waitForSelector('.opening h1');
+  await toLetter(q);
+  const L2 = lastLetter().userFull;
+  ok(/<record>[\s\S]*2026-10-02[\s\S]*2026-10-20[\s\S]*Dana, adjuster[\s\S]*<\/record>/.test(L2), 'say it once: the dated Record entries reach the letter, oldest first');
+  ok(/recaps the 2 dated entries in your Record\. They are sent to the AI/.test(await q.locator('.thread').innerText()), 'say it once: the chat says plainly that the Record goes to the AI');
+  ok(/recap them right after the opening sentence, oldest first/.test(lastLetter().sys), 'say it once: the letter is told to recap dated attempts before its one ask');
+  await q.context().close();
+
+  // their own ask, in their own words, one per letter
+  q = await page();
+  await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I rent it');
+  await tap(q, 'Something else, in my own words');
+  await q.waitForSelector('#composerIn[placeholder="What you want them to do"]');
+  ok(/does not check it against any rule/.test(await lastA(q).innerText()), 'own ask: it says plainly that their own ask is not checked against rules');
+  await send(q, 'I want them to pay for my hotel for 3 nights and also send me the adjuster report');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("send me the adjuster report")');
+  ok(/One ask per letter/.test(await lastA(q).innerText()) && await q.locator('.choices:not(.done) .choice').count() === 2, 'own ask: two asks typed at once are split, and they pick one for this letter');
+  await tap(q, 'pay for my hotel');
+  await q.waitForSelector('#composerIn[placeholder*="own words"]'); await send(q, 'We have been out of the unit since August.');
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  ok(/ASK: Please pay for my hotel for 3 nights\./.test(lastLetter().userFull) && (await q.evaluate(() => window.__desk.state().chat.letter)).includes('Please pay for my hotel for 3 nights.'), 'own ask: their words become one polite request in the letter');
+  await tap(q, 'Write another letter');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("send me the adjuster report")');
+  ok(true, 'own ask: the ask they set aside comes back when they write another letter');
+  ok((await q.evaluate(() => window.__desk.state().chat.notes)).includes('since August'), 'own ask: the next letter keeps their facts, so they are not asked again');
+  await q.context().close();
+
+  // a Spanish speaker's own ask becomes one English request; the numbers are theirs
+  q = await page({ locale: 'es-MX' });
+  await q.locator('.opening .choice[data-open="push"]').click();
+  await q.locator('.choices:not(.done) .choice[data-v="quiet"]').click(); await q.locator('.choices:not(.done) .choice[data-v="rent"]').click();
+  await q.locator('.choices:not(.done) .choice[data-v="own"]').click();
+  await q.waitForSelector('#composerIn[placeholder="Lo que quiere que hagan"]');
+  await send(q, 'Que paguen mi hotel por 3 noches');
+  await q.locator('.choices:not(.done) .choice[data-v="skip"]').click();
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  const es = await q.evaluate(() => window.__desk.state().chat);
+  ok(es.ownAskEn === 'Please pay for my hotel for 3 nights.' && es.letter.includes(es.ownAskEn) && calls.some((c) => c.sys.startsWith('You turn one request')), 'own ask, Spanish: put into one English request with their number, and that is the letter’s one ask');
+  await q.context().close();
+
+  // someone deep in a claim tells it once and reaches a letter without being asked again
+  q = await page();
+  await tap(q, 'I’m deep in a claim and stuck');
+  await q.waitForSelector('#composerIn[placeholder^="What has happened so far"]');
+  ok(/only need to say it once/.test(await lastA(q).innerText()) && /sent to the AI/.test(await lastA(q).innerText()), 'deep in a claim: asks for the story once, and says it goes to the AI');
+  await send(q, HIST + ' I am a renter. Nobody has answered since Oct 14.');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Something else, in my own words")');
+  ok(await q.locator('.choice:has-text("Yes, explain it")').count() === 0 && await q.locator('.choice[data-v="denied"]').count() === 0 && await q.locator('.choice:has-text("I own it")').count() === 0, 'deep in a claim: straight to the ask, no repeat questions');
+  await q.locator('.choices:not(.done) .choice').first().click();
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  ok(/Oct 14/.test(lastLetter().userFull) && !/In a few words/.test(await q.locator('.thread').innerText()), 'deep in a claim: the story reaches the letter without being asked for again');
+  ok(q.errs.length === 0, 'say it once: no page errors ' + q.errs.join(' '));
+  await q.context().close();
+
+  // at 375 px the fourth opening choice and the own-ask screen fit, with no sideways scroll
+  q = await page(PHONE);
+  ok(await q.evaluate(() => document.documentElement.scrollWidth <= 375), 'say it once: the opening fits at 375 px');
+  await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I own it');
+  await tap(q, 'Something else, in my own words'); await q.waitForTimeout(300);
+  ok(await q.evaluate(() => document.documentElement.scrollWidth <= 375), 'say it once: the own-ask step fits at 375 px');
+  await q.context().close();
 }
 
 await browser.close(); server.close();
