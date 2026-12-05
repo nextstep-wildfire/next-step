@@ -218,8 +218,11 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #sba figcaption b { display: block; font-weight: 400; font-size: 44px; letter-spacing: -0.02em; }
 #sba figcaption span { display: block; margin-top: 10px; font-size: 34px; line-height: 1.28; color: var(--muted); }
 #snext .headline { top: 110px; }
-#snext .items { top: 330px; font-size: 52px; line-height: 1.5; letter-spacing: -0.015em; }
-#snext .ask { top: 640px; width: 1500px; font-size: 76px; line-height: 1.08; letter-spacing: -0.03em; }
+#snext .ask { top: 280px; width: 1600px; font-size: 76px; line-height: 1.08; letter-spacing: -0.03em; }
+#snext .withit { top: 400px; color: var(--on-ink-2); }
+#snext .items { top: 560px; font-size: 52px; line-height: 1.4; letter-spacing: -0.015em; }
+#snext .items .label { font-size: 34px; margin-bottom: 8px; }
+#snext .tryit { top: 900px; }
 #sthx .display { top: 200px; font-size: 180px; line-height: 1.0; }
 #sthx .q { top: 720px; color: var(--muted); width: 1600px; }
 #sthx .qw { top: 860px; }
@@ -389,13 +392,16 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
 </section>
 <!-- === WHAT'S NEXT === (wipe up, the one dark slide) -->
-<section class="slide dark" id="snext" data-transition="wipe-up" data-notes="7:15 to 7:35 | What&#x27;s next Say: Next, we want Next Step to help people who are already deep in a claim, and we are handing it over to The After Collective with our code and setup steps. Our ask for you: if you know someone with an open claim, please introduce us. If asked what is most likely to break: reaching people with open claims. Groups reply, but people rarely come through them. On the tech side, the free AI allows about 140 to 160 replies a day.">
+<section class="slide dark" id="snext" data-transition="wipe-up" data-notes="7:15 to 7:35 | What&#x27;s next Say: We&#x27;re handing Next Step to The After Collective. The live site, the code and everything we learned from our interviews go with it. Two things it needs next. It has to help people who are already deep in a claim, like Jon. And the letter needs a legal review, which a Florida attorney we interviewed told us to get. The site is live, so you can try it right now. If asked what is most likely to break: on the tech side, the free AI allows about 140 to 160 replies a day; past that, the checklists and a standard letter still work.">
   <h2 class="pad headline split go">What’s next</h2>
-  <div class="pad items">
-    <p data-step="1">Help people who are deep in a claim.</p>
-    <p data-step="1">Hand Next Step over to The After Collective.</p>
+  <p class="pad ask" data-step="1">We’re handing Next Step to The After Collective.</p>
+  <p class="pad body withit" data-step="1">The live site, the code and our interview findings go with it.</p>
+  <div class="pad items" data-step="2">
+    <p class="label">What it needs next</p>
+    <p>Help for people who are deep in a claim.</p>
+    <p>A legal review of the letter.</p>
   </div>
-  <p class="pad ask" data-step="2">Our ask: can you introduce us to someone with an open claim?</p>
+  <p class="pad label tryit" data-step="2">Try it: next-step-2fg.pages.dev</p>
 </section>
 
 <!-- === THANK YOU === (iris) -->
