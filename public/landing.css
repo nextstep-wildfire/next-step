@@ -56,8 +56,18 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
 .hero .btn { min-height: 52px; min-width: 132px; padding: 0 28px; font-size: 18px; background: var(--film-paper); color: var(--film-ink); border-color: var(--film-paper); }
 .hero .btn:hover, :root[data-theme="dark"] .hero .btn:not(.ghost):hover { background: #fff; border-color: #fff; }
 .hero .btn:focus-visible { outline: 2px solid var(--film-ink); outline-offset: -6px; }
-.intro { padding-top: 40px; padding-bottom: 32px; }
 .lede { font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 36em; }
+
+/* The tour: what the Desk does, beside the Desk doing it. The page takes the Desk's own shape, words on the left and the
+   live Desk on the right. On a computer the demo is pinned in view while the four exchanges scroll past it, and it reaches
+   past the text column to the right edge, so the product is the biggest thing on the page after the film.
+   On a tablet or phone: heading, the demo, then the four exchanges. */
+.tour { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "demo" "ex"; padding-top: 56px; padding-bottom: 96px; }
+.tour .intro { grid-area: intro; }
+.tour .demo { grid-area: demo; }
+.tour .ex { grid-area: ex; }
+.intro h2 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -0.035em; max-width: 20ch; text-wrap: balance; }
+.intro .lede { margin-top: 18px; }
 @media (max-width: 560px) {
   .hero .top { min-height: 60px; }
   .hero h1 { padding-top: clamp(8px, 3vh, 26px); }
@@ -74,7 +84,7 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
 @media (max-height: 480px) and (min-width: 561px) { .hero h1, html[lang="es"] .hero h1 { font-size: 30px; padding-top: 0; max-width: none; } .lede-big, html[lang="es"] .lede-big { font-size: 17px; max-width: 32em; margin-top: 6px; } .cta { margin-top: 12px; } .honest { margin-top: 8px; font-size: 15px; } .hero .btn { min-height: 46px; } }
 
 /* the demo: real HTML in the Desk's own materials */
-.demo { padding-top: 24px; padding-bottom: 88px; }
+.demo { padding-top: 36px; padding-bottom: 8px; }
 .dk { margin-top: 0; display: grid; grid-template-columns: minmax(0, 1fr); height: 600px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper); overflow: hidden; }
 .dk-talk { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 0 28px 20px; }
 .dk.has-paper { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
@@ -118,14 +128,28 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
 @keyframes inkin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
 /* the four exchanges: plain rows on hairlines */
-.ex { padding-top: 24px; padding-bottom: 96px; }
-.ex h2 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -0.035em; margin-top: 0; max-width: 20ch; }
-.ex-list { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.ex { padding-top: 40px; }
+.ex-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .ex-list li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 8px 32px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .ex-list h3 { font-size: 24px; letter-spacing: -0.025em; }
 .ex-list p { color: var(--ink-2); max-width: 46ch; }
 .ex-list a { justify-self: end; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
 .ex-more { margin-top: 22px; color: var(--ink-2); }
+
+@media (min-width: 1080px) {
+  .tour { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "intro demo" "ex demo"; column-gap: 56px; align-items: start; padding-top: 72px; padding-bottom: 120px; }
+  .intro h2 { font-size: 40px; }
+  .ex { padding-top: 48px; }
+  .ex-list li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 20px 0 14px; }
+  .ex-list h3 { font-size: 22px; }
+  .ex-list a { justify-self: start; min-height: 44px; }
+  /* pinned in view, and out to the page edge on wide screens */
+  .tour .demo { position: sticky; top: clamp(24px, calc(50vh - 316px), 72px); padding: 0; margin-right: min(0px, calc((1180px - 100vw) / 2)); }
+  .tour .dk { height: min(600px, calc(100vh - 96px)); }
+  .tour .dk-talk { padding: 0 24px 18px; }
+  .tour .dk-sheet { margin: 22px 22px 0; padding: 32px 34px; font-size: 15px; }
+  .tour .back { margin-top: 6px; }
+}
 
 /* the one deep ink band: real lines set large and light, and the honesty line */
 .band { background: var(--ink); color: var(--on-ink); }
@@ -152,7 +176,8 @@ footer p + p { margin-top: 6px; }
 }
 @media (max-width: 760px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
-  .intro { padding-top: 28px; padding-bottom: 20px; }
+  .tour { padding-top: 32px; padding-bottom: 64px; }
+  .demo { padding-top: 24px; }
   /* as on the real phone Desk, the letter opens over the chat; the frame keeps its height so the page never jumps */
   .dk, .dk.has-paper { position: relative; grid-template-columns: minmax(0, 1fr); height: 560px; }
   .dk-talk, .dk.has-paper .dk-talk { padding: 0 14px 14px; border-right: 0; }
@@ -161,8 +186,7 @@ footer p + p { margin-top: 6px; }
   .dk-bar { padding: 10px 12px; }
   .dk-bar .label { display: none; }
   .dk-sheet { margin: 14px 12px 0; padding: 22px 20px 16px; font-size: 15px; }
-  .demo { padding-bottom: 64px; }
-  .ex { padding-bottom: 64px; }
+  .ex { padding-top: 32px; }
   .ex-list h3 { font-size: 22px; }
   .nums a { font-size: 34px; }
 }

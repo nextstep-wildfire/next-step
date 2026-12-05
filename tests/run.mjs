@@ -769,7 +769,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
   p = await page({ colorScheme: 'dark' });
   ok((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(244, 241, 234)', 'dark: light still loads first on a dark device');
   await p.click('#themeBtn');
-  ok((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(26, 23, 20)' && (await p.locator('#themeBtn').innerText()) === 'Light mode', 'dark: the sidebar toggle turns it on, and offers light again');
+  ok((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(26, 23, 20)' && (await p.locator('#themeBtn').getAttribute('aria-label')) === 'Light mode', 'dark: the theme icon turns it on, and offers light again');
   await p.reload(); await p.waitForSelector('.opening h1');
   ok((await p.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'dark: the choice is remembered on this device');
   const scan = async (name) => { const s = await contrastScan(p); ok(s.length > 5 && s.every((x) => x.r >= 4.5), 'dark ' + name + ': every text passes AA (worst ' + JSON.stringify(worst(s)) + ')'); };
@@ -1149,6 +1149,105 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   const ic = await p.$eval('#newChatRail', (e) => getComputedStyle(e).color), bgc = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   ok(ic !== bgc, 'new chat icon: visible against the paper in dark mode (' + ic + ' on ' + bgc + ')');
   await p.context().close();
+}
+
+// 31. desk polish: delete a chat (with Undo), the theme as an icon in the Desk, a person breathing, the demo beside the exchanges
+{
+  const SEED = JSON.stringify({ chats: [
+    { id: 'cA', at: Date.now() - 864e5, title: 'Offer far under my estimate', step: 'free', hazard: 'wildfire', msgs: [{ r: 'u', x: 'a' }], letter: 'Subject: S\n\nDear Claims Team,\n\nText.' },
+    { id: 'cB', at: Date.now() - 2 * 864e5, title: 'Adjuster visit Friday', step: 'free', hazard: 'wildfire', msgs: [{ r: 'u', x: 'b' }] },
+    { id: 'cC', at: Date.now() - 3 * 864e5, title: 'No reply for 7 weeks', step: 'free', hazard: 'wildfire', msgs: [{ r: 'u', x: 'c' }] }
+  ], cur: 'cA', hazard: 'wildfire', record: [{ id: 'r1', chat: 'cB', kind: 'visit', date: '2026-12-01', who: 'Adjuster', summary: 'Walked the house' }] });
+  const seeded = async (opts) => {
+    const ctx = await newCtx(Object.assign({ viewport: DESK }, opts || {}));
+    await ctx.addInitScript((seed) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('ns-desk-v1', seed); sessionStorage.setItem('seeded', '1'); } }, SEED);
+    const q = await ctx.newPage(); q.errs = []; q.on('pageerror', (e) => q.errs.push(String(e)));
+    await q.goto(base + '/app/'); await q.waitForSelector('#history li', { state: 'attached' });
+    return q;
+  };
+  const stored = (q) => q.evaluate(() => JSON.parse(localStorage.getItem('ns-desk-v1')).chats.map((c) => c.id).join());
+  let q = await seeded();
+  const bins = await q.locator('#history .h-del').evaluateAll((b) => b.map((x) => [x.getAttribute('aria-label'), x.tagName, getComputedStyle(x).opacity, Math.round(x.getBoundingClientRect().height)]));
+  ok(bins.length === 3 && bins[1][0] === 'Delete chat: Adjuster visit Friday' && bins.every((b) => b[1] === 'BUTTON' && b[2] === '1' && b[3] >= 44), 'delete: every chat in the history has its own visible, named delete button, big enough to tap ' + JSON.stringify(bins[1]));
+  await q.locator('#history .h-del').nth(1).click();
+  ok((await stored(q)) === 'cA,cC' && await q.locator('#history a').count() === 2, 'delete: the chat is gone from the history and from this device at once');
+  ok((await q.evaluate(() => document.activeElement.id)) === 'histUndo' && /Chat deleted\./.test(await q.locator('#history .h-gone').innerText()) && (await q.locator('#histSay').innerText()) === 'Chat deleted.', 'delete: Undo takes its place, has focus, and a screen reader hears "Chat deleted."');
+  ok((await q.evaluate(() => JSON.parse(localStorage.getItem('ns-desk-v1')).record.length)) === 1, 'delete: the chat’s Record entry stays in the Record');
+  await q.keyboard.press('Enter');
+  ok((await stored(q)) === 'cA,cB,cC' && (await q.locator('#history a').nth(1).innerText()).startsWith('Adjuster visit Friday') && (await q.evaluate(() => document.activeElement.getAttribute('href'))) === '#/c/cB', 'delete: Undo by keyboard puts the chat back in its place, with focus on it');
+  // the open chat: deleting it leaves a fresh Desk
+  await q.locator('#history .h-del').first().click();
+  ok((await stored(q)) === 'cB,cC' && !(await q.evaluate(() => window.__desk.state().chat.msgs.length)) && await q.locator('#paperwrap:not([hidden])').count() === 0, 'delete: deleting the open chat leaves a fresh Desk with no letter');
+  await q.goto(base + '/app/#/record'); await q.waitForSelector('#page h1');
+  await q.locator('#history .h-del').first().click();
+  const live = await q.locator('#page .r-act a').count();
+  await q.reload(); await q.waitForSelector('#page h1');
+  ok(live === 0 && /Walked the house/.test(await q.locator('#page').innerText()) && await q.locator('#page .r-act a').count() === 0, 'delete: a Record entry from a deleted chat stays, with no Open link to a chat that is gone, on the open page and after a reload');
+  await q.locator('#history .h-del').first().click(); await q.locator('#histUndo').click();
+  // without Undo, the row goes after 10 seconds
+  await q.context().close();
+  q = await seeded();
+  await q.locator('#history .h-del').last().click(); await q.waitForTimeout(10400);
+  ok(await q.locator('#history .h-gone').count() === 0 && (await stored(q)) === 'cA,cB' && q.errs.length === 0, 'delete: without Undo the row goes after 10 seconds and the chat stays deleted');
+  await q.context().close();
+  q = await seeded({ locale: 'es-MX' });
+  ok((await q.locator('#history .h-del').first().getAttribute('aria-label')) === 'Borrar conversación: Offer far under my estimate' && (await q.locator('#themeBtn').getAttribute('aria-label')) === 'Modo oscuro', 'delete and theme in Spanish: named');
+  await q.locator('#history .h-del').first().click();
+  ok(/Conversación borrada\./.test(await q.locator('#history .h-gone').innerText()) && (await q.locator('#histUndo').innerText()) === 'Deshacer', 'delete in Spanish: Conversación borrada, Deshacer');
+  await q.context().close();
+
+  // the theme: a sun or moon icon in the Desk, no text toggle
+  q = await seeded();
+  const tl = () => q.evaluate(() => [document.documentElement.dataset.theme || 'light', ...['themeBtn', 'themeRail', 'themeTop'].map((id) => { const b = document.getElementById(id); return [b.getAttribute('aria-label'), [...b.querySelectorAll('svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class')).join()].join(' '); })].join('|'));
+  const t0 = await tl(); await q.click('#themeBtn'); const t1 = await tl();
+  ok(t0 === 'light|Dark mode moon|Dark mode moon|Dark mode moon' && t1 === 'dark|Light mode sun|Light mode sun|Light mode sun' && await q.locator('.side-tog', { hasText: /mode/ }).count() === 0, 'theme: an icon in the Desk, a moon named Dark mode in light and a sun named Light mode in dark, no text toggle ' + JSON.stringify([t0, t1]));
+  await q.click('#sideFold'); await q.waitForTimeout(400);
+  ok(await q.locator('#themeRail').isVisible(), 'theme: with the sidebar closed the icon sits beside the other two');
+  await q.click('#themeRail');
+  ok((await q.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(244, 241, 234)', 'theme: the icon by the closed sidebar switches back to light');
+  await q.click('#sideUnfold'); await q.context().close();
+  q = await seeded(PHONE);
+  ok(await q.locator('#themeTop').isVisible() && (await q.locator('#themeTop').boundingBox()).height >= 44, 'theme on a phone: the icon is in the top bar, big enough to tap');
+  await q.click('#themeTop');
+  ok((await q.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await q.evaluate(() => document.documentElement.scrollWidth)) <= 375, 'theme on a phone: it switches, no sideways scroll');
+  // delete on a phone, with the menu open
+  await q.click('#sideOpen'); await q.waitForTimeout(350);
+  ok(await q.locator('#history .h-del').first().isVisible(), 'delete on a phone: the bin shows in the menu');
+  await q.context().close();
+
+  // a person breathing, drawn in one line: no circle; shoulders rise on the in-breath; still under reduced motion
+  q = await seeded();
+  await q.goto(base + '/app/#/breathe'); await q.waitForSelector('#bstart');
+  ok(await q.locator('.breath svg.breather .torso').count() === 1 && await q.locator('.breath svg.breather .head').count() === 1 && await q.locator('.ring:not(svg)').count() === 0 && /shoulders rise/.test(await q.locator('#page .lead').innerText()), 'breath: a person (head, shoulders, chest), no circle, and the words say the shoulders rise');
+  await q.click('#bstart'); await q.waitForTimeout(4300);
+  const up = await q.evaluate(() => [document.querySelector('.breather .torso').getBoundingClientRect().top, document.getElementById('bword').textContent]);
+  await q.waitForTimeout(6100);
+  const down = await q.evaluate(() => [document.querySelector('.breather .torso').getBoundingClientRect().top, document.getElementById('bword').textContent]);
+  ok(up[1] === 'Breathe out' && down[1] === 'Breathe in' && down[0] - up[0] >= 5, 'breath: the shoulders and chest rise on the in-breath and settle on the out-breath ' + JSON.stringify([up, down]));
+  await q.context().close();
+  q = await seeded({ reducedMotion: 'reduce' });
+  await q.goto(base + '/app/#/breathe'); await q.waitForSelector('#bstart');
+  const r0 = await q.evaluate(() => document.querySelector('.breather .torso').getBoundingClientRect().top);
+  await q.click('#bstart'); await q.waitForTimeout(1200);
+  ok((await q.evaluate(() => document.querySelector('.breather .torso').getBoundingClientRect().top)) === r0 && (await q.locator('#bword').innerText()) === 'Breathe in', 'breath under reduced motion: the person stays still, the words still guide');
+  await q.context().close();
+  const dcss = fs.readFileSync(new URL('../public/desk.css', import.meta.url), 'utf8');
+  ok(!/border-radius: 50%/.test(dcss) && !/gradient\(/.test(dcss), 'breath: no circles or gradients left in the Desk styles');
+
+  // the demo sits beside the four exchanges on a computer and stays in view while they scroll; on a phone it comes after the heading
+  q = await (await newCtx({ viewport: DESK, reducedMotion: 'reduce' })).newPage();
+  await q.goto(base + '/'); await q.evaluate(() => document.querySelector('.tour').scrollIntoView());
+  await q.waitForTimeout(200);
+  const g1 = await q.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { intro: r('.tour .intro'), ex: r('.tour .ex'), demo: r('#demo'), h2: r('#exTitle') }; });
+  ok(g1.demo.left >= g1.intro.right + 40 && g1.demo.left >= g1.ex.right + 40 && Math.abs(g1.demo.top - g1.h2.top) <= 16 && g1.demo.right > 1320, 'landing tour: on a computer the demo is beside the heading and the four exchanges, level with the heading, out toward the page edge ' + JSON.stringify({ l: Math.round(g1.demo.left), r: Math.round(g1.demo.right), t: Math.round(g1.demo.top), h: Math.round(g1.h2.top) }));
+  await q.evaluate(() => scrollBy(0, 400)); await q.waitForTimeout(200);
+  const g2 = await q.evaluate(() => [document.getElementById('demo').getBoundingClientRect().top, document.querySelector('.ex-list li:last-child').getBoundingClientRect().top]);
+  ok(Math.abs(g2[0] - g1.demo.top) <= 2 && g2[1] < 900, 'landing tour: the demo stays in view while the exchanges scroll past it ' + JSON.stringify(g2.map(Math.round)));
+  ok(await q.locator('section.intro, section.demo, section.ex').count() === 0 && await q.locator('main > section').count() === 2, 'landing: two sections in main, the tour and the band, nothing in between');
+  await q.setViewportSize({ width: 375, height: 760 }); await q.waitForTimeout(200);
+  const ph = await q.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [r('.tour .intro').bottom, r('#demo').top, r('#demo').bottom, r('.tour .ex').top, document.documentElement.scrollWidth]; });
+  ok(ph[0] <= ph[1] && ph[2] <= ph[3] && ph[4] <= 375, 'landing tour on a phone: heading, then the demo, then the four exchanges, no sideways scroll ' + JSON.stringify(ph.map(Math.round)));
+  await q.context().close();
 }
 
 // cookie-free counts

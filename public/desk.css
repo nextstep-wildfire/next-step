@@ -10,6 +10,16 @@
 .side-top { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
 .side .brand { color: inherit; }
 .side-close { display: none; color: inherit; }
+.side-icons { display: flex; align-items: center; }
+/* the theme: a moon in light, a sun in dark, the same icons as the landing page */
+.themebtn { color: inherit; }
+.themebtn .sun, :root[data-theme="dark"] .themebtn .moon { display: none; }
+:root[data-theme="dark"] .themebtn .sun { display: block; }
+.side .themebtn { color: var(--on-ink-2); }
+.side .themebtn:hover { color: var(--on-ink); }
+.topbar-end { display: flex; align-items: center; }
+#themeRail { display: none; }
+:root[data-side="shut"] #themeRail { display: inline-flex; }
 .side .iconbtn:hover { background: rgba(244, 241, 234, .08); }
 .side-new { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 14px 0 22px; padding: 0 12px; background: transparent; color: inherit; border: 1px solid var(--ink-line); border-radius: var(--r); font-size: 15px; cursor: pointer; text-align: left; }
 .side-new:hover { border-color: var(--on-ink-2); }
@@ -17,10 +27,18 @@
 .side-lbl { font-size: 15px; color: var(--on-ink-2); padding: 0 12px 6px; }
 .side-history { flex: 1; min-height: 0; }
 .side-history ul { list-style: none; margin: 0; padding: 0; }
-.side-history a { display: block; padding: 9px 12px; border-radius: var(--r); color: inherit; text-decoration: none; font-size: 15px; line-height: 1.35; }
+.side-history li { display: flex; align-items: center; gap: 2px; }
+.side-history a { flex: 1; min-width: 0; display: block; padding: 9px 12px; border-radius: var(--r); color: inherit; text-decoration: none; font-size: 15px; line-height: 1.35; }
 .side-history a small { display: block; color: var(--on-ink-2); font-size: 15px; }
 .side-history a:hover { background: rgba(244, 241, 234, .06); }
 .side-history a[aria-current="true"] { background: rgba(244, 241, 234, .10); }
+/* delete: a quiet bin beside each chat, always there so it can be found. Undo takes the chat's place for 10 seconds. */
+.h-del { flex: none; color: var(--on-ink-2); }
+.side .h-del:hover { color: var(--on-ink); }
+.h-del svg { width: 18px; height: 18px; stroke-linecap: round; stroke-linejoin: round; }
+.h-gone { justify-content: space-between; min-height: 44px; padding-left: 12px; font-size: 15px; color: var(--on-ink-2); }
+.h-gone .linkbtn { color: var(--on-ink); }
+.side .h-gone .linkbtn:hover { color: var(--on-ink); text-decoration-thickness: 2px; }
 .side-empty { padding: 2px 12px; font-size: 15px; color: var(--on-ink-2); }
 .side-links { border-top: 1px solid var(--ink-line); margin-top: 16px; padding-top: 12px; display: flex; flex-direction: column; }
 .side-links a { padding: 9px 12px; min-height: 44px; display: flex; align-items: center; color: var(--on-ink); text-decoration: none; font-size: 15px; border-radius: var(--r); }
@@ -147,10 +165,17 @@
 .seg button { min-height: 44px; padding: 0 18px; background: transparent; border: 0; cursor: pointer; font-size: 15px; }
 .seg button + button { border-left: 1px solid var(--edge); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-.breath { display: grid; place-items: center; margin: 48px 0 32px; height: 260px; }
-.breath .ring { width: 120px; height: 120px; border: 1px solid var(--ink); border-radius: 50%; transform: scale(.7); transition: transform 4s cubic-bezier(.45, 0, .55, 1); }
-.breath .ring.out { transition-duration: 6s; }
-.breath .ring.big { transform: scale(1.7); }
+.breath { display: grid; place-items: center; margin: 40px 0 28px; height: 240px; }
+/* a person breathing, one ink line: shoulders and chest rise on the in-breath (4 s) and settle on the out-breath (6 s) */
+.breather { --behind: var(--paper); display: block; width: 220px; height: auto; overflow: hidden; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.breather path, .breather ellipse { vector-effect: non-scaling-stroke; }
+.breather ellipse { fill: var(--behind); }
+.breather .torso, .breather .head { transform-box: view-box; transition: transform 4s cubic-bezier(.45, 0, .55, 1); }
+.breather .torso { transform-origin: 100px 200px; }
+.breather.big .torso { transform: translateY(-5px) scale(1.045, 1.04); }
+.breather.big .head { transform: translateY(-9px); }
+.breather.out .torso, .breather.out .head { transition-duration: 6s; }
+@media (prefers-reduced-motion: reduce) { .breather .torso, .breather .head { transform: none !important; } }
 .breath-word { text-align: center; font-size: 28px; letter-spacing: -0.02em; min-height: 1.3em; }
 .breath-left { text-align: center; color: var(--ink-3); font-size: 15px; margin-top: 6px; font-variant-numeric: tabular-nums; }
 
@@ -194,9 +219,7 @@
 .m-a.care { max-width: 560px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r); padding: 18px 20px 16px; }
 .care-in { margin-top: 14px; }
 .care-breath { display: grid; justify-items: center; gap: 4px; padding: 8px 0 4px; }
-.care-breath .ring { width: 64px; height: 64px; margin: 30px 0; border: 1px solid var(--ink); border-radius: 50%; transform: scale(.7); transition: transform 4s cubic-bezier(.45, 0, .55, 1); }
-.care-breath .ring.out { transition-duration: 6s; }
-.care-breath .ring.big { transform: scale(1.5); }
+.care-breath .breather { --behind: var(--sheet); width: 120px; margin: 18px 0 8px; }
 .care-word { font-size: 19px; letter-spacing: -0.01em; min-height: 1.4em; }
 .care-lbl { margin-top: 16px; font-size: 15px; color: var(--ink-2); }
 .m-a.care .lines { margin-top: 4px; }
