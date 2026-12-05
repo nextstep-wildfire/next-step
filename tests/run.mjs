@@ -1500,6 +1500,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   await send(q, 'I want them to pay for my hotel for 3 nights and also send me the adjuster report');
   await q.waitForSelector('.choices:not(.done) .choice:has-text("send me the adjuster report")');
   ok(/One ask per letter/.test(await lastA(q).innerText()) && await q.locator('.choices:not(.done) .choice').count() === 2, 'own ask: two asks typed at once are split, and they pick one for this letter');
+  ok(!/^(and|also) /i.test(await q.locator('.choices:not(.done) .choice').nth(1).innerText()), 'own ask: a split part does not start with "and" or "also"');
   await tap(q, 'pay for my hotel');
   await q.waitForSelector('#composerIn[placeholder*="own words"]'); await send(q, 'We have been out of the unit since August.');
   await q.waitForSelector('#letter p.subj', { state: 'attached' });

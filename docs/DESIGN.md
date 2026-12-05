@@ -266,3 +266,33 @@ Dark tokens are behind `data-theme="dark"`, reached by the toggle (phase 3); bot
 - **No pause control** (Karthik's choice). A moving picture over 5 seconds with no pause misses WCAG 2.2.2 for people without reduced motion on. Reduced motion and data saver get the finished street.
 - **Demo.** Loops while on screen, rests 5 s on the letter, one rewind button that goes back a step. On a phone the letter opens over the chat, as on the real Desk, so the page never changes height.
 - **Spanish, for a native speaker:** "después de un desastre natural en California", "Volver un paso en el ejemplo".
+
+## Say it once (branch fix/say-it-once, Dec 5, 2026)
+
+After the first real user's session (Dec 3): the chat asked him for the same thing about three times, took his own claim history for an insurer message, had no ask that fit, and wrote a letter that missed what he had already done. Goal: someone deep in a claim types what happened once, in their own words, is never asked for it again, and gets a letter that recaps their dated attempts and makes one clear ask.
+
+### What changed
+- **Each question is asked at most once per chat** (what they did, own or rent, the ask, what happened, the paste question). Typing while a question is open keeps it open, and the typed words are taken as facts. The model asking for the buttons again (`ACTION: choices` or `letter:<x>`) never posts them again. A question their words answer closes, showing the answer.
+- **Facts build up.** Every message typed before the letter is added to the letter's notes. Before, only the first one counted. Own or rent, and what the insurer did, are read from their words when the words clearly say so. A new fact typed after the letter ("I also called on Nov 25") goes into the letter.
+- **Their own history is theirs.** Long text counts as an insurer message only when it reads like one: written to them, with "we" and "your claim", a salutation or sign-off, and little of their own voice. Anything else, including an email thread with both sides, is kept as their history. The chat says plainly that it goes to the AI and stays on the device.
+- **Longer text.** Notes and chat messages are kept up to 6000 characters (were 1500 and 2000). Past that, the first part and the most recent part are kept, with a plain marker between them.
+- **A way in for someone deep in a claim.** A fourth opening choice, "I'm deep in a claim and stuck", asks once for the story (dates, who they contacted, what they are waiting on). The live chat answers, then it moves straight to the ask. "They went quiet" is now "They went quiet or keep stalling", and the situation question also offers "Something else".
+- **Their own ask.** Every ask list ends with "Something else, in my own words". Their words become one polite request ("Please ..."). If they type two asks, they pick one for this letter, and the other comes back as a choice on "Write another letter". A Spanish speaker's ask is put into one English sentence by the model, keeping only numbers they wrote. The chat says plainly that their own ask is not checked against any rule.
+- **The Record reaches the letter.** The dated Record entries (letters sent, calls, visits) go to the letter, oldest first, and the chat says plainly that they are sent to the AI. The letter is told to recap dated attempts after the opening sentence, oldest first, one short sentence each, using dates only as given, before its one ask (up to 280 words when there is history). The second-request guard no longer drops a dated recap sentence that mentions an earlier request.
+- **The chat prompt** (rule 11e) never asks for something already told, and maps stalling to `letter:quiet`.
+
+### Checked
+- `node tests/run.mjs`: 656 checks, all pass, twice. 23 are new: questions never posted twice, facts from the first, second and third messages in the letter request, own or rent read from words, long own history not read as a paste, the length limits, the recap guard, the Record in the letter, own ask (split, polite, set aside, Spanish), deep in a claim end to end, 375 px fit.
+- Real model on the branch preview (`node dev/say-once-run.mjs <preview> docs/real-ai/say-once-run-1.md`): a made-up stonewalled renter, two runs (fixed ask; own ask plus a Record entry). Every question posted once, no repeat questions, history not read as a paste, all 8 and 9 dates recapped in order (including a fact from a later message and the Record call), one ask, no blanked numbers. 13 to 14 s of machine time from the Desk to the letter. Read in full in the file.
+- Click-through at 1440 and 375 px, English and Spanish, every new screen (`node dev/say-once-shots.mjs <url> docs/say-once`): no sideways scroll, no page errors.
+
+### Not verified
+- Real people, including Jon, and the 10 minute bar with five new users.
+- Spanish with the real model (only the pretend one), and a native read of the new Spanish lines below.
+- Safari, Firefox, a real phone.
+- Very long pastes (5,000 characters and up) with the real free model. The prompt is longer, and the daily free allowance runs out sooner.
+
+### Flagged, not settled (needs a person)
+- **Own-words asks are not checked** against any rule or source. They go in the letter as the person wrote them. Legal review, with the rest of the letter format.
+- **The recap wording** ("On October 2, I emailed my adjuster for an update.") is new letter wording. Legal review.
+- New Spanish lines for a native speaker: `o_deep`, `s_quiet`, `askStory`, `factsAI`, `holderStory`, `historyTaken`, `longFacts`, `usingRecord`, `usingRecord1`, `ownAsk`, `ownAskQ`, `ownAskNote`, `holderOwnAsk`, `oneAsk`, `laterAsk`, `holder` in `public/desk.js`.

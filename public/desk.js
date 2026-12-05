@@ -26,6 +26,7 @@
     historyTaken: 'I’ll use this as your claim history, so you won’t need to say it again. It is sent to the AI to write your letter, and kept only on this device.',
     longFacts: 'That is a lot of history, so the letter works from the first part and the most recent part of it.',
     usingRecord: 'Your letter also recaps the {n} dated entries in your Record. They are sent to the AI with your words to write it.',
+    usingRecord1: 'Your letter also recaps the dated entry in your Record. It is sent to the AI with your words to write it.',
     ownAsk: 'Something else, in my own words', ownAskQ: 'What do you want them to do? Write it as one ask, in your own words.',
     ownAskNote: 'Your ask goes in the letter in your words. Next Step does not check it against any rule, so read it before you send.',
     holderOwnAsk: 'What you want them to do', oneAsk: 'One ask per letter keeps it clear. Which one goes first? You can write another letter for the rest.',
@@ -130,6 +131,7 @@
     historyTaken: 'Uso esto como el historial de su reclamo, así no tiene que repetirlo. Se envía a la IA para escribir su carta y se guarda solo en este dispositivo.',
     longFacts: 'Es un historial largo, así que la carta usa la primera parte y la parte más reciente.',
     usingRecord: 'Su carta también resume las {n} entradas con fecha de su Historial. Se envían a la IA junto con sus palabras para escribirla.',
+    usingRecord1: 'Su carta también resume la entrada con fecha de su Historial. Se envía a la IA junto con sus palabras para escribirla.',
     ownAsk: 'Otra cosa, con mis palabras', ownAskQ: '¿Qué quiere que hagan? Escríbalo como un solo pedido, con sus palabras.',
     ownAskNote: 'Su pedido va en la carta con sus palabras, traducido al inglés. Next Step no lo compara con ninguna regla, así que léalo antes de enviarla.',
     holderOwnAsk: 'Lo que quiere que hagan', oneAsk: 'Un solo pedido por carta lo mantiene claro. ¿Cuál va primero? Puede escribir otra carta para lo demás.',
@@ -599,7 +601,7 @@
   /* Splits a typed ask where it clearly holds more than one: separate sentences, lines, semicolons, or "and also". */
   function splitAsks(t) {
     var parts = String(t).replace(/\s*\n+\s*/g, '\n').split(/\n|;\s+|(?<=[.?!])\s+(?=\S)|,?\s+and (?=also\b|then\b|please\b|i (?:also )?(?:want|need|would like)\b|they (?:should|need to)\b|can you\b|could you\b)|,?\s+y (?=también\b|además\b|que\b|por favor\b)/i)
-      .map(function (x) { return x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').replace(/^(also|then|además|también)\s+/i, '').trim(); })
+      .map(function (x) { return x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').replace(/^((and|also|then|plus|y|además|también)\s+)+/i, '').trim(); })
       .filter(function (x) { return x.replace(/[^\p{L}]/gu, '').length >= 6; });
     return parts.length ? parts.slice(0, 4) : [String(t).trim()];
   }
@@ -994,7 +996,7 @@
     if (chat.flow === 'reply' && !body.paste) body.notes = (body.notes ? body.notes + '\n' : '') + 'I am replying to a message from my insurer.';
     // said plainly, once per letter: the Record goes to the AI too
     var nRec = body.record ? body.record.split('\n').length : 0;
-    if (nRec && chat.saidRecord !== nRec) { chat.saidRecord = nRec; s.remove(); say({ r: 'a', x: T.usingRecord.replace('{n}', nRec) }); s = status(chat.flow === 'reply' ? T.writingReply : T.writing); }
+    if (nRec && chat.saidRecord !== nRec) { chat.saidRecord = nRec; s.remove(); say({ r: 'a', x: nRec === 1 ? T.usingRecord1 : T.usingRecord.replace('{n}', nRec) }); s = status(chat.flow === 'reply' ? T.writingReply : T.writing); }
     api(body).then(function (j) {
       s.remove(); setBusy(false);
       if (j.askEn && chat.ask === 'own') chat.ownAskEn = j.askEn;
