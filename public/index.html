@@ -69,16 +69,23 @@
       <p class="lede" data-t="lede2">Start with a letter: answer a few questions and get a finished letter that asks for one clear thing. It also explains their replies and helps you prepare for calls and the adjuster’s visit.</p>
     </div>
     <div class="demo" id="demo" role="group" aria-labelledby="demoTitle">
-      <p class="sr" id="demoTitle" data-t="demoTitle">The Desk, writing a letter</p>
-      <p class="sr" data-t="demoSr">An example: someone whose insurer offered $42,300 against a $96,000 contractor estimate taps through four questions, and Next Step writes a short letter asking how the offer was calculated, line by line.</p>
+      <p class="sr" id="demoTitle" data-t="demoTitle">The Desk, explaining a message from an insurer</p>
+      <p class="sr" data-t="demoSr">An example: after a wildfire, someone pastes their insurer’s message, which offers $42,300 and leaves out the underground water lines. Next Step explains it in plain words, suggests asking how the number was figured, line by line, and writes a short reply in English that asks for it in writing.</p>
+      <!-- The hero film plays first, then the Desk's message path. Every word comes from the Desk (public/desk.js); landing.js fills them in. -->
       <div class="dk" id="dk" aria-hidden="true">
+        <video class="dk-film" id="dkFilm" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1" hidden></video>
         <div class="dk-talk">
+          <div class="dk-pin" id="dkPin" hidden><span class="pin-k" id="dkPinK"></span><span class="pin-a" id="dkPinA"></span></div>
           <div class="dk-thread" id="dkThread"></div>
-          <div class="dk-box"><span class="dk-in" id="dkIn" data-t="holder">Type what happened, or paste their message</span><span class="dk-send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></span></div>
+          <div class="dk-box" id="dkBox"><span class="dk-in" id="dkIn"></span><span class="dk-send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></span></div>
         </div>
         <div class="dk-paper" id="dkPaper">
-          <div class="dk-bar"><span class="label" data-t="yourLetter">Your letter</span><span class="dk-btns"><span class="dk-b solid" data-t="copy">Copy</span><span class="dk-b" data-t="pdf">Download PDF</span></span></div>
-          <div class="dk-sheet" id="dkSheet"></div>
+          <div class="dk-bar"><span class="label" id="dkKind"></span><span class="dk-btns"><span class="dk-b close" id="dkClose"></span><span class="dk-b solid" id="dkCopy"></span><span class="dk-b" id="dkEmail"></span><span class="dk-b" id="dkPdf"></span></span></div>
+          <div class="dk-scroll" id="dkScroll">
+            <p class="dk-note" id="dkNote" hidden></p>
+            <div class="dk-sheet" id="dkSheet"></div>
+            <p class="dk-fine" id="dkFine"></p>
+          </div>
         </div>
       </div>
       <button type="button" class="iconbtn back" id="dkBack" aria-label="Go back one step in the example" title="Back one step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.5 5.5 4.5 10l5 4.5zM16 5.5 11 10l5 4.5z"/></svg></button>
