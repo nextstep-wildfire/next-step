@@ -295,6 +295,11 @@
     store.cur = chat.id;
     save(); renderHistory();
   }
+  /* A chat left while the AI was still working on it: put it back where a reload would, so its question can be asked again. */
+  function settle(c) { if (c.step === 'writing' || c.step === 'reading') c.step = (c.letter || c.sheet) ? 'free' : (c.flow === 'reply' ? 'paste' : 'notes'); }
+  /* An answer belongs to the chat that asked for it. If the person has moved to another chat (New chat, a chat in the list,
+     or deleted it), it must never land on the one now on screen. True when the asking chat is no longer open. */
+  function left(owner) { if (chat === owner) return false; settle(owner); save(); renderHistory(); return true; }
 
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -862,12 +867,15 @@
     if (!chat.title) title(text.length > 42 ? text.slice(0, 40).replace(/\s+\S*$/, '') + '…' : text);
     var node = el('div', 'm-a'); node.innerHTML = '<p class="tx"><span class="typing" aria-hidden="true"></span></p>';
     thread.appendChild(node); scrollDown(); setBusy(true);
+    var owner = chat;
     var body = { mode: 'chat', stream: true, lang: LANG, role: chat.role === 'unsure' ? '' : chat.role, messages: convo(), paper: !!chat.letter, ask: askSentence(), breatheOffered: !!store.breathe || care, sheet: chat.sheet ? chat.sheet.kind : '', stageLabel: chat.sit ? L(C.SIT_LABEL[chat.sit]) : '' };
     stream(body, function (soFar) {
       var c = splitCites(soFar);
       node.innerHTML = c.text.split(/\n{2,}/).map(function (p) { return '<p class="tx">' + esc(p) + '</p>'; }).join('').replace(/<\/p>$/, '<span class="typing" aria-hidden="true"></span></p>');
       scrollDown();
     }).then(function (fin) {
+      // moved to another chat: keep the reply in the chat it answers, and do nothing on screen
+      if (chat !== owner) { owner.msgs.push({ r: 'a', x: fin.text }); left(owner); return; }
       node.remove(); setBusy(false);
       say({ r: 'a', x: fin.text, note: note || (chat.longNote ? T.longFacts : '') });
       chat.longNote = false;
@@ -876,6 +884,7 @@
       act(fin.action, text);
       keepMoving();
     }, function (err) {
+      if (left(owner)) return;
       node.remove(); setBusy(false);
       if (care) offerCare();
       pause(err, function () { talk(text, true); });
@@ -1003,18 +1012,20 @@
   function writeLetter() {
     chat.step = 'writing'; setComposer();
     var s = status(chat.flow === 'reply' ? T.writingReply : T.writing); setBusy(true);
-    var body = letterBody();
+    var body = letterBody(), owner = chat;
     if (chat.flow === 'reply' && !body.paste) body.notes = (body.notes ? body.notes + '\n' : '') + 'I am replying to a message from my insurer.';
     // said plainly, once per letter: the Record goes to the AI too
     var nRec = body.record ? body.record.split('\n').length : 0;
     if (nRec && chat.saidRecord !== nRec) { chat.saidRecord = nRec; s.remove(); say({ r: 'a', x: nRec === 1 ? T.usingRecord1 : T.usingRecord.replace('{n}', nRec) }); s = status(chat.flow === 'reply' ? T.writingReply : T.writing); }
     api(body).then(function (j) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       if (j.askEn && chat.ask === 'own') chat.ownAskEn = j.askEn;
       chat.letterEs = LANG === 'es' ? (j.es || 'failed') : null; chat.esStale = false;
       placeLetter(j.text, true);
       finishLetter();
     }, function (err) {
+      if (left(owner)) return;
       s.remove(); setBusy(false); chat.step = 'free';
       pause(err, writeLetter);
     });
@@ -1056,11 +1067,14 @@
   function writeSheet() {
     chat.step = 'writing'; setComposer();
     var s = status(chat.flow === 'call' ? T.writingCall : T.writingVisit); setBusy(true);
+    var owner = chat;
     api(sheetBody()).then(function (j) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       placeSheet({ kind: chat.flow, say: j.say, points: j.points || [], sayEs: j.sayEs || null, pointsEs: j.pointsEs || null });
       finishSheet();
     }, function (err) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       pause(err, writeSheet);
       chat.step = 'free';
@@ -1274,7 +1288,9 @@
     title(T.titleMsg);
     chat.step = 'reading'; setComposer();
     var s = status(T.reading); setBusy(true);
+    var owner = chat;
     api({ mode: 'explain', lang: LANG, paste: text }).then(function (j) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       chat.sit = j.sit; chat.explain = j.text;
       var sug = askById(j.sit, j.ask) ? j.ask : asksFor(j.sit)[0][0];
@@ -1287,6 +1303,7 @@
       renderPaper(false);
       setComposer();
     }, function (err) {
+      if (left(owner)) return;
       s.remove(); setBusy(false); chat.step = 'paste';
       pause(err, function () { explain(text, true); });
     });
@@ -1377,9 +1394,11 @@
   }
   function updateEs() {
     var b = $('esUpdate'); if (b) { b.disabled = true; b.textContent = T.esWorking; }
-    var sj = subjectsOf(chat);
+    var sj = subjectsOf(chat), owner = chat;
     api({ mode: 'gloss', lang: 'es', text: chat.letter = readSheet(), ask: askSentence(), askEs: askEs(), subject: sj.en, subjectEs: sj.es }).then(function (j) {
-      chat.letterEs = j.es; chat.esStale = false; persist(); renderEs();
+      owner.letterEs = j.es; owner.esStale = false;
+      if (chat !== owner) return save();
+      persist(); renderEs();
     }, function () { if (b) { b.disabled = false; b.textContent = T.esUpdate; } toast(T.esFailed); });
   }
   letterEl.addEventListener('paste', function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
@@ -1389,8 +1408,9 @@
     chat.letter = readSheet();
     var before = paras(chat.letter);
     var s = status(T.editing); setBusy(true);
-    var sj = subjectsOf(chat);
+    var sj = subjectsOf(chat), owner = chat;
     api({ mode: 'revise', lang: LANG, sit: chat.sit, ask: askSentence(), askEs: askEs(), subject: sj.en, subjectEs: sj.es, letter: chat.letter, instruction: instruction }).then(function (j) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       if (LANG === 'es') { chat.letterEs = j.es || 'failed'; chat.esStale = false; }
       var after = paras(j.text), changed = [];
@@ -1399,6 +1419,7 @@
       say({ r: 'a', x: T.changed });
       if (isPhone()) openPaper();
     }, function (err) {
+      if (left(owner)) return;
       s.remove(); setBusy(false);
       if (err && err.code === 'lost_facts') return say({ r: 'a', x: T.lostFacts });
       pause(err, function () { revise(instruction); });
@@ -1475,7 +1496,7 @@
     gone = { chat: c, ix: ix, pos: Math.max(0, pos), open: chat === c };
     if (store.cur === c.id) store.cur = null;
     save();
-    if (gone.open) { chat = newChat(); if (/^#\/c\//.test(location.hash)) history_replace(''); closePage(); renderAll(); }
+    if (gone.open) { chat = newChat(); setBusy(false); if (/^#\/c\//.test(location.hash)) history_replace(''); closePage(); renderAll(); }
     renderHistory();
     // an open Record page loses its link to the chat; the entry itself stays
     [].forEach.call(document.querySelectorAll('#page .r-act a[href="#/c/' + c.id + '"]'), function (x) { x.remove(); });
@@ -1503,12 +1524,12 @@
     var a = document.querySelector('#history a[href="#/c/' + g.chat.id + '"]'); if (a) a.focus();
   }
   function openChat(c) {
-    chat = c; store.cur = c.id; save();
+    chat = c; store.cur = c.id; save(); setBusy(false);
     document.querySelector('.paperscroll').scrollTop = 0;
     closePage(); renderAll(); renderHistory(); closeSide();
     var h = thread.querySelector('.opening h1'); if (h && !isPhone()) input.focus();
   }
-  function fresh() { if (chat && !chat.msgs.length) { closePage(); closeSide(); renderAll(); return; } openChat(newChat()); if (location.hash) history_replace(''); }
+  function fresh() { if (chat && !chat.msgs.length) { if (location.hash) history_replace(''); closePage(); closeSide(); renderAll(); return; } openChat(newChat()); if (location.hash) history_replace(''); }
   function history_replace(h) { try { history.replaceState(null, '', location.pathname + h); } catch (e) {} }
   $('newChat').addEventListener('click', fresh);
   $('newChatTop').addEventListener('click', fresh);
@@ -1701,7 +1722,7 @@
     // Back after 15 days or more with a letter that may have had a reply: start on a clean Desk where the check-in shows.
     if (!location.hash && dueLetter() && chat.msgs.length && new Date(chat.at).toDateString() !== new Date().toDateString()) chat = newChat();
     // A chat left mid-way while writing: settle it so it never shows a stuck state.
-    if (chat.step === 'writing' || chat.step === 'reading') chat.step = (chat.letter || chat.sheet) ? 'free' : (chat.flow === 'reply' ? 'paste' : 'notes');
+    settle(chat);
     renderAll(); renderHistory(); route(); wireTell();
     count('desk');
     window.addEventListener('resize', function () { if (!isPhone()) closePaper(); });
