@@ -83,90 +83,9 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
 @media (max-height: 640px) and (min-width: 561px) { .hero h1 { font-size: 40px; padding-top: 8px; } .lede-big { font-size: 20px; } .hero .top { min-height: 60px; } }
 @media (max-height: 480px) and (min-width: 561px) { .hero h1, html[lang="es"] .hero h1 { font-size: 30px; padding-top: 0; max-width: none; } .lede-big, html[lang="es"] .lede-big { font-size: 17px; max-width: 32em; margin-top: 6px; } .cta { margin-top: 12px; } .honest { margin-top: 8px; font-size: 15px; } .hero .btn { min-height: 46px; } }
 
-/* the demo: the hero film, then the Desk's message path in the Desk's own materials (public/desk.css), set a little smaller */
+/* the demo: the recorded video, the same file as the final pitch. It is 16:9 and has no sound. */
 .demo { padding-top: 36px; padding-bottom: 8px; }
-.dk { position: relative; margin-top: 0; display: grid; grid-template-columns: minmax(0, 1fr); height: 600px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper); overflow: hidden; }
-.dk-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 4; opacity: 0; pointer-events: none; background: var(--desk); transition: opacity .8s ease; }
-.dk-film[hidden] { display: none; }
-.dk.filming .dk-film { opacity: 1; }
-.dk-talk { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 0 28px 20px; }
-.dk.has-paper { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-.dk.has-paper .dk-talk { max-width: none; border-right: 1px solid var(--rule); }
-.dk-thread { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 0 16px; }
-.dk.opening .dk-thread { justify-content: flex-start; }
-.dk-thread > * + * { margin-top: 14px; }
-.dk-thread > * { flex: none; animation: fadein .3s ease; }
-/* the Desk's opening: a question, a quiet line, the choices */
-.dk-open .h { font-size: 28px; letter-spacing: -0.03em; line-height: 1.15; max-width: 15ch; }
-.dk-open .sub { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.45; max-width: 46ch; }
-.dk-open .hz-line { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--ink-2); }
-.dk-open .hz-line span:first-child { color: var(--ink); font-weight: 600; }
-.dk-open .hz-line .chg { text-decoration: underline; text-underline-offset: 2px; }
-.dk-open .dk-ch { margin-top: 16px; }
-.dk-a { font-size: 16px; line-height: 1.5; max-width: 46ch; }
-.dk-a .tx + .tx { margin-top: 8px; }
-.dk-a .note { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
-.dk-a .src { margin-top: 6px; font-size: 15px; color: var(--ink-3); }
-.dk-a .num, .dk-a .lnk { text-decoration: underline; text-underline-offset: 2px; }
-.dk-a .num { white-space: nowrap; }
-.dk-a.st .tx { color: var(--ink-3); }
-.dk-a .dk-ch { margin-top: 10px; }
-.dk-u { display: flex; justify-content: flex-end; }
-.dk-u p { background: var(--fill); padding: 8px 12px; border-radius: var(--r); font-size: 16px; line-height: 1.45; max-width: 85%; }
-.dk-u.paste p { max-height: 9.5em; overflow: hidden; font-size: 15px; color: var(--ink-2); }
-.dk-ch { display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
-.dk-ch.inl { flex-direction: row; flex-wrap: wrap; }
-.dk-c { display: block; padding: 9px 14px; border: 1px solid var(--edge); border-radius: var(--r); font-size: 15px; line-height: 1.35; background: transparent; transition: background .2s, color .2s, border-color .2s; }
-.dk-c small { display: block; color: var(--ink-2); font-size: 15px; margin-top: 2px; }
-.dk-c .tag { font-size: 15px; color: var(--ink-3); margin-left: 6px; }
-.dk-c.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-.dk-c.on small, .dk-c.on .tag { color: var(--on-ink-2); }
-.dk-box { flex: none; display: flex; min-width: 0; align-items: flex-end; gap: 8px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--sheet); padding: 6px 6px 6px 14px; min-height: 54px; transition: min-height .3s ease; }
-.dk-box.tall { min-height: 116px; }
-.dk-in { flex: 1; min-width: 0; align-self: center; font-size: 16px; line-height: 1.45; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dk-box.tall .dk-in { align-self: flex-start; padding-top: 8px; white-space: normal; }
-.dk-in.typed { color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; font-size: 15px; }
-.dk-send { flex: none; width: 40px; height: 40px; border-radius: var(--r); border: 1px solid var(--rule); color: var(--ink-3); display: grid; place-items: center; transition: background .2s; }
-.dk-send.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
-.dk-send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; }
-.dk-pin { display: none; }
-/* the paper, as on the Desk: their message explained, the reply under it, the Spanish copy under that */
-.dk-paper { background: var(--desk); display: none; flex-direction: column; min-height: 0; min-width: 0; }
-.dk.has-paper .dk-paper { display: flex; animation: fadein .45s ease; }
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.dk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 18px; border-bottom: 1px solid var(--rule); }
-/* the paper is narrower here than on the Desk, so its name sits on its own line above the buttons */
-.dk-bar .label { flex: 1 1 100%; min-width: 0; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
-.dk-btns { display: flex; gap: 6px; }
-.dk-b { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 11px; border: 1px solid var(--edge); border-radius: var(--r); font-size: 15px; white-space: nowrap; transition: opacity .3s, background .2s, color .2s; }
-.dk-b.solid { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-.dk-b.close { display: none; }
-.dk-b.close.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-/* before the reply is written, Copy and Download PDF wait (dimmed, as on the Desk) and Open in email is not there yet */
-.dk:not(.has-letter) #dkCopy, .dk:not(.has-letter) #dkPdf { opacity: .45; }
-.dk:not(.has-letter) #dkEmail { display: none; }
-.dk-scroll { flex: 1; min-height: 0; overflow: hidden; padding: 22px 22px 28px; }
-.dk-note { display: none; }
-.dk-sheet { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: 0 0 0 1px var(--rule); padding: 32px 34px 36px; font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--ink); }
-.dk-sheet .exp, .dk-sheet .es { font-family: var(--sans); font-size: 15px; line-height: 1.55; }
-.dk-sheet h3 { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); margin: 0 0 6px; }
-.dk-sheet .exp.withletter { padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--rule); }
-.dk-sheet .lt p { margin: 0 0 .9em; white-space: pre-line; }
-.dk-sheet .lt p.subj { font-weight: 600; margin-bottom: 1.4em; }
-.dk-sheet p.in { animation: inkin .42s ease both; }
-.dk-sheet .es { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.dk-sheet .es .es-note { color: var(--ink-2); margin-bottom: 12px; }
-.dk-sheet .es p { margin: 0 0 .8em; white-space: pre-line; }
-.dk-sheet .es p.subj { font-weight: 600; }
-.dk-sheet .blank { background: var(--hl); border-radius: 2px; }
-.dk-fine { margin-top: 12px; font-size: 15px; color: var(--ink-2); }
-/* the demo starts over with a fade, and one quiet control goes back a step */
-.dk-thread, .dk-paper { transition: opacity .35s ease; }
-.dk.turn .dk-thread, .dk.turn .dk-paper { opacity: 0; }
-.back { display: flex; margin: 8px 0 0 -12px; color: var(--ink-2); }
-.back[hidden] { display: none; }
-.back:hover { color: var(--ink); background: transparent; }
-@keyframes inkin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.dk-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: var(--r); background: var(--desk); }
 
 /* the four exchanges: plain rows on hairlines */
 .ex { padding-top: 40px; }
@@ -186,9 +105,6 @@ html[lang="es"] .hero h1 { max-width: 21ch; }
   .ex-list a { justify-self: start; min-height: 44px; }
   /* pinned in view, and out to the page edge on wide screens */
   .tour .demo { position: sticky; top: clamp(24px, calc(50vh - 316px), 72px); padding: 0; margin-right: min(0px, calc((1180px - 100vw) / 2)); }
-  .tour .dk { height: min(600px, calc(100vh - 96px)); }
-  .tour .dk-talk { padding: 0 24px 18px; }
-  .tour .back { margin-top: 6px; }
 }
 
 /* the one deep ink band: real lines set large and light, and the honesty line */
@@ -218,34 +134,10 @@ footer p + p { margin-top: 6px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   .tour { padding-top: 32px; padding-bottom: 64px; }
   .demo { padding-top: 24px; }
-  /* as on the real phone Desk, the letter opens over the chat; the frame keeps its height so the page never jumps */
-  .dk, .dk.has-paper { grid-template-columns: minmax(0, 1fr); height: 560px; }
-  .dk-talk, .dk.has-paper .dk-talk { padding: 0 14px 14px; border-right: 0; }
-  .dk-thread { padding-top: 20px; }
-  .dk-open .h { font-size: 24px; }
-  .dk-open .dk-ch { margin-top: 12px; gap: 5px; }
-  .dk-open .dk-c { padding: 8px 12px; }
-  /* as on the phone Desk: a pinned card names the paper, and the paper opens over the chat when the reply is ready */
-  .dk-pin { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; min-height: 48px; padding: 0 14px; background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--r); font-size: 15px; }
-  .dk-pin[hidden] { display: none; }
-  .dk-pin .pin-k { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dk-pin .pin-a { white-space: nowrap; color: var(--ink-2); }
-  .dk.has-paper .dk-paper { display: none; }
-  .dk.paper-open .dk-paper { display: flex; position: absolute; inset: 0; z-index: 2; animation: fadein .35s ease; }
-  .dk-bar { padding: 8px 10px; }
-  .dk-bar .label { display: none; }
-  .dk-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .dk-b { min-width: 0; padding: 0 8px; min-height: 40px; }
-  .dk-b.close { display: inline-flex; order: -2; }
-  #dkCopy { order: -1; }
-  .dk-scroll { padding: 12px 10px 24px; }
-  .dk-note:not([hidden]) { display: block; margin: 0 4px 12px; font-size: 15px; line-height: 1.45; color: var(--ink); }
-  .dk-sheet { padding: 20px 18px 24px; }
   .ex { padding-top: 32px; }
   .ex-list h3 { font-size: 22px; }
   .nums a { font-size: 34px; }
 }
-@media (max-width: 340px) { .dk, .dk.has-paper { height: 680px; } }
 /* header: language, theme, and the way into the Desk */
 .topnav { display: flex; align-items: center; gap: 4px; }
 button.toplink { background: none; border: 0; padding: 0 10px; cursor: pointer; font-family: var(--sans); }
@@ -256,4 +148,3 @@ button.toplink { background: none; border: 0; padding: 0 10px; cursor: pointer; 
 :root[data-theme="dark"] .themebtn .sun { display: block; }
 .desk-link { padding-left: 10px; }
 @media (max-width: 760px) { .desk-link { display: none; } }
-@media (prefers-reduced-motion: reduce) { .dk *, .dk-film { animation: none !important; transition: none !important; } }
