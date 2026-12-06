@@ -1647,5 +1647,46 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   await q.context().close();
 }
 
+// New chat while the AI is still answering: the answer stays with the chat that asked, never lands on the new one.
+{
+  const slow = (q, ms) => q.route('**/api/chat', async (r) => { await new Promise((z) => setTimeout(z, ms)); r.continue(); });
+  const state = (q) => q.evaluate(() => { const s = window.__desk.state(); return { id: s.chat.id, msgs: s.chat.msgs.length, busy: document.body.classList.contains('busy'), chats: s.store.chats.map((c) => ({ id: c.id, step: c.step, msgs: c.msgs.map((m) => m.r) })) }; });
+  let q = await page(); await slow(q, 1200);
+  await tap(q, 'I’m deep in a claim and stuck');
+  await send(q, 'We lost our house in January. The insurer paid part of the limit and has not answered since Oct 14.');
+  const asked = (await state(q)).id;
+  await q.waitForTimeout(200); await q.click('#newChat');
+  let s = await state(q);
+  ok(s.id !== asked && s.msgs === 0 && !s.busy && await q.locator('.opening').count() === 1, 'new chat while answering: a clean new chat at once, not waiting');
+  await q.waitForTimeout(2500); s = await state(q);
+  ok(s.msgs === 0 && await q.locator('.opening').count() === 1 && await q.locator('.thread .m-a').count() === 0, 'new chat while answering: the late answer does not land on the new chat');
+  const old = s.chats.find((c) => c.id === asked);
+  ok(old && old.msgs[old.msgs.length - 1] === 'a', 'new chat while answering: the answer is kept in the chat that asked');
+  await q.click('#history a[href="#/c/' + asked + '"]'); await q.waitForTimeout(300);
+  ok((await q.locator('.thread .m-a').count()) >= 2, 'new chat while answering: opening the first chat shows its answer');
+  ok(q.errs.length === 0, 'new chat while answering: no page errors ' + q.errs.join(' '));
+  await q.context().close();
+
+  // the same while a letter is being written: the new chat stays empty, the first chat can write it again
+  q = await page(); await slow(q, 1200);
+  await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I own it');
+  await q.locator('.choices:not(.done) .choice').first().click();
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Skip")'); await tap(q, 'Skip');
+  const writing = (await state(q)).id;
+  await q.waitForTimeout(200); await q.click('#newChat'); await q.waitForTimeout(2500);
+  s = await state(q);
+  ok(s.msgs === 0 && !s.busy && !(await q.locator('#letter p.subj').count()), 'new chat while writing: no letter lands on the new chat');
+  const w = s.chats.find((c) => c.id === writing);
+  ok(w && w.step !== 'writing', 'new chat while writing: the first chat is not left stuck writing');
+  ok(q.errs.length === 0, 'new chat while writing: no page errors ' + q.errs.join(' '));
+  await q.context().close();
+
+  // New chat from the Record page leaves the page and its address
+  q = await page();
+  await q.click('.side-links a:has-text("Record")'); await q.waitForTimeout(300); await q.click('#newChat'); await q.waitForTimeout(300);
+  ok(await q.evaluate(() => location.hash === '' && document.getElementById('page').hidden), 'new chat from the Record page: the page closes and its address goes');
+  await q.context().close();
+}
+
 await browser.close(); server.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
