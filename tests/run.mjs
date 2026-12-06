@@ -529,9 +529,8 @@ await p.context().close();
 {
   p = await page({ reducedMotion: 'reduce' }, '/');
   await p.waitForTimeout(200);
-  ok(await p.locator('#dk .dk-sheet .lt p.subj').count() === 1 && await p.locator('#dk .dk-sheet .exp').count() === 1 && /\$42,300/.test(await p.locator('#dk').innerText()), 'landing demo: reduced motion shows the finished paper at once, their message explained and the reply under it');
-  ok(await p.evaluate(() => { const v = document.getElementById('dkFilm'); return v.hidden && !v.getAttribute('src') && !document.getElementById('dk').classList.contains('filming'); }), 'landing demo: under reduced motion the film is never loaded in the demo');
-  ok(await p.locator('#dkBack').isHidden(), 'landing demo: no rewind under reduced motion');
+  ok(await p.evaluate(() => { const v = document.querySelector('#demo video.dk-video'); return !!v && v.controls && !v.autoplay && v.preload === 'metadata' && v.querySelector('source').getAttribute('src') === '/demo/next-step-demo.mp4' && v.getAttribute('poster') === '/demo/poster.jpg'; }), 'landing demo: the recorded demo video, the same file as the /demo/ page, with controls and no autoplay');
+  ok(fs.existsSync(new URL('../public/demo/next-step-demo.mp4', import.meta.url)) && fs.existsSync(new URL('../public/demo/poster.jpg', import.meta.url)) && !/dkFilm|__demo/.test(fs.readFileSync(new URL('../public/landing.js', import.meta.url), 'utf8')), 'landing demo: the video and poster exist, and the scripted replay is gone');
   ok(await p.locator('.band a[href="tel:18009274357"]').count() === 1 && await p.locator('.band a[href="tel:988"]').count() === 1, 'landing band: real public lines');
   ok(/not staffed|not a person/.test(await p.locator('.band').innerText()) && /not legal or insurance advice/.test(await p.locator('.band').innerText()), 'landing band: the honesty line, plain, in the band');
   ok(await p.locator('.btn:not(.ghost)').count() === 1, 'landing: one solid button');
@@ -540,7 +539,7 @@ await p.context().close();
   ok(!/[–—!]/.test(ltxt) && !/\b(seamless|empower|effortless|peace of mind|unlock|get more money)\b/i.test(ltxt), 'landing: no dashes, exclamation marks, banned words or money promises');
   const lcss = fs.readFileSync(new URL('../public/landing.css', import.meta.url), 'utf8');
   ok((lcss.match(/gradient\(/g) || []).length === 1 && /\.hero::after \{[^}]*linear-gradient\(/.test(lcss) && !/backdrop-filter|blur\(/.test(lcss), 'landing: one gradient only, where the film melts into the page, and no blur');
-  ok(await p.locator('.art, .art svg').count() === 0 && await p.locator('img').count() === 1 && await p.locator('img.film').getAttribute('alt') === '' && await p.locator('video').count() === 2 && await p.locator('#dk video#dkFilm[aria-hidden], #dk[aria-hidden="true"] video#dkFilm').count() === 1, 'landing: the film is the one picture (its still, the film, and the same film opening the demo, all decorative), no drawing');
+  ok(await p.locator('.art, .art svg').count() === 0 && await p.locator('img').count() === 1 && await p.locator('img.film').getAttribute('alt') === '' && await p.locator('video').count() === 2 && await p.locator('video.dk-video').count() === 1, 'landing: the film is the one picture (its still, the film, and the same film opening the demo, all decorative), no drawing');
   // the film: under reduced motion it never loads; the finished street is shown at once
   const rest = await p.evaluate(() => { const i = document.querySelector('img.film'), v = document.getElementById('film'); return { film: document.documentElement.dataset.film, src: i.currentSrc.split('/').pop().split('?')[0], shown: getComputedStyle(i).visibility === 'visible' && i.naturalWidth > 0, video: !v.hidden || !!v.getAttribute('src'), skip: !!document.querySelector('.skip, #skip') }; });
   ok(rest.film === 'reduced-motion' && rest.src === 'end.jpg' && rest.shown && !rest.video && !rest.skip, 'landing film: reduced motion shows the finished street at once, no film, and Skip is gone from the page ' + JSON.stringify(rest));
@@ -549,49 +548,12 @@ await p.context().close();
   ok(tels.every((n) => SRC_TEXT.includes(n)), 'landing: every number is in sources.json: ' + tels.join(', '));
   await p.context().close();
   p = await page({}, '/');
-  // the paste lands in the box all at once: the box never holds part of their message
-  await p.evaluate(() => { window.__boxLens = []; new MutationObserver(() => window.__boxLens.push(document.getElementById('dkIn').textContent.length)).observe(document.getElementById('dkIn'), { childList: true, characterData: true, subtree: true }); });
-  await p.locator('#demo').scrollIntoViewIfNeeded();
-  // first the hero film, the same file as the top of the page, then the Desk
-  await p.waitForFunction(() => window.__demo.filming() && !document.getElementById('dkFilm').paused, null, { timeout: 10000 });
-  ok((await p.evaluate(() => document.getElementById('dkFilm').currentSrc)).endsWith('/hero/hero.mp4?v=2') && (await p.evaluate(() => window.__demo.at())) === 0, 'landing demo: it opens with the hero film, the same file the top of the page plays');
-  await p.waitForFunction(() => !window.__demo.filming() && window.__demo.at() === 1, null, { timeout: 25000 });
-  const ft = await p.evaluate(() => document.getElementById('dkFilm').currentTime);
-  ok(ft > 12.5 && ft < 13.8, 'landing demo: the whole film story plays, then the Desk takes over (' + ft.toFixed(2) + ' s)');
-  ok((await p.locator('#dkThread .dk-open .h').innerText()) === 'What happened?' && await p.locator('#dkThread .dk-open .dk-c').count() === 7, 'landing demo: the Desk opens on What happened? with the seven choices');
-  await p.waitForSelector('#dk.has-letter .dk-sheet .lt p.subj', { timeout: 40000 });
-  ok(true, 'landing demo: plays through to the reply');
-  const lens = await p.evaluate(() => window.__boxLens);
-  const PASTE_LEN = (await p.evaluate(() => window.__demo.paste)).length;
-  ok(lens.includes(PASTE_LEN) && lens.every((n) => n === PASTE_LEN || n < 90), 'landing demo: the insurer message lands in the box all at once, never letter by letter');
-  ok(!/Play it again|same few taps/.test(await p.evaluate(() => document.body.innerText)), 'landing demo: no Play it again and no sentence beside it');
-  ok(!/96,000|They offered less|contractor/.test(await p.locator('#dk').innerText()), 'landing demo: the old pushed back path and its $96,000 estimate are gone');
-  // it rests on the reply, then the film comes back and it starts over
-  await p.waitForFunction(() => window.__demo.resting(), null, { timeout: 10000 });
-  const restAt = Date.now();
-  await p.waitForFunction(() => window.__demo.at() === 0 && window.__demo.filming(), null, { timeout: 12000 });
-  const restFor = (Date.now() - restAt) / 1000;
-  ok(restFor > 4 && restFor < 7.5, 'landing demo: it rests about 5 s on the reply, then starts over with the film (' + restFor.toFixed(1) + ' s)');
-  // rewind: one step back at a time, and it plays on from there; from the Desk's first question it goes back to the film
-  await p.evaluate(() => window.__demo.play(4));
-  ok((await p.locator('#dkBack').getAttribute('aria-label')) === 'Go back one step in the example' && (await p.locator('#dkBack').boundingBox()).height >= 44, 'landing demo: the rewind control has a name and is big enough to tap');
-  await p.locator('#dkBack').click();
-  const r3 = await p.evaluate(() => ({ at: window.__demo.at(), said: document.querySelectorAll('#dkThread .dk-u').length, paper: !!document.querySelector('#dk.has-paper') }));
-  await p.locator('#dkBack').click();
-  const r2 = await p.evaluate(() => ({ at: window.__demo.at(), said: document.querySelectorAll('#dkThread .dk-u').length, open: !!document.querySelector('#dkThread .dk-open') }));
-  ok(r3.at === 3 && r3.said === 1 && !r3.paper && r2.at === 2 && r2.said === 0 && r2.open, 'landing demo: each press of rewind goes back one step ' + JSON.stringify([r3, r2]));
-  await p.waitForFunction(() => window.__demo.at() === 3, null, { timeout: 8000 });
-  ok(true, 'landing demo: after rewind it plays on');
-  await p.evaluate(() => window.__demo.show(1)); await p.locator('#dkBack').click();
-  ok((await p.evaluate(() => window.__demo.at())) === 0 && await p.evaluate(() => window.__demo.filming()), 'landing demo: rewind from the first question goes back to the film');
-  await p.evaluate(() => window.__demo.finished()); await p.locator('#dkBack').click();
-  ok((await p.evaluate(() => window.__demo.at())) === 7 && /Writing your reply/.test(await p.locator('#dkThread').innerText()) && await p.locator('#dk.has-letter').count() === 0, 'landing demo: rewind from the finished reply goes back to writing it');
-  await p.evaluate(() => window.__demo.play(1));
-  // off screen both stop, back on screen both go on
+  await p.waitForFunction(() => { const v = document.getElementById('film'); return !v.paused && v.currentTime > 0.3; }, null, { timeout: 10000 });
+  // off screen the film stops, back on screen it goes on
   await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await p.waitForTimeout(500);
-  const off = await p.evaluate(() => ({ film: document.getElementById('film').paused, t: document.getElementById('film').currentTime, demo: window.__demo.moving(), state: document.documentElement.dataset.film }));
+  const off = await p.evaluate(() => ({ film: document.getElementById('film').paused, t: document.getElementById('film').currentTime, state: document.documentElement.dataset.film }));
   await p.waitForTimeout(700);
-  ok(off.film && !off.demo && off.state === 'playing' && (await p.evaluate(() => document.getElementById('film').currentTime)) === off.t, 'landing: off screen the film and the demo stop ' + JSON.stringify(off));
+  ok(off.film && off.state === 'playing' && (await p.evaluate(() => document.getElementById('film').currentTime)) === off.t, 'landing: off screen the film stops ' + JSON.stringify(off));
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await p.waitForFunction((t) => { const v = document.getElementById('film'); return !v.paused && v.currentTime > t + 0.3; }, off.t, { timeout: 8000 });
   ok(true, 'landing film: back on screen it goes on from where it stopped');
@@ -604,86 +566,6 @@ await p.context().close();
   await p.setViewportSize({ width: 375, height: 760 });
   ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 375, 'landing demo: no sideways scroll at 375px');
   await p.context().close();
-}
-
-// 23b. the landing demo says exactly what the Desk says on the same taps: a wildfire, a message from them, their
-// message pasted, the suggested ask, I own it. Checked in English and Spanish, on a computer and a phone.
-{
-  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
-  const SRC = ['../public/desk.js', '../public/app/index.html', '../public/hazards.js', '../public/content.js', '../public/sources.json', '../lib/core.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n').replace(/\\u2019/g, '’').replace(/\\n/g, '\n');
-  for (const lang of ['en', 'es']) {
-    // every chat line, label, choice and button in the demo is one of the Desk's own strings (the model's words are data)
-    let q = await page({}, '/?lang=' + lang);
-    const W = await q.evaluate(() => window.__demo.words);
-    const loose = Object.entries(W).filter(([k]) => !['plain', 'letterEs'].includes(k)).flatMap(([k, v]) => Array.isArray(v) ? v : [v]).concat((W.letterEs || []).filter((x, i) => i !== 2).map((x) => x.replace(/^Asunto: /, '')));
-    const missing = loose.filter((x) => !SRC.includes(x));
-    ok(missing.length === 0, 'landing demo (' + lang + '): every word is a Desk string ' + JSON.stringify(missing));
-    await q.context().close();
-    for (const opts of [{}, PHONE]) {
-      const where = lang + (opts.isMobile ? ', phone' : ', computer');
-      q = await page(opts, '/?lang=' + lang);
-      const demo = {};
-      const grab = (sel) => q.evaluate((sel) => { const o = {}; for (const [k, s] of Object.entries(sel)) { const e = document.querySelector(s); o[k] = e ? (e.matches('textarea') ? e.placeholder : e.innerText) : null; } return o; }, sel);
-      const DEMO_OPEN = { h: '#dkThread .dk-open .h', sub: '#dkThread .dk-open .sub', hz: '#dkThread .dk-open .hz-line', ch: '#dkThread .dk-open .dk-ch', box: '#dkIn' };
-      await q.evaluate(() => window.__demo.show(1)); demo.o1 = await grab(DEMO_OPEN);
-      await q.evaluate(() => window.__demo.show(2)); demo.o2 = await grab(DEMO_OPEN);
-      await q.evaluate(() => window.__demo.show(3)); demo.paste = await grab({ thread: '#dkThread', box: '#dkIn' });
-      await q.evaluate(() => window.__demo.show(5)); demo.ex = await grab({ thread: '#dkThread', kind: '#dkKind', exp: '#dkSheet .exp', pin: '#dk:not(.paper-open) #dkPin:not([hidden]) .pin-k', box: '#dkIn' });
-      await q.evaluate(() => window.__demo.finished());
-      demo.end = await grab({ thread: '#dkThread', kind: '#dkKind', exp: '#dkSheet .exp', letter: '#dkSheet .lt', es: '#dkSheet .es', fine: '#dkFine', note: '#dkNote:not([hidden])', pin: '#dkPin:not([hidden]) .pin-k', tap: '#dkPin:not([hidden]) .pin-a', copy: '#dkCopy', email: '#dkEmail', pdf: '#dkPdf', close: '#dkClose', box: '#dkIn' });
-      const paste = await q.evaluate(() => window.__demo.paste), letter = await q.evaluate(() => window.__demo.letter);
-      await q.context().close();
-      // the same taps on the live Desk, with the model's answers fixed to the demo's
-      q = await page(Object.assign({ hazard: null }, opts), '/app/?lang=' + lang);
-      await q.route('**/api/chat', async (route) => {
-        const b = JSON.parse(route.request().postData() || '{}');
-        if (b.mode === 'explain') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sit: 'low', ask: 'a1', text: W.plain }) });
-        if (b.mode === 'letter') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: letter.join('\n\n'), es: W.letterEs }) });
-        return route.continue();
-      });
-      const OPEN = { h: '.opening h1', sub: '.opening .sub', hz: '.opening .hz-line', ch: '.opening .choices', box: '#composerIn' };
-      const desk = {};
-      desk.o1 = await grab(OPEN);
-      await q.locator('.opening [data-hz="wildfire"]').click(); await q.waitForSelector('.opening [data-open]');
-      desk.o2 = await grab(OPEN);
-      await q.locator('.opening [data-open="msg"]').click(); await q.waitForSelector('.thread .m-a .note');
-      desk.paste = await grab({ thread: '.thread', box: '#composerIn' });
-      await q.fill('#composerIn', paste); await q.click('#send');
-      await q.waitForSelector('.choices:not(.done) .choice[data-v="a1"]');
-      desk.ex = await grab({ thread: '.thread', kind: '#paperKind', exp: '#explain', pin: '#pin:not([hidden]) .pin-k', box: '#composerIn' });
-      await q.locator('.choices:not(.done) .choice[data-v="a1"]').click(); await q.waitForSelector('.choices:not(.done) .choice[data-v="own"]');
-      await q.locator('.choices:not(.done) .choice[data-v="own"]').click(); await q.waitForSelector('#letter p.subj', { state: 'attached' });
-      await q.waitForSelector('.choices:not(.done) .choice[data-v="another"]');
-      desk.end = await grab({ thread: '.thread', kind: '#paperKind', exp: '#explain', letter: '#letter', es: '#esCopy:not([hidden])', fine: '.paperfine', note: '#paperNote:not([hidden])', pin: '#pin:not([hidden]) .pin-k', tap: '#pin:not([hidden]) .pin-a', copy: '#copyBtn', email: '#emailBtn', pdf: '#printBtn', close: '#paperClose', box: '#composerIn' });
-      ok(q.errs.length === 0, 'landing demo vs Desk (' + where + '): the Desk ran without errors ' + q.errs.join('|'));
-      await q.context().close();
-      // on a computer the Desk hides the phone-only parts; read only what each one shows
-      const phoneOnly = ['note', 'pin', 'tap', 'close'];
-      for (const stage of ['o1', 'o2', 'paste', 'ex', 'end']) {
-        const diff = Object.keys(demo[stage]).filter((k) => !(opts.isMobile ? [] : phoneOnly).includes(k) || stage !== 'end').filter((k) => norm(demo[stage][k]) !== norm(desk[stage][k]));
-        ok(diff.length === 0, 'landing demo vs Desk (' + where + '), ' + stage + ': the same words ' + JSON.stringify(diff.map((k) => ({ k, demo: norm(demo[stage][k]).slice(0, 160), desk: norm(desk[stage][k]).slice(0, 160) }))));
-      }
-    }
-  }
-}
-
-// 23c. the landing demo: every piece of text at every step meets AA, light and dark, English and Spanish, computer and phone
-{
-  const bad = [];
-  for (const theme of ['light', 'dark']) for (const lang of ['en', 'es']) for (const opts of [{}, PHONE]) {
-    const q = await page(Object.assign({ colorScheme: theme }, opts), '/?lang=' + lang);
-    await q.evaluate((t) => { if (window.nsTheme.current() !== t) window.nsTheme.toggle(); }, theme);
-    await q.locator('#demo').scrollIntoViewIfNeeded();
-    const end = await q.evaluate(() => window.__demo.end);
-    for (let n = 1; n <= end; n++) {
-      await q.evaluate((n) => n === window.__demo.end ? window.__demo.finished() : window.__demo.show(n), n);
-      await q.waitForTimeout(500);
-      const w = worst(await contrastScan(q, '#dk'));
-      if (w.r < 4.5) bad.push([theme, lang, opts.isMobile ? 'phone' : 'computer', n, w]);
-    }
-    await q.context().close();
-  }
-  ok(bad.length === 0, 'landing demo: every step reads at AA (4.5 to 1) in both themes and languages, computer and phone ' + JSON.stringify(bad.slice(0, 4)));
 }
 
 // 24. server: numbers the model invents never reach the paper, and sheets parse
@@ -955,7 +837,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
   await p.context().close();
   p = await page(Object.assign({ locale: 'es-MX' }, PHONE), '/?lang=es');
   ok((await p.locator('.hero .lede-big').innerText()).startsWith('Una herramienta gratuita que le ayuda a comunicarse') && /^Empiece con una carta/.test(await p.locator('.intro .lede').innerText()) && (await p.locator('#watchBtn').innerText()) === 'Demo', 'landing intro in Spanish: both lines and Demo');
-  ok(/después de un desastre natural en California\.$/.test(await p.locator('.hero .lede-big').innerText()) && /desastre natural en California/.test(await p.title()) && (await p.locator('#dkBack').getAttribute('aria-label')) === 'Volver un paso en el ejemplo', 'landing in Spanish: desastre natural en California, and the rewind control is named in Spanish');
+  ok(/después de un desastre natural en California\.$/.test(await p.locator('.hero .lede-big').innerText()) && /desastre natural en California/.test(await p.title()), 'landing in Spanish: desastre natural en California');
   ok((await p.locator('.hero .cta + .honest').innerText()) === 'Información general de fuentes públicas, no es asesoría legal ni de seguros.', 'landing in Spanish: only the general information line under the buttons');
   const sbe = await p.locator('#startBtn').boundingBox();
   ok(sbe.y + sbe.height <= 760 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 375, 'landing intro in Spanish: Empezar above the fold on a 375 by 760 phone, no sideways scroll');
