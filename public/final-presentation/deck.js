@@ -26,9 +26,11 @@ const slides = [...document.querySelectorAll('.slide')];
 const notes = document.getElementById('notes');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur = 0, busy = false;
-slides.forEach(s => { s.step = 0; s.max = Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step)); });
+slides.forEach(s => { s.step = 0; s.max = s.dataset.video ? 1 : Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step)); });
 
 function applySteps(s) {
+  const v = s.querySelector('video');                       // video slide: step 1 plays, step 0 shows the poster
+  if (v) { if (s.step >= 1) v.play().catch(() => {}); else { v.pause(); v.currentTime = 0; } }
   s.querySelectorAll('[data-step]').forEach(e => {
     const on = +e.dataset.step <= s.step, was = e.classList.contains('on');
     e.classList.toggle('on', on);
@@ -69,7 +71,7 @@ function go(i, back) {
   if (busy || i < 0 || i >= slides.length || i === cur) return;
   busy = true;
   const out = slides[cur], inn = slides[i];
-  inn.step = back ? inn.max : 0; applySteps(inn);
+  inn.step = back && !inn.dataset.video ? inn.max : 0; applySteps(inn);
   inn.classList.add('active'); inn.style.zIndex = 2; out.style.zIndex = 1;
   const type = T[back ? 'fade' : (inn.dataset.transition || 'fade')];
   const dur = reduce ? 1 : 1000, opt = { duration: dur, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' };
@@ -78,6 +80,7 @@ function go(i, back) {
   if (type.out) out.animate(type.out, opt);
   a.onfinish = () => {
     a.cancel(); out.getAnimations().forEach(x => x.cancel());
+    out.querySelectorAll('video').forEach(v => v.pause());
     out.classList.remove('active', 'in'); inn.style.zIndex = out.style.zIndex = '';
     cur = i; busy = false; showNotes();
   };
@@ -94,7 +97,7 @@ addEventListener('keydown', e => {
   else if (/^[1-9]$/.test(e.key)) go(+e.key - 1);
   else if (e.key === 'Home') go(0);
 });
-addEventListener('click', e => { if (e.target.closest('a')) return; next(); });
+addEventListener('click', e => { if (e.target.closest('a, video')) return; next(); });
 
 /* touch: swipe */
 let x0 = null;

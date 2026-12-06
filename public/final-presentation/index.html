@@ -59,18 +59,33 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #s1 .h2 { top: 850px; }
 #s1 .attr { top: 975px; }
 
-/* === 2 JOURNEY === */
-#s2 .title { top: 150px; font-size: 96px; }
-.stages { position: absolute; left: 128px; right: 128px; top: 470px; display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 28px; }
-.stage { position: relative; padding: 36px 0 0 14px; height: 130px; font-size: 52px; letter-spacing: -0.02em; }
-.stage .line { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--rule); transform: scaleX(0); transform-origin: left; }
-.in .stage .line { transform: none; transition: transform 1.1s var(--out); transition-delay: calc(var(--i) * 140ms + 500ms); }
-.stage .mark { position: absolute; inset: 0; background: var(--hl); transform: scaleX(0); transform-origin: left; z-index: 0; transition: transform .9s var(--ease); }
-.stage .mark::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ink); }
-.stage.on .mark { transform: none; }
-.stage span { position: relative; z-index: 1; }
-#s2 .note { top: 690px; width: 1450px; }
-#s2 .stat { top: 880px; width: 1664px; font-size: 38px; line-height: 1.3; color: var(--muted); }
+/* === 2 JOURNEY MAP: stages across, rows down, Respond highlighted === */
+#s2 .jr { position: absolute; left: 128px; right: 128px; top: 84px; }
+#s2 .row { position: relative; z-index: 1; display: grid; grid-template-columns: 190px repeat(5, 1fr); border-top: 2px solid var(--rule); font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; }
+#s2 .row.hrow { border-top: 0; border-bottom: 2px solid var(--rule); }
+#s2 .rl { color: var(--muted); padding: 14px 0 0; }
+#s2 .c { padding: 14px 14px 11px; }
+#s2 .c.hd { padding: 0 8px 16px; text-align: center; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; }
+#s2 .hd svg { display: block; margin: 0 auto 10px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#s2 .hd svg text { fill: var(--ink); stroke: none; }
+#s2 .q { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-style: italic; font-size: 34px; line-height: 1.13; letter-spacing: 0; }
+#s2 .hlcol { position: absolute; z-index: 0; top: -14px; bottom: -14px; left: calc(190px + (100% - 190px) * .4); width: calc((100% - 190px) * .2); background: var(--hl); }
+#s2 .hlcol[data-step] { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease); }
+#s2 .hlcol[data-step].on { transform: none; }
+#s2 .feel { height: 232px; }
+#s2 .feel .rl small { display: block; font-size: 32px; position: absolute; left: 0; }
+#s2 .feel .rl small:first-of-type { top: 70px; }
+#s2 .feel .rl small.w2 { top: 178px; }
+#s2 .fplot { grid-column: 2 / 7; position: relative; }
+#s2 .fline { position: absolute; left: 0; top: 0; fill: none; stroke: #9A9387; stroke-width: 3; }
+#s2 .face { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+#s2 .face svg { display: block; margin: 0 auto 4px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+#s2 .face svg .e { fill: var(--ink); stroke: none; }
+#s2 .face b { display: block; font-weight: 400; font-size: 36px; line-height: 1.1; letter-spacing: -0.015em; }
+#s2 .face span { display: block; font-size: 32px; color: var(--muted); line-height: 1.15; }
+/* rows rise in, one after the other */
+#s2 .row { opacity: 0; transform: translateY(24px); }
+#s2.in .row { opacity: 1; transform: none; transition: opacity .8s var(--out), transform 1s var(--out); transition-delay: calc(var(--r, 0) * 150ms + 450ms); }
 
 /* === 3 ITERATION === */
 #s3 .headline { top: 110px; }
@@ -90,7 +105,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #s4 .foot { top: 930px; }
 
 /* === 5 DEMO === */
-#s5 .title { top: 250px; font-size: 150px; line-height: 1.0; width: 1500px; }
+#s5 video { position: absolute; inset: 0; width: 1920px; height: 1080px; background: #000; object-fit: contain; display: block; }
 .btn { position: absolute; left: 128px; top: 690px; display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 48px; letter-spacing: -0.01em; padding: 34px 56px; border-radius: 4px; }
 .btn:hover { background: #3A342E; }
 
@@ -279,17 +294,8 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   <p class="pad label attr" data-step="1">May to December 2025, in her words.</p>
 </section>
 
-<!-- === TITLE === (wipe up) -->
-<section class="slide" id="stitle" data-transition="wipe-up" data-notes="0:40 to 0:50 | SABRINA | Who we are Say: Most people don&#x27;t know how to do what Krista did. That&#x27;s why we built Next Step. We are Karthik, Sabrina and Peggy, and Next Step is a free tool that helps people talk to their insurance company after a disaster. We built it with The After Collective, a group building free recovery support for fire survivors.">
-  <h1 class="pad display split go">Next Step</h1>
-  <p class="pad body sub">A free tool that helps people talk to their insurance company after a disaster.</p>
-  <div class="two">
-    <div class="rule-top"><p class="label">Our team</p><p class="v">Karthik Ventrapragada, Sabrina Shi, Peggy Chao</p></div>
-    <div class="rule-top"><p class="label">Our partner</p><p class="v">The After Collective, building free recovery support for fire survivors</p></div>
-  </div>
-</section>
 <!-- === PROBLEM === (push left) -->
-<section class="slide" id="sctx" data-transition="push-left" data-notes="0:50 to 1:10 | SABRINA | The problem Say: Krista is not rare. After the 2025 LA fires alone, people filed 41,727 insurance claims. This semester we talked to 23 people: 17 survivors and recovery workers, and 6 insurance professionals. We started with fire survivors, but the same problems came up for earthquakes, floods and storms, so Next Step is for anyone in California with a claim after a natural disaster. Source: California Department of Insurance, LA County Wildfire Claims Tracker, July 6, 2026. The 41,727 includes home, business, living-expense and other claims from the Eaton and Palisades fires.">
+<section class="slide" id="sctx" data-transition="push-left" data-notes="0:40 to 1:00 | SABRINA | The problem Say: Krista is not rare. After the 2025 LA fires alone, people filed 41,727 insurance claims. This semester we talked to 23 people: 17 survivors and recovery workers, and 6 insurance professionals. We started with fire survivors, but the same problems came up for earthquakes, floods and storms, so Next Step is for anyone in California with a claim after a natural disaster. Source: California Department of Insurance, LA County Wildfire Claims Tracker, July 6, 2026. The 41,727 includes home, business, living-expense and other claims from the Eaton and Palisades fires.">
   <h2 class="pad title split go">Insurance is where recovery gets stuck</h2>
   <div class="num big" data-to="41727" data-auto><b>41,727</b></div>
   <p class="pad body lab">insurance claims after just one disaster: the 2025 LA fires</p>
@@ -299,22 +305,8 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
   <p class="pad label src" data-step="1">Source: California Department of Insurance, LA County Wildfire Claims Tracker, July 6, 2026</p>
 </section>
-<!-- === 2 JOURNEY === (wipe up) -->
-<section class="slide" id="s2" data-transition="wipe-up"
- data-notes="1:10 to 1:35 | SABRINA | Where people get stuck. End with: Karthik will show you why this step, and what we built. Say: This is what a claim looks like, step by step, from our interviews. You file. You get an offer. You respond. You settle. You repair. Under each step is what went wrong for someone we talked to. The step that decides how much people get is Respond, when the insurer sends a number, says no or goes quiet, and you have to answer. That is where we decided to work.">
-  <h2 class="pad title split go">Where people get stuck in a claim</h2>
-  <div class="stages">
-    <div class="stage" style="--i:0"><div class="line"></div><span>File a claim</span></div>
-    <div class="stage" style="--i:1"><div class="line"></div><span>Get an offer</span></div>
-    <div class="stage" style="--i:2" data-step="1" id="respond"><div class="line"></div><div class="mark"></div><span>Respond</span></div>
-    <div class="stage" style="--i:3"><div class="line"></div><span>Settle</span></div>
-    <div class="stage" style="--i:4"><div class="line"></div><span>Repair</span></div>
-  </div>
-  <p class="pad body note" data-step="2">The offer arrives. The homeowner has to answer, and nobody says what to ask.</p>
-  <p class="pad body stat" data-step="3">From 26 interviews with 23 people.</p>
-</section>
 <!-- === WHY RESPOND === (split) -->
-<section class="slide" id="slev" data-transition="split" data-notes="1:35 to 1:55 | KARTHIK | Why that step Say: At the midpoint we were asked why this step matters most. Krista is one answer. Here are two more. A public adjuster told us homeowners often get 30 to 40 percent of their repair costs in the first offer. A homeowner from the Christchurch earthquakes saw a repair estimate go from under 100,000 dollars to over a million once an engineer looked again. And the other side: a family in the 2017 Sonoma fires settled early. When their plumbing failed weeks later, the insurer would not pay. Once you settle, there is nothing left to ask for. So we focused on the moment the insurer responds. If asked: these are individual accounts, not statistics. Jordan Eller (public adjuster, his estimate), Phillipa Moore (New Zealand), Jack Langhoff&#x27;s family (his account; he was a child).">
+<section class="slide" id="slev" data-transition="wipe-up" data-notes="1:00 to 1:20 | KARTHIK | Why the first offer matters Say: Krista is one answer to why this matters. Here are two more. A public adjuster told us homeowners often get 30 to 40 percent of their repair costs in the first offer. A homeowner from the Christchurch earthquakes saw a repair estimate go from under 100,000 dollars to over a million once an engineer looked again. And the other side: a family in the 2017 Sonoma fires settled early. When their plumbing failed weeks later, the insurer would not pay. Once you settle, there is nothing left to ask for. So we focused on the moment the insurer responds, and that is the step you will see next on the map. If asked: these are individual accounts, not statistics. Jordan Eller (public adjuster, his estimate), Phillipa Moore (New Zealand), Jack Langhoff&#x27;s family (his account; he was a child).">
   <h2 class="pad headline split go">The first offer is often not the final one</h2>
   <div class="three">
     <div class="rule-top" data-step="1"><p class="who2">A public adjuster</p><p class="d">told us homeowners often get 30 to 40% of their repair costs at first.</p></div>
@@ -322,6 +314,29 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
     <div class="rule-top" data-step="3"><p class="who2">A family in the 2017 Sonoma fires</p><p class="d">settled early. When the plumbing failed weeks later, the insurer would not pay.</p></div>
   </div>
   <p class="hlbox" data-step="4"><span>So we focused on the moment the insurer responds, before people settle.</span></p>
+</section>
+<!-- === 2 JOURNEY MAP === (push left) -->
+<section class="slide" id="s2" data-transition="push-left"
+ data-notes="1:20 to 1:45 | SABRINA | Where people get stuck Say: This is what a claim looks like from our interviews, and how it feels. You file a claim. You get an offer. You respond. You settle. You repair. Read across the rows: what people are doing, what they said, how they felt, what went wrong. Feelings come from people we talked to: Unsure from a house-fire survivor, Worn down and Still waiting from Krista, Frozen from a Palisades rebuilder, Caught short from a family in the 2017 fires. Click. The bottom of the curve is Respond: the insurer sends a number, says no or goes quiet, and nobody tells you what to ask. Before and after it, partners like The After Collective can help. Settling is too late to change anything. Next Step is built for the Respond column. Source: 26 interviews with 23 people. Quotes in the Saying row are word for word from our transcripts: Krista Nov 11 (File a claim: not received the full policy, Repair: never expected it to take this long, and the adjuster line, said as a new adjuster every month), Phillipa Moore Nov 22 (Settle, with the word that dropped). Use them without names; permission confirmed by the team.">
+  <div class="jr">
+    <div class="hlcol" data-step="1"></div>
+    <div class="row hrow" style="--r:0"><div class="rl"></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M12 6h17l8 8v28H12z"/><path d="M29 6v8h8"/><path d="M18 25h14M18 32h14"/></svg><span>File a claim</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M12 6h17l8 8v28H12z"/><path d="M29 6v8h8"/><path d="M29 22.5c-1-2-8-2.5-8 1.5 0 4 9 2 9 6.500 0 3.500-8 3.500-9.500 1M24.500 19v3M24.500 33v3"/></svg><span>Get an offer</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M32 8l8 8L19 37l-10 2 2-10z"/><path d="M27 13l8 8"/><path d="M26 42h14"/></svg><span>Respond</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M24 41S7 30 7 19a8.500 8.500 0 0117-3 8.500 8.500 0 0117 3c0 11-17 22-17 22z"/></svg><span>Settle</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M9 39l17-17"/><path d="M28 9a9 9 0 0010 11l-5.500-1.500L31 13z"/><path d="M33 29l8 8"/></svg><span>Repair</span></div></div>
+    <div class="row" style="--r:1"><div class="rl">Doing</div><div class="c ">Reports the loss, finds the policy</div><div class="c ">Adjuster inspects, sends a number</div><div class="c ">Answers a denial, low offer or silence</div><div class="c ">Accepts the payout</div><div class="c ">Rebuilds, cleans up, finds housing</div></div>
+    <div class="row" style="--r:2"><div class="rl">Saying</div><div class="c "><p class="q">“I have not received our full insurance policy.”</p></div><div class="c "><p class="q">“A new adjuster almost every month.”</p></div><div class="c "><p class="q">“How did you get to that number?”</p></div><div class="c "><p class="q">“…settled, probably for less than they were entitled to.”</p></div><div class="c "><p class="q">“Never expected it would take this long.”</p></div></div>
+    <div class="row feel" style="--r:3"><div class="rl">Feeling<small>better</small><small class="w2">worse</small></div>
+      <div class="fplot"><svg class="fline" width="1474.0" height="236" viewBox="0 0 1474.0 236"><line x1="181.1" y1="38.3" x2="408.5" y2="67.7"/><line x1="475.8" y1="77.0" x2="703.4" y2="111.0"/><line x1="770.7" y1="111.7" x2="998.1" y2="82.3"/><line x1="1065.7" y1="80.3" x2="1292.7" y2="95.7"/></svg><div class="face" style="left:147.4px;top:6px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 39q4.5-3.5 9 0t9 0"/></svg><b>Unsure</b><span>house-fire survivor</span></div><div class="face" style="left:442.2px;top:44px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 40q9-8 18 0"/></svg><b>Worn down</b><span>Krista</span></div><div class="face" style="left:737.0px;top:88px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M20 38h16"/></svg><b>Frozen</b><span>Palisades rebuilder</span></div><div class="face" style="left:1031.8px;top:50px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 39q9-5 18 0"/></svg><b>Caught short</b><span>2017 family</span></div><div class="face" style="left:1326.6px;top:70px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 40q9-7 18 0"/></svg><b>Still waiting</b><span>Krista</span></div></div></div>
+    <div class="row" style="--r:4"><div class="rl">Pain point</div><div class="c ">Told the policy wasn’t active</div><div class="c ">Calls go unreturned</div><div class="c ">Nobody says what to ask</div><div class="c ">Money runs out</div><div class="c ">Home stays unlivable</div></div>
+    <div class="row" style="--r:5"><div class="rl">Opportunity</div><div class="c ">Partners like TAC</div><div class="c ">Partners like TAC</div><div class="c ">Next Step: one ask, one letter</div><div class="c ">Too late to change</div><div class="c ">Partners like TAC</div></div>
+  </div>
+</section>
+<!-- === TITLE === (wipe up) -->
+<section class="slide" id="stitle" data-transition="split" data-notes="1:45 to 1:55 | SABRINA | Who we are Say: Most people don&#x27;t know how to do what Krista did. That&#x27;s why we built Next Step. We are Karthik, Sabrina and Peggy, and Next Step is a free tool that helps people talk to their insurance company after a disaster. We built it with The After Collective, a group building free recovery support for fire survivors.">
+  <h1 class="pad display split go">Next Step</h1>
+  <p class="pad body sub">A free tool that helps people talk to their insurance company after a disaster.</p>
+  <div class="two">
+    <div class="rule-top"><p class="label">Our team</p><p class="v">Karthik Ventrapragada, Sabrina Shi, Peggy Chao</p></div>
+    <div class="rule-top"><p class="label">Our partner</p><p class="v">The After Collective, building free recovery support for fire survivors</p></div>
+  </div>
 </section>
 <!-- === SOLUTION === (push left) -->
 <section class="slide" id="show" data-transition="push-left" data-notes="1:55 to 2:15 | KARTHIK | What we built Say: So we built Next Step. It helps with every exchange with your insurer. You tell it what&#x27;s happening: they pushed back, they sent you a message, a call or visit is coming up, or you&#x27;re deep in a claim and stuck. Tap one, type in your own words, or paste what they sent. It explains it in plain words and what you can ask for. Then it helps with the next step: a letter with one clear ask that you edit and send yourself, or what to say on the call and what to have ready when the adjuster visits. People ask us why not just use ChatGPT. ChatGPT helps if you already know what to ask. Most people in a claim don&#x27;t. Next Step offers the asks our interviews and experts pointed to, with a note on when to pick each one. And it only uses a checked list of California sources, so it won&#x27;t hand you a rule from another state or a deadline that doesn&#x27;t exist. Jon actually had Claude open during his session, because he&#x27;s comfortable with AI. He said Next Step would help someone like his adult children, who aren&#x27;t. It&#x27;s free and it&#x27;s not legal advice. If asked about the tech: Meta&#x27;s Llama 3.3 70B on Cloudflare Workers AI, hosted on Cloudflare Pages, all on free tiers. Prompts live on the server. Nothing a person types is stored by us. Check before class: if an Anthropic key is set in Cloudflare, the live site uses a Claude model, so say Claude.">
@@ -338,7 +353,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 <!-- === 7 DEMO SETUP === (split) -->
 <section class="slide" id="soffer" data-transition="wipe-up"
  data-notes="2:15 to 2:25 | KARTHIK | Demo setup Say: Let me show you. Say the insurer sends this: an offer of 42,300 dollars that leaves out repairs to the underground water lines. I made this offer up for the demo. Let&#x27;s see what Next Step does with it.">
-  <p class="pad label eyebrow">Live demo</p>
+  <p class="pad label eyebrow">Demo</p>
   <h2 class="pad headline split go">Demo: a low offer</h2>
   <div class="grid2">
     <div class="rule-top"><p class="label">Insurer’s offer</p><div class="amt big" data-to="42300" data-pre="$" data-auto><b>$42,300</b></div></div>
@@ -346,11 +361,10 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
   <div class="askrow" data-step="2"><p class="a">We made this offer up for the demo.</p><p class="b">Next Step will ask for a written breakdown of how they got the number.</p></div>
 </section>
-<!-- === 5 DEMO === (zoom) -->
-<section class="slide" id="s5" data-transition="zoom"
- data-notes="2:25 to 5:25 | KARTHIK | LIVE DEMO, at least 3 minutes. Have next-step-2fg.pages.dev/app/ open in another tab on a fresh chat while the solution slide is up. Step 1, say: I am going to show you a live demo. The situation is the moment that family was in. The insurer sends a number and leaves out the water lines. I made this message up. Step 2, tap I got a message from them and paste: Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement. Step 3, say: as the homeowner I see a number and a line saying the water lines are not included. Nothing tells me how they got the number or what to ask. Step 4, tap Show how the number was figured, line by line. It explains the message in plain words first. If the plain words box is thin, do not dwell, point at the letter. If nothing shows after 15 seconds, go to the backup slide. Step 5, tap I own it. Read the request line out loud: Please explain in writing how you calculated the offer, line by line, and what it does not include. Tap Copy. Step 5b, only if you are under 4:45: start a new chat and tap I&#x27;m deep in a claim and stuck, the path we added after Jon&#x27;s session. Then New chat and A call or visit is coming up: what to say and what to have ready. Step 5c, one sentence: it reads what the insurer sent, explains it in plain words and puts one ask into a letter; every rule, number and phone line comes from checked public sources; it does not give legal advice or send anything for you. Switch back to the slides. Step 6, say: this is the question that family needed to ask, how did you get to that number. Stop. Quota: about 140 to 160 AI replies a day, resets about 4 PM Pacific, so rehearse once.">
-  <h2 class="pad title display split go" style="font-size:150px">How did you get<br>to that number?</h2>
-  <a class="btn" data-step="1" href="https://next-step-2fg.pages.dev/app/" target="_blank" rel="noopener">Open Next Step ↗</a>
+<!-- === 5 DEMO VIDEO === (zoom) -->
+<section class="slide" id="s5" data-transition="zoom" data-video="1"
+ data-notes="2:25 to 5:25 | KARTHIK | DEMO VIDEO (replaces the live demo). The deck plays the recorded demo, no live site needed. Press space or click Next once to start it; press again to move on (it pauses). Click the video to pause or play. The video runs 3:16 and has no sound, so talk over it. It starts with two cards, then the landing page, then the app: the insurer sends 42,300 dollars and leaves out the underground water lines, Next Step explains the message in plain words, and one ask goes into a letter. Say over it: this is the moment that family was in. The insurer sends a number and leaves out the water lines. I made this message up. As the homeowner I see a number and nothing tells me how they got it or what to ask. Next Step explains the message in plain words, you pick one ask, and it writes the letter. Read the request line when it shows: Please explain in writing how you calculated the offer, line by line, and what it does not include. Every rule, number and phone line comes from checked public sources; it does not give legal advice or send anything for you. When it ends, say: this is the question that family needed to ask, how did you get to that number. Stop. Timing: the video is 16 seconds over this block. Press space to move on when you are ready, or start talking about Who has used it as it ends. If it will not play: the same video is on the team Drive, https://drive.google.com/file/d/1DBY3lJigGPCIGwFzTdYDjcMHAT-3pp1R/view, and the full quality file is pitch-deck/Next Step - Backup Demo Video.mp4. The live site is next-step-2fg.pages.dev/app/ if you would rather demo live. The demo-offer message to paste: Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement.">
+  <video id="demovid" src="img/demo-video.mp4" poster="img/demo-poster.jpg" controls playsinline preload="auto"></video>
 </section>
 <!-- === 4 REAL USERS === (wipe up) -->
 <section class="slide" id="susers" data-transition="wipe-up"
