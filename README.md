@@ -1,6 +1,46 @@
 # Next Step (v3)
 
-A free guide for California wildfire survivors dealing with a home insurance claim. Student prototype built with mentorship from The After Collective. Not legal or insurance advice.
+A free website that helps people in California talk to their insurer after a natural disaster, across every exchange: a letter, a message they got, a call or an adjuster visit. Student prototype from UC Berkeley's Fung Fellowship (Building Health, Fall 2026), built with mentorship from The After Collective. Not legal or insurance advice.
+
+**Live:** https://next-step-2fg.pages.dev (no sign-in; the chat is at `/app/`)
+
+![Next Step: the chat on the left, the letter on the right](docs/screenshot.png)
+
+## Quick start
+
+Needs Node 20 or newer. No account or key is needed to run it locally; the AI is a pretend one.
+
+```
+git clone https://github.com/nextstep-wildfire/next-step.git
+cd next-step
+node dev/dev-server.js 8788
+```
+
+Then open http://localhost:8788. To put it online, follow "Deploy in about 15 minutes" below.
+
+## Settings it reads (names only, never commit values)
+
+| Name | Kind | Needed? | What it does |
+|---|---|---|---|
+| `AI` | Workers AI binding | Yes, for live chat | The free Llama model. Without it the site pauses the chat and still offers checklists and a standard letter. |
+| `AI_MODEL` | Variable | No | Swap to a smaller free model (see "Changing things"). |
+| `ANTHROPIC_API_KEY` | Secret | No, costs money | Use Claude instead of the free model. Set a spending limit first. |
+| `ANTHROPIC_MODEL` | Variable | No | Which Claude model, when the key is set. |
+| `COUNTS` | Analytics Engine binding | No | Cookie-free usage counts. Off until turned on (`docs/DESIGN.md`, Hand-over). |
+| `FEEDBACK_WEBHOOK` | Secret | No | Where the "Tell us" form sends messages. Off until The After Collective gives an inbox. |
+
+## Taking ownership (for The After Collective)
+
+1. Ask the team to transfer this GitHub repository to your organization (Settings, Danger Zone, Transfer), or fork it.
+2. In your own free Cloudflare account, create the Pages project from the repository ("Deploy in about 15 minutes", steps 2 to 5). Then the team deletes theirs, or points the old address at yours.
+3. Do the steps in `docs/DESIGN.md`, "Hand-over": counts, the Tell us inbox, and a domain if you want one.
+4. Before sharing widely: a legal review of the letter wording, and the adversarial test conversations.
+
+## Contact
+
+Built by Karthik (Dhana Karthikeya Ventrapragada, vdkarthikeya@berkeley.edu), Sabrina Shi (sabrinashi31@berkeley.edu) and Peggy Pei-Yu Chao (peggychao@berkeley.edu). Partner: The After Collective. The team's full handover doc (research, users, recommendations) is shared with the partner in Google Drive as 00_CANONICAL.
+
+## What's in the folder
 
 - `public/` is the website (plain HTML, CSS and JavaScript, no build step).
 - `functions/api/chat.js` and `lib/core.js` are the small backend. It answers typed questions, writes letters and explains insurer messages. All prompts live on the server, and every rule, number and phone number must come from `public/sources.json`.
@@ -76,6 +116,9 @@ The automated test needs Playwright installed: `npm i -D playwright`, then `npx 
 - Phone numbers for help shows real public lines. Next Step has no staff and the page says so. 911 and 988 are shown but are not yet in `sources.json`.
 - The letter format and wording have not had legal review (see `docs/DESIGN.md`).
 - Mobile homes and condos are not checked.
+- Not tested yet (as of Dec 5, 2026): Spanish with the real AI model, a native Spanish speaker's read, Safari, a real phone.
+- Cloudflare's Workers AI data terms for survivor text have not been checked.
+- Some screens still say "Desk", the old name for the chat and paper workspace.
 
 ## Pages
 
