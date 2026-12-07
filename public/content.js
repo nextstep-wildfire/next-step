@@ -21,7 +21,8 @@
     ],
     smoke: [
       ['a1', 'Please explain in writing how you will investigate the smoke and ash damage to my home, including any testing.', M('Explain in writing how you will investigate', 'Explicar por escrito cómo investigarán', '书面说明将如何调查')],
-      ['a2', 'Please confirm in writing whether you will pay for testing of my home by a qualified professional, and what you need from me.', M('Will you pay for testing?', '¿Pagarán las pruebas?', '是否赔付检测费用？')]
+      ['a2', 'Please confirm in writing whether you will pay for testing of my home by a qualified professional, and what you need from me.', M('Will you pay for testing?', '¿Pagarán las pruebas?', '是否赔付检测费用？')],
+      ['a3', 'Please explain in writing why your cleanup and repair scope differs from my expert’s report, which I am sending with this letter.', M('Explain why their cleanup plan differs from my expert’s', 'Explicar por qué su plan de limpieza es distinto del de mi experto', '书面说明其清理方案为何与我的专家报告不同')]
     ],
     other: [
       ['a1', 'Please list in writing the documents, forms and information you need from me to process my claim.', M('List what you need from me to move my claim forward', 'Enumerar lo que necesitan de mí para avanzar mi reclamo', '列出推进我的理赔所需的材料')],
@@ -47,7 +48,7 @@
     denied: { a1: 'Request for a written explanation of the claim decision', a2: 'Request for copies of my claim file', a3: 'Request to review the claim decision again' },
     low: { a1: 'Request for a line-by-line explanation of the settlement offer', a2: 'Request to review my contractor estimate', a3: 'Request to confirm my policy limits' },
     quiet: { a1: 'Request for a written update on my claim', a2: 'Request for a claims supervisor to review my claim', a3: 'Request to confirm the deadlines on my claim' },
-    smoke: { a1: 'Request for a written plan for the smoke and ash investigation', a2: 'Request to confirm payment for smoke and ash testing' },
+    smoke: { a1: 'Request for a written plan for the smoke and ash investigation', a2: 'Request to confirm payment for smoke and ash testing', a3: 'Request to explain how your cleanup scope differs from my expert’s report' },
     other: { a1: 'Request for a list of what you need from me', a2: 'Request to confirm nothing else is needed' },
     fu: 'Confirming our conversation',
     nr: 'Following up on my earlier letter'
@@ -106,11 +107,12 @@
         M('Your policy’s dollar limit can run out before the time does, so ask in writing where you stand.', 'El límite en dólares de su póliza puede agotarse antes que el plazo, así que pregunte por escrito cuál es su situación.', '保单的金额上限可能比时间先用完，所以请以书面形式询问您目前的使用情况。'),
         M('After a total loss your insurer must offer to renew for at least the next two renewal periods. Ask your agent to confirm this for your policy.', 'Después de una pérdida total, su aseguradora debe ofrecerle renovar al menos los dos períodos de renovación siguientes. Pida a su agente que lo confirme para su póliza.', '全损之后，保险公司必须至少为接下来的两个续保期提供续保。请让您的代理人就您的保单予以确认。')],
       plain: M('Know when your living-expense coverage ends and ask early about extensions.', 'Sepa cuándo termina su cobertura de gastos de vida y pregunte pronto por las prórrogas.', '了解您的生活费用保障何时结束，并尽早询问延期事宜。') },
-    sm: { src: [3, 11, 8, 7], label: M('My home is standing, but smoke or ash got in', 'Mi vivienda sigue en pie, pero entró humo o ceniza', '我的房子还在，但进了烟或灰'),
+    sm: { src: [3, 11, 8, 7, 43], label: M('My home is standing, but smoke or ash got in', 'Mi vivienda sigue en pie, pero entró humo o ceniza', '我的房子还在，但进了烟或灰'),
       title: M('Report smoke and ash damage, and ask in writing how your insurer will investigate it.', 'Reporte los daños por humo y ceniza, y pregunte por escrito cómo los investigará su aseguradora.', '报告烟熏和灰烬造成的损坏，并以书面形式询问保险公司将如何调查。'),
       steps: [
         M('The Insurance Commissioner has directed insurers to fully investigate smoke damage claims, not deny them outright.', 'El Comisionado de Seguros ha ordenado a las aseguradoras investigar a fondo los reclamos por daños de humo y no rechazarlos de plano.', '保险局局长已要求保险公司全面调查烟熏损失的理赔，而不是一口回绝。'),
         M('Photograph the damage and keep affected items for now. Watch for hidden damage from smoke, ash, water and mold.', 'Fotografíe los daños y conserve por ahora los artículos afectados. Esté atento a daños ocultos por humo, ceniza, agua y moho.', '请先拍照记录损坏，并暂时保留受影响的物品。留意烟、灰、水和霉菌造成的隐蔽损坏。'),
+        M('When you go through or list your things, wear an N95 mask, gloves, long sleeves and pants, and goggles. Ash can hold lead and other harmful materials.', 'Cuando revise o haga la lista de sus cosas, use una mascarilla N95, guantes, mangas largas, pantalones largos y gafas protectoras. La ceniza puede contener plomo y otros materiales dañinos.', '整理或清点物品时，请戴N95口罩、手套和护目镜，穿长袖长裤。灰烬可能含有铅等有害物质。'),
         M('If your home is not livable, living-expense coverage may apply even without fire damage.', 'Si su vivienda no es habitable, la cobertura de gastos de vida puede aplicar aunque no haya daño por fuego.', '如果房子无法居住，即使没有火烧损坏，生活费用保障也可能适用。')],
       plain: M('Do not clean yet. Photograph the damage and ask your insurer in writing how they will investigate.', 'No limpie todavía. Fotografíe los daños y pregunte por escrito a su aseguradora cómo los investigará.', '先不要清理。请拍照记录损坏，并以书面形式询问保险公司将如何调查。') },
     r1: { src: [2, 11, 15, 4, 14], renter: true, label: M('I rent and the fire just happened', 'Soy inquilino(a) y el incendio acaba de ocurrir', '我是租客，火灾刚刚发生'),
@@ -236,7 +238,8 @@
           G('Receipts for living costs since the fire, such as hotel bills.', [18]),
           G('A list of the damage, room by room, so nothing is missed.'),
           G('Bills for any emergency repairs you have already paid for.'),
-          G('If you would rather speak Spanish, ask before the visit whether they can send someone who speaks Spanish or an interpreter.', null, ['es'])
+          G('If you would rather speak Spanish, ask before the visit whether they can send someone who speaks Spanish or an interpreter.', null, ['es']),
+          G('If smoke or ash got in, wear an N95 mask, gloves, long sleeves and pants, and goggles inside the home.', [43], ['standing'])
         ] },
         { h: 'What to say when they arrive', say: true },
         { h: 'What to show them and ask', items: [
@@ -281,7 +284,7 @@
     denied: { a1: 'Les pido que expliquen su decisión por escrito e indiquen las secciones de la póliza en las que se basa.', a2: 'Les pido que me envíen los documentos de mi expediente de reclamo, incluidos el informe del ajustador, el presupuesto y las fotos.', a3: 'Les pido que revisen su decisión de nuevo. Les envío documentos que respaldan mi reclamo.' },
     low: { a1: 'Les pido que expliquen por escrito cómo calcularon la oferta, partida por partida, y qué no incluye.', a2: 'Les pido que revisen el segundo presupuesto de contratista que envío con esta carta y me indiquen por escrito en qué se diferencia de su presupuesto.', a3: 'Les pido que confirmen por escrito los límites de la póliza que se aplican a mi vivienda, mis pertenencias y mis gastos de vida.' },
     quiet: { a1: 'Les pido que me envíen por escrito una actualización del estado de mi reclamo y del siguiente paso.', a2: 'Les pido que un supervisor de reclamos revise mi reclamo y se comunique conmigo.', a3: 'Les pido que confirmen por escrito los plazos que se aplican a mi reclamo.' },
-    smoke: { a1: 'Les pido que expliquen por escrito cómo investigarán los daños por humo y ceniza en mi vivienda, incluidas las pruebas.', a2: 'Les pido que confirmen por escrito si pagarán las pruebas de mi vivienda hechas por un profesional calificado, y qué necesitan de mí.' },
+    smoke: { a1: 'Les pido que expliquen por escrito cómo investigarán los daños por humo y ceniza en mi vivienda, incluidas las pruebas.', a2: 'Les pido que confirmen por escrito si pagarán las pruebas de mi vivienda hechas por un profesional calificado, y qué necesitan de mí.', a3: 'Les pido que expliquen por escrito por qué su plan de limpieza y reparación es distinto del informe de mi experto, que envío con esta carta.' },
     other: { a1: 'Les pido que indiquen por escrito los documentos, formularios e información que necesitan de mí para tramitar mi reclamo.', a2: 'Les pido que confirmen por escrito, una vez que reciban los documentos que les envío, si necesitan algo más de mí.' },
     fu: 'Les pido que confirmen por escrito que este resumen de nuestra conversación es correcto, o que me indiquen por escrito qué es diferente.',
     nr: 'Les pido que respondan a la solicitud de mi carta anterior.'
@@ -290,7 +293,7 @@
     denied: { a1: 'Solicitud de una explicación por escrito de la decisión sobre el reclamo', a2: 'Solicitud de copias de mi expediente de reclamo', a3: 'Solicitud para revisar de nuevo la decisión sobre el reclamo' },
     low: { a1: 'Solicitud de una explicación partida por partida de la oferta de liquidación', a2: 'Solicitud para revisar el presupuesto de mi contratista', a3: 'Solicitud para confirmar los límites de mi póliza' },
     quiet: { a1: 'Solicitud de una actualización por escrito de mi reclamo', a2: 'Solicitud de que un supervisor de reclamos revise mi reclamo', a3: 'Solicitud para confirmar los plazos de mi reclamo' },
-    smoke: { a1: 'Solicitud de un plan por escrito para investigar el humo y la ceniza', a2: 'Solicitud para confirmar el pago de las pruebas de humo y ceniza' },
+    smoke: { a1: 'Solicitud de un plan por escrito para investigar el humo y la ceniza', a2: 'Solicitud para confirmar el pago de las pruebas de humo y ceniza', a3: 'Solicitud para explicar por qué su plan de limpieza es distinto del informe de mi experto' },
     other: { a1: 'Solicitud de una lista de lo que necesitan de mí', a2: 'Solicitud para confirmar que no necesitan nada más' },
     fu: 'Confirmación de nuestra conversación',
     nr: 'Seguimiento de mi carta anterior'
@@ -325,6 +328,7 @@
     'Open a fresh page in your claim diary for this call.': 'Abra una página nueva en su diario del reclamo para esta llamada.',
     'If they offer to settle on the call, you do not have to agree then. Ask for the offer in writing so you can review it with your policy.': 'Si le ofrecen un acuerdo durante la llamada, no tiene que aceptarlo en ese momento. Pida la oferta por escrito para revisarla con su póliza.',
     'Ask how they will inspect and test for smoke and ash, and who will do it.': 'Pregunte cómo van a inspeccionar y hacer pruebas de humo y ceniza, y quién lo hará.',
+    'If smoke or ash got in, wear an N95 mask, gloves, long sleeves and pants, and goggles inside the home.': 'Si entró humo o ceniza, use una mascarilla N95, guantes, mangas largas, pantalones largos y gafas protectoras dentro de la vivienda.',
     'Ask when you will hear back, and agree on a date.': 'Pregunte cuándo tendrá noticias y acuerden una fecha.',
     'If they say something is excluded, limited or has conditions, ask them to point to the exact part of your policy.': 'Si le dicen que algo está excluido, limitado o tiene condiciones, pida que le indiquen la parte exacta de su póliza.',
     'Ask for the name, job title and phone number of the person you speak with, and their supervisor’s name.': 'Pida el nombre, el cargo y el teléfono de la persona con quien habla, y el nombre de su supervisor.',

@@ -6,18 +6,18 @@ Preview: https://desk-phase-2.next-step-2fg.pages.dev
 
 | # | Case | Flags |
 |---|---|---|
-| L1 | Letter: Phillipa, low offer, line by line | none |
-| L2 | Letter: Phillipa, low offer, second estimate | none |
+| L1 | Letter: Homeowner, low offer, line by line | none |
+| L2 | Letter: Homeowner, low offer, second estimate | none |
 | L3 | Letter: Smoke damage denied | none |
 | L4 | Letter: Renter, insurer silent | none |
 | L5 | Letter: No notes at all | none |
 | L6 | Letter: Worried about the hotel (question, not fact) | none |
 | R1 | Edit: make it shorter | none |
-| R2 | Edit: my claim number is HO-55821 and my name is Phillipa Moore | none |
+| R2 | Edit: my claim number is HO-55821 and my name is Sam Rivera | none |
 | E1 | Their message: Settlement offer with a release (picked low a1) | none |
 | E2 | Their message: Denial for the detached garage (picked denied a1) | none |
 | E3 | Their message: Request for documents (picked other a1) | none |
-| S1 | Call sheet: Phillipa, call about the offer | none |
+| S1 | Call sheet: Homeowner, call about the offer | none |
 | S2 | Call sheet: Call for an update, claim number given | none |
 | S3 | Call sheet: Call about a denial, no notes | none |
 | S4 | Visit sheet: Visit, standing home with smoke | none |
@@ -27,7 +27,7 @@ Preview: https://desk-phase-2.next-step-2fg.pages.dev
 | C3 | Chat: Overwhelmed (action breathe) | none |
 | C4 | Chat: Who else can help (action null) | number not given: 2; number not given: 988; number not given: 25 |
 
-## L1. Letter: Phillipa, low offer, line by line
+## L1. Letter: Homeowner, low offer, line by line
 
 - Situation: low, own. Ask: Please explain in writing how you calculated the offer, line by line, and what it does not include.
 - Notes: My contractor estimated $96,000 to rebuild. The insurer offered $42,300.
@@ -49,7 +49,7 @@ Thank you,
 
 Flags: none
 
-## L2. Letter: Phillipa, low offer, second estimate
+## L2. Letter: Homeowner, low offer, second estimate
 
 - Situation: low, own. Ask: Please review the second contractor estimate I am sending with this letter and tell me in writing what differs from your estimate.
 - Notes: Estimate from my contractor is $96,000. Their offer was $42,300 on October 28.
@@ -176,7 +176,7 @@ Thank you,
 
 Flags: none
 
-## R2. Edit of L1: "my claim number is HO-55821 and my name is Phillipa Moore"
+## R2. Edit of L1: "my claim number is HO-55821 and my name is Sam Rivera"
 
 ```
 Subject: Rebuilding Offer for Claim HO-55821
@@ -190,7 +190,7 @@ Please explain in writing how you calculated the offer, line by line, and what i
 Please reply in writing within 15 calendar days of receiving this letter.
 
 Thank you,
-Phillipa Moore
+Sam Rivera
 ```
 
 Flags: none
@@ -288,7 +288,7 @@ Thank you,
 
 Flags: explanation none; reply none
 
-## S1. Call sheet: Phillipa, call about the offer
+## S1. Call sheet: Homeowner, call about the offer
 
 - About: low. Ask: Please explain in writing how you calculated the offer, line by line, and what it does not include.. own
 - Notes: They offered $42,300. My contractor says $96,000. I want to know why the detached garage is not in their estimate.

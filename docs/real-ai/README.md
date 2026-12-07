@@ -1,7 +1,7 @@
 # Real model output on the desk/phase-2 and desk/phase-3 previews
 
 Preview: https://desk-phase-2.next-step-2fg.pages.dev (Cloudflare Workers AI, Llama 3.3 70B, the same free model the live site uses).
-Each run is 24 fixed situations from `dev/real-run.mjs`: 8 letters (including Phillipa's $96,000 estimate and $42,300 offer, a renter, a smoke denial, no notes, a worry that must not become a fact, and two follow-up emails from call and visit logs), 4 chat edits, 3 pasted insurer messages with their reply letters, 5 call and visit sheets, and 4 chat messages. Every output was read by a person (Claude), not only by the script.
+Each run is 24 fixed situations from `dev/real-run.mjs`: 8 letters (including a homeowner's $96,000 estimate and $42,300 offer, a renter, a smoke denial, no notes, a worry that must not become a fact, and two follow-up emails from call and visit logs), 4 chat edits, 3 pasted insurer messages with their reply letters, 5 call and visit sheets, and 4 chat messages. Every output was read by a person (Claude), not only by the script.
 
 Runs 6 and 7 are on https://desk-phase-3.next-step-2fg.pages.dev and add 21 Spanish situations (a Spanish speaker's notes, edits, messages, sheets and chats), 45 in all. In Spanish the letter is English with a checked Spanish copy; see docs/DESIGN.md.
 

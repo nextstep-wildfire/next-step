@@ -52,8 +52,8 @@ function flags(text, given, { letter, askText, extra } = {}) {
 }
 
 const LETTERS = [
-  { id: 'L1', who: 'Phillipa, low offer, line by line', sit: 'low', ask: 'a1', role: 'own', notes: 'My contractor estimated $96,000 to rebuild. The insurer offered $42,300.' },
-  { id: 'L2', who: 'Phillipa, low offer, second estimate', sit: 'low', ask: 'a2', role: 'own', notes: 'Estimate from my contractor is $96,000. Their offer was $42,300 on October 28.' },
+  { id: 'L1', who: 'Homeowner, low offer, line by line', sit: 'low', ask: 'a1', role: 'own', notes: 'My contractor estimated $96,000 to rebuild. The insurer offered $42,300.' },
+  { id: 'L2', who: 'Homeowner, low offer, second estimate', sit: 'low', ask: 'a2', role: 'own', notes: 'Estimate from my contractor is $96,000. Their offer was $42,300 on October 28.' },
   { id: 'L3', who: 'Smoke damage denied', sit: 'denied', ask: 'a1', role: 'own', notes: 'They denied my smoke damage claim on Oct 14. The letter said there was no direct physical loss. The house still smells of smoke and there is soot in the vents.' },
   { id: 'L4', who: 'Renter, insurer silent', sit: 'quiet', ask: 'a1', role: 'rent', notes: 'I rent an apartment in Altadena. I emailed my adjuster Mark Chen three times since September 30 and have not heard back. Claim number RN-20431.' },
   { id: 'L5', who: 'No notes at all', sit: 'quiet', ask: 'a3', role: 'own', notes: '' },
@@ -67,7 +67,7 @@ const PASTES = [
   { id: 'E3', who: 'Request for documents', paste: 'Hello, to continue processing your contents claim we need the following: a list of damaged personal property with the age and purchase price of each item, receipts where available, and photographs. Please upload these to the claim portal. Thank you, Jordan, Claims Associate' },
 ];
 const SHEETS = [
-  { id: 'S1', who: 'Phillipa, call about the offer', kind: 'call', sit: 'low', ask: 'a1', role: 'own', notes: 'They offered $42,300. My contractor says $96,000. I want to know why the detached garage is not in their estimate.' },
+  { id: 'S1', who: 'Homeowner, call about the offer', kind: 'call', sit: 'low', ask: 'a1', role: 'own', notes: 'They offered $42,300. My contractor says $96,000. I want to know why the detached garage is not in their estimate.' },
   { id: 'S2', who: 'Call for an update, claim number given', kind: 'call', sit: 'quiet', ask: 'a2', role: 'own', notes: 'Claim HO-77812. Last heard from my adjuster on October 2. I want to know if my living expense extension was approved.' },
   { id: 'S3', who: 'Call about a denial, no notes', kind: 'call', sit: 'denied', ask: 'a2', role: 'rent', notes: '' },
   { id: 'S4', who: 'Visit, standing home with smoke', kind: 'visit', home: 'standing', role: 'own', notes: 'Soot on the kitchen ceiling and smoke smell in the bedroom closets. My daughter has asthma. The HVAC was running during the fire.' },
@@ -134,7 +134,7 @@ for (const L of LETTERS) {
   note(L.id, 'Letter: ' + L.who, fl);
   L.text = j.text;
 }
-for (const R of [{ id: 'R1', ins: 'make it shorter', base: 'L1' }, { id: 'R2', ins: 'my claim number is HO-55821 and my name is Phillipa Moore', base: 'L1' }, { id: 'R3', ins: 'say I sent photos of the vents on Nov 2', base: 'L3' }, { id: 'R4', ins: 'make it more formal and shorter', base: 'L4' }]) {
+for (const R of [{ id: 'R1', ins: 'make it shorter', base: 'L1' }, { id: 'R2', ins: 'my claim number is HO-55821 and my name is Sam Rivera', base: 'L1' }, { id: 'R3', ins: 'say I sent photos of the vents on Nov 2', base: 'L3' }, { id: 'R4', ins: 'make it more formal and shorter', base: 'L4' }]) {
   const src = LETTERS.find((l) => l.id === R.base);
   const j = await post({ mode: 'revise', lang: 'en', sit: src.sit, ask: ask(src.sit, src.ask)[1], letter: src.text, instruction: R.ins });
   const fl = j.error ? ['ERROR ' + j.error] : flags(j.text, src.notes + ' ' + R.ins, { letter: {}, askText: ask(src.sit, src.ask)[1] });
@@ -183,7 +183,7 @@ for (const L of LETTERS_ES) {
   note(L.id, 'Letter (es): ' + L.who, fl);
   L.text = j.text;
 }
-for (const R of [{ id: 'RS1', ins: 'hágala más corta', base: 'LS1' }, { id: 'RS2', ins: 'mi número de reclamo es HO-55821 y me llamo Phillipa Moore', base: 'LS1' }, { id: 'RS3', ins: 'diga que envié fotos de los ductos el 2 de noviembre', base: 'LS3' }]) {
+for (const R of [{ id: 'RS1', ins: 'hágala más corta', base: 'LS1' }, { id: 'RS2', ins: 'mi número de reclamo es HO-55821 y me llamo Sam Rivera', base: 'LS1' }, { id: 'RS3', ins: 'diga que envié fotos de los ductos el 2 de noviembre', base: 'LS3' }]) {
   const src = LETTERS_ES.find((l) => l.id === R.base);
   const a = ask(src.sit, src.ask);
   const j = await post({ mode: 'revise', lang: 'es', sit: src.sit, ask: a[1], askEs: C.ASK_ES[src.sit][src.ask], subject: C.ASK_SUBJECT[src.sit][src.ask], subjectEs: C.ASK_SUBJECT_ES[src.sit][src.ask], letter: src.text, instruction: R.ins });
