@@ -29,6 +29,7 @@ let cur = 0, busy = false;
 slides.forEach(s => { s.step = 0; s.max = s.dataset.video ? 1 : Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step)); });
 
 function applySteps(s) {
+  s.dataset.at = s.step;                                    // lets CSS swap whole layouts on a click
   const v = s.querySelector('video');                       // video slide: step 1 plays, step 0 shows the poster
   if (v) { if (s.step >= 1) v.play().catch(() => {}); else { v.pause(); v.currentTime = 0; } }
   s.querySelectorAll('[data-step]').forEach(e => {
