@@ -278,6 +278,36 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #s5 .demosub { top: 640px; color: var(--muted); }
 #s5 video { position: absolute; inset: 0; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; object-fit: contain; z-index: 5; }
 #s2 .mapsrc { top: 966px; font-size: 32px; }
+/* === Dec 8 v5: hook, features, chatbot, open questions, close === */
+#shook .display { top: 300px; width: 1664px; font-size: 150px; line-height: 1.02; }
+#show .grid6 { position: absolute; left: 128px; right: 128px; top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 64px; row-gap: 120px; }
+#show .grid6 b { display: block; font-weight: 400; font-size: 52px; line-height: 1.1; letter-spacing: -0.025em; }
+#show .grid6 span { display: block; margin-top: 12px; font-size: 36px; line-height: 1.25; color: var(--muted); }
+#s5 .display { top: 260px; }
+#s5 .offerline { top: 500px; width: 1500px; font-size: 64px; line-height: 1.12; letter-spacing: -0.025em; }
+#s5 .demosub { top: 700px; }
+#s5 .made { top: 780px; }
+#schat .headline { top: 96px; width: 1664px; }
+#schat .vs { position: absolute; left: 128px; right: 128px; top: 300px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 104px; }
+#schat .who { font-size: 40px; color: var(--muted); }
+#schat .dep { font-size: 80px; line-height: 1.05; letter-spacing: -0.035em; margin: 10px 0 26px; }
+#schat ul { list-style: none; }
+#schat li { font-size: 40px; line-height: 1.25; letter-spacing: -0.01em; padding: 18px 0; border-top: 2px solid var(--rule); }
+#schat .us li { color: var(--ink); }
+#schat .them li { color: var(--muted); }
+#schat .hlbox { top: 900px; font-size: 44px; }
+#susers .utable > div { padding: 22px 0; }
+#susers .uq { top: 906px; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-style: italic; font-size: 40px; color: var(--ink); }
+#snext .headline { top: 96px; }
+#snext .lead { top: 230px; width: 1664px; color: var(--on-ink-2); }
+#snext .open { position: absolute; left: 128px; right: 128px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 104px; row-gap: 26px; }
+#snext .open p { font-size: 44px; line-height: 1.18; letter-spacing: -0.015em; border-top: 2px solid var(--ink-line); padding-top: 20px; }
+#snext .ask { top: 760px; width: 1664px; font-size: 60px; }
+#snext .tryit { top: 940px; }
+#sthx .line { top: 150px; width: 1180px; font-size: 104px; line-height: 1.05; letter-spacing: -0.04em; }
+#sthx .qr { position: absolute; left: 1392px; top: 150px; width: 400px; height: 400px; }
+#sthx .url { left: 1392px; right: auto; top: 580px; width: 460px; white-space: nowrap; font-size: 34px; line-height: 1.3; }
+#sthx .thx { top: 860px; color: var(--muted); }
 /* === NOTES (press N) === */
 #notes { position: fixed; left: 0; right: 0; bottom: 0; background: #1F1B17; color: #F4F1EA; font: 20px/1.4 "Instrument Sans", system-ui, sans-serif; padding: 18px 28px; white-space: pre-wrap; max-height: 40vh; overflow: auto; display: none; z-index: 10; }
 #notes.show { display: block; }
@@ -290,8 +320,13 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 <body>
 <div id="viewport"><div id="stage">
 
-<!-- === KRISTA: THE HOUSE AND THE ADJUSTERS, one slide === (fade) -->
-<section class="slide" id="s1" data-transition="fade" data-notes="0:00 to 0:35 | SABRINA | Krista Say: I want to start with Krista Copelan, someone we interviewed. She lives in Altadena. When the Eaton Fire came through in January 2025, her house survived. But smoke got into everything. Testing found lead in the attic, and the ceiling had to come out. Her family still can&#x27;t live there. Click. Then came the insurance claim. From May to December, she got a new adjuster almost every month, and her payments got stuck. What finally worked was writing back with proof. Letters from her electrician and an industrial hygienist got her repairs approved. Source: our interview with Krista on November 11 (Sabrina led it). She is fine with being named. Both photos are stock (Unsplash, Olek Buzunov and Camilo Rueda Lopez), not her house or her papers. Do not say they are.">
+<!-- === HOOK: what most people believe === (fade) -->
+<section class="slide" id="shook" data-transition="fade" data-notes="0:00 to 0:10 | SABRINA | The belief Say: Most of us think insurance is simple. You pay every month, something happens, and they take care of it. Pause, then click. Source: The After Collective (Adrienne) told us most people think paying for insurance means they are covered, and don&#x27;t know the process.">
+  <h1 class="pad display split go">You Pay for Insurance.<br>So You’re Covered, Right?</h1>
+</section>
+
+<!-- === KRISTA: THE HOUSE AND THE ADJUSTERS, one slide === (iris) -->
+<section class="slide" id="s1" data-transition="iris" data-notes="0:10 to 0:40 | SABRINA | Krista Say: Krista Copelan&#x27;s house in Altadena survived the Eaton Fire, half a mile from the nearest burned building. You&#x27;d think she was one of the lucky ones. But smoke left lead and asbestos behind, and almost two years later her family still can&#x27;t go home. Click. From May to December she got a new adjuster almost every month. By the time she got one up to speed, there was someone else. What worked was writing back with proof. Source: our interview with Krista on November 11 (Sabrina led it): half a mile from the nearest burned structure, lead in the attic over 23,000 micrograms per square foot, some asbestos, still displaced. Do not say insurance kept saying no: she said everything she submitted was paid, after a lot of back and forth. She is fine with being named. Both photos are stock (Unsplash, Olek Buzunov and Camilo Rueda Lopez), not her house or her papers. Do not say they are.">
   <div class="ph l"><img src="img/krista-house.jpg" alt=""></div>
   <div class="ph r"><img src="img/krista-papers.jpg" alt=""></div>
   <h1 class="headline kcol kl split go">Krista’s House Survived<br>the Eaton Fire. Her<br>Family Still Can’t<br>Live There.</h1>
@@ -300,7 +335,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 </section>
 
 <!-- === PROBLEM AND FIRST OFFER, one slide === (wipe up) -->
-<section class="slide" id="sctx" data-transition="wipe-up" data-notes="0:35 to 1:10 | SABRINA | The problem and the first offer Say: After the 2025 LA fires alone, people filed 41,727 insurance claims. Click. The first offer is often not the final one. A public adjuster told us homeowners often get 30 to 40 percent of their repair costs at first. A Christchurch homeowner&#x27;s estimate went from under 100,000 dollars to over a million after a second look. Click. So we focused on the moment the insurer responds. And it affects health too. After the CZU fire, two in three insured survivors named the claims process a top source of stress. Sources: California Department of Insurance, LA County Wildfire Claims Tracker, July 6, 2026 (home, business, living-expense and other claims from the Eaton and Palisades fires). United Policyholders 2021 CZU survey (66.3%). If asked: individual accounts, not statistics (Jordan Eller, public adjuster, his estimate; Phillipa Moore, New Zealand). Sonoma story for questions: a family in the 2017 Sonoma fires settled early, the plumbing failed weeks later, the insurer would not pay.">
+<section class="slide" id="sctx" data-transition="wipe-up" data-notes="0:40 to 1:10 | SABRINA | The problem and the first offer Say: Krista is not rare. After the 2025 LA fires alone, people filed 41,727 insurance claims. Click. And the first offer is often not the final one. A public adjuster told us homeowners often get 30 to 40 percent of their repair costs at first. (The Christchurch homeowner stays on the slide; say it only if you have time: under 100,000 dollars to over a million after an engineer looked again.) Click. A stuck claim is a health problem. It keeps families out of their homes, and after the CZU fire, two in three insured survivors named the claims process a top source of stress. So we focused on the moment the insurer responds. Sources: California Department of Insurance, LA County Wildfire Claims Tracker, July 6, 2026 (home, business, living-expense and other claims from the Eaton and Palisades fires). United Policyholders 2021 CZU survey (66.3%). If asked: individual accounts, not statistics (Jordan Eller, public adjuster, his estimate; Phillipa Moore, New Zealand). Sonoma story for questions: a family in the 2017 Sonoma fires settled early, the plumbing failed weeks later, the insurer would not pay.">
   <h2 class="pad title split go">Insurance Is Where Recovery Gets Stuck</h2>
   <div class="num big" data-to="41727" data-auto><b>41,727</b></div>
   <p class="body lab">Insurance claims after<br>the 2025 LA fires</p>
@@ -308,16 +343,16 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
     <div class="rule-top">
       <p class="oh">The First Offer Is Often Not the Final One</p>
       <p class="d">A public adjuster: homeowners often get 30 to 40% of repair costs at first.</p>
-      <p class="d">A Christchurch homeowner: under $100,000 to over $1 million after a second look.</p>
+      <p class="d">A Christchurch homeowner: under $100,000 to over $1 million after an engineer looked again.</p>
     </div>
   </div>
   <p class="hlbox" data-step="2"><span>So we focused on the moment the insurer responds.</span></p>
   <p class="label src">Source: CA Department of Insurance, July 6, 2026</p>
-  <div class="healthbox" data-step="2"><div class="rule-top"><p class="hv">2 in 3 insured CZU fire survivors named claims a top source of stress.</p><p class="label">Source: United Policyholders, 2021</p></div></div>
+  <div class="healthbox" data-step="2"><div class="rule-top"><p class="hv">A stuck claim is a health problem. 2 in 3 insured CZU fire survivors named claims a top source of stress.</p><p class="label">Source: United Policyholders, 2021</p></div></div>
 </section>
 <!-- === 2 JOURNEY MAP === (push left) -->
 <section class="slide" id="s2" data-transition="push-left"
- data-notes="1:10 to 1:40 | SABRINA | Where people get stuck Say: From our interviews with 23 people, this is what a claim looks like. You file. You get an offer. You respond. You settle. You repair. Click. The lowest point is Respond. The insurer sends a number, says no or goes quiet, and nobody tells you what to ask for. Settling is too late to change anything. So Respond is the moment we built for. Source: 26 interviews with 23 people. Feelings: Unsure from a house-fire survivor, Worn down and Still waiting from Krista, Frozen from a Palisades rebuilder, Caught short from a family in the 2017 fires. Quotes in the Saying row are word for word from our transcripts (Krista Nov 11, Phillipa Moore Nov 22); use them without names.">
+ data-notes="1:10 to 1:40 | SABRINA | Where people get stuck Say: From our interviews with 23 people, this is what a claim looks like. You file. You get an offer. You respond. You settle. You repair. Click. The lowest point is Respond. The insurer sends a number, says no or goes quiet, and nobody tells you what to ask for. And settling is too late. One family in the 2017 Sonoma fires settled early. Weeks later their plumbing failed, and the insurer would not pay. So Respond is the moment we built for. Note, not said: the Opportunity row lists ideas for each step. Next Step&#x27;s Record already copies a summary of letters, calls and visits, which helps with each new adjuster. Source: 26 interviews with 23 people. Feelings: Unsure from a house-fire survivor, Worn down and Still waiting from Krista, Frozen from a Palisades rebuilder, Caught short from a family in the 2017 fires. Quotes in the Saying row are word for word from our transcripts (Krista Nov 11, Phillipa Moore Nov 22); use them without names.">
   <div class="jr">
     <div class="hlcol" data-step="1"></div>
     <div class="row hrow" style="--r:0"><div class="rl"></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M12 6h17l8 8v28H12z"/><path d="M29 6v8h8"/><path d="M18 25h14M18 32h14"/></svg><span>File a Claim</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M12 6h17l8 8v28H12z"/><path d="M29 6v8h8"/><path d="M29 22.5c-1-2-8-2.5-8 1.5 0 4 9 2 9 6.500 0 3.500-8 3.500-9.500 1M24.500 19v3M24.500 33v3"/></svg><span>Get an Offer</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M32 8l8 8L19 37l-10 2 2-10z"/><path d="M27 13l8 8"/><path d="M26 42h14"/></svg><span>Respond</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M24 41S7 30 7 19a8.500 8.500 0 0117-3 8.500 8.500 0 0117 3c0 11-17 22-17 22z"/></svg><span>Settle</span></div><div class="c hd"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M9 39l17-17"/><path d="M28 9a9 9 0 0010 11l-5.500-1.500L31 13z"/><path d="M33 29l8 8"/></svg><span>Repair</span></div></div>
@@ -326,7 +361,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
     <div class="row feel" style="--r:3"><div class="rl">Feeling<small>Better</small><small class="w2">Worse</small></div>
       <div class="fplot"><svg class="fline" width="1474.0" height="236" viewBox="0 0 1474.0 236"><line x1="181.1" y1="38.3" x2="408.5" y2="67.7"/><line x1="475.8" y1="77.0" x2="703.4" y2="111.0"/><line x1="770.7" y1="111.7" x2="998.1" y2="82.3"/><line x1="1065.7" y1="80.3" x2="1292.7" y2="95.7"/></svg><div class="face" style="left:147.4px;top:6px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 39q4.5-3.5 9 0t9 0"/></svg><b>Unsure</b></div><div class="face" style="left:442.2px;top:44px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 40q9-8 18 0"/></svg><b>Worn Down</b></div><div class="face" style="left:737.0px;top:88px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M20 38h16"/></svg><b>Frozen</b></div><div class="face" style="left:1031.8px;top:50px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 39q9-5 18 0"/></svg><b>Caught Short</b></div><div class="face" style="left:1326.6px;top:70px"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="25"/><circle class="e" cx="20" cy="23" r="2.8"/><circle class="e" cx="36" cy="23" r="2.8"/><path d="M19 40q9-7 18 0"/></svg><b>Still Waiting</b></div></div></div>
     <div class="row" style="--r:4"><div class="rl">Pain Point</div><div class="c ">Told the policy wasn’t active</div><div class="c ">Calls go unreturned</div><div class="c ">Nobody says what to ask</div><div class="c ">Money runs out</div><div class="c ">Home stays unlivable</div></div>
-    <div class="row" style="--r:5"><div class="rl">Opportunity</div><div class="c ">Partners like TAC</div><div class="c ">Partners like TAC</div><div class="c ">Next Step: One Ask, One Letter</div><div class="c ">Too late to change</div><div class="c ">Partners like TAC</div></div>
+    <div class="row" style="--r:5"><div class="rl">Opportunity</div><div class="c ">File early, even if the house stands</div><div class="c ">One summary for each new adjuster</div><div class="c ">Next Step: One Ask, One Letter</div><div class="c ">Too late to change</div><div class="c ">More help for standing homes</div></div>
   </div>
 </section>
 <!-- === TITLE === (wipe up) -->
@@ -339,25 +374,38 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
 </section>
 <!-- === SOLUTION === (push left) -->
-<section class="slide" id="show" data-transition="push-left" data-notes="2:00 to 2:55 | KARTHIK | What we built Say: Next Step works in three parts. You tell it what&#x27;s happening: tap a choice, type it, or paste the message your insurer sent. It explains the message in plain words and what you can ask for. Then it preps your next move: a letter with one clear ask that you edit and send yourself, or what to say on a call and what to have ready for a visit. It also looks after the person, not just the claim. If someone says it&#x27;s all too much, it offers a one-minute breathing exercise and public phone lines, like the California Department of Insurance and 988. It keeps a Record on your device of every letter, call and visit, with dates, so your claim history is in one place. And every rule, number and phone line comes from a checked list of public sources, not a chatbot&#x27;s guess, so it won&#x27;t hand you a rule from another state or a deadline that doesn&#x27;t exist. If asked why not an AI chatbot: a chatbot helps if you already know what to ask. Most people in a claim don&#x27;t. Tech if asked: Meta&#x27;s Llama 3.3 70B on Cloudflare Workers AI, hosted on Cloudflare Pages, all on free tiers. Nothing a person types is stored by us. Check before class: if an Anthropic key is set in Cloudflare, the live site uses a Claude model, so say Claude.">
+<section class="slide" id="show" data-transition="push-left" data-notes="2:00 to 2:20 | KARTHIK | What we built Say: Next Step helps with every exchange with your insurer. It reads their message, writes your reply with one clear ask, and preps you for a call or a visit. It keeps a record, and it looks after you too. Let me show you. Tech if asked: Meta&#x27;s Llama 3.3 70B on Cloudflare Workers AI, hosted on Cloudflare Pages, all on free tiers. One setting (an Anthropic key) switches it to Claude. Nothing a person types is stored by us.">
   <h2 class="pad headline split go">Our Solution: Next Step</h2>
-  <div class="steps">
-    <div data-step="1"><b>Tell It What’s Happening</b><span>Tap a choice, type, or paste their message</span></div>
-    <div data-step="1"><b>It Explains It Plainly</b><span>What it means, and what you can ask for</span></div>
-    <div data-step="1"><b>It Preps Your Next Move</b><span>A letter with one ask, or prep for a call or visit</span></div>
+  <div class="grid6">
+    <div data-step="1"><b>Read Their Message</b><span>Paste it in. See what it means in plain words.</span></div>
+    <div data-step="1"><b>Write One Clear Ask</b><span>A letter you edit and send yourself.</span></div>
+    <div data-step="1"><b>Prep a Call or Visit</b><span>What to say first, and what to have ready.</span></div>
+    <div data-step="1"><b>Keep a Record</b><span>Every letter, call and visit, on your device.</span></div>
+    <div data-step="1"><b>Take a Breath</b><span>A one-minute pause and public phone lines.</span></div>
+    <div data-step="1"><b>English and Spanish</b><span>Letters stay in English, with a Spanish copy.</span></div>
   </div>
-  <img class="shot" src="img/backup-desk.png" alt="Next Step: chat on the left, the letter on the right" data-step="1">
 </section>
 
 <!-- === LIVE DEMO CUE, recorded video is the fallback (step 1) === (zoom) -->
-<section class="slide" id="s5" data-transition="zoom" data-video="1" data-notes="2:55 to 6:00 | KARTHIK | LIVE DEMO Say: You are going live on the site at your own pace, about 3 minutes 30. Open https://next-step-2fg.pages.dev/app/ in another window before the talk starts. Path: choose wildfire, then the insurer pushed back or sent a message, paste the made-up offer, read the plain-words explanation, pick the ask, read the request line, then the letter. Paste this message (made up for the demo): Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement. Say that you made the offer up. Request line to read when it shows: Please explain in writing how you calculated the offer, line by line, and what it does not include. When the letter is on screen, end on: this is the question that family needed to ask, how did you get to that number. Stop, then come back to the deck and press space. IF THE LIVE SITE FAILS: come back to this slide and press space or click Next once. The recorded demo (2:39, no sound) plays full screen. Click the video to pause or play. Press space again to move on. The 1080p file is pitch-deck/Next Step - Demo Video.mp4. Do not press anything on this slide while the live demo runs.">
+<section class="slide" id="s5" data-transition="zoom" data-video="1" data-notes="2:20 to 5:30 | KARTHIK | LIVE DEMO, about 3:05 (rubric minimum 3:00). Open https://next-step-2fg.pages.dev/app/ in another window before the talk starts. Say: Let me show you. Say the insurer sends this: an offer of 42,300 dollars that leaves out the underground water lines. I made it up for the demo. Path: 1. Choose wildfire, then tap I got a message from them. 2. Paste the message (below). As the homeowner, all I see is a number. 3. It explains the message in plain words and suggests one ask: show how the number was figured, line by line. 4. Choose it, tap I own it. 5. It writes the reply. Read the request line: Please explain in writing how you calculated the offer, line by line, and what it does not include. Copy it; I edit and send it myself. 6. Under the letter: send by email for a record; the 15 days is my request, not a legal deadline; the Department of Insurance number. 7. Start a new chat, tap A call or visit is coming up, pick a phone call: say it gives what to say first, points to raise and a call log. 8. Open Take a breath: a one-minute pause, and Phone lines with 988 and the Department of Insurance. End on: This is the question Krista, and that family in Sonoma, needed to ask: how did you get to that number? Then come back to the deck and press space. If you are behind, skip 7 first, then 8. Message to paste (made up): Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement. IF THE LIVE SITE FAILS: come back to this slide and press space or click Next once. The recorded demo (2:39, no sound) plays full screen. Click the video to pause or play. Press space again to move on. The 1080p file is pitch-deck/Next Step - Demo Video.mp4. Do not press anything on this slide while the live demo runs.">
   <h2 class="pad display split go">Live Demo</h2>
+  <p class="pad offerline">A $42,300 offer. The water lines are left out.</p>
   <p class="pad body demosub">next-step-2fg.pages.dev</p>
+  <p class="pad label made">Made up for this demo.</p>
   <video id="demovid" data-step="1" src="img/demo-video.mp4" poster="img/demo-poster.jpg" controls playsinline preload="auto"></video>
+</section>
+<!-- === WHY NOT A CHATBOT === (split) -->
+<section class="slide" id="schat" data-transition="split" data-notes="5:30 to 6:15 | KARTHIK | Why not a chatbot Say: You might be wondering, why not just ask ChatGPT? If you know insurance and you know what to ask, a chatbot can really help. Jon, one of our users, uses Claude every day. But he told us people like his kids don&#x27;t have that experience. Click. With a chatbot, the answer depends on you. With Next Step, it depends on us. We built in the asks from our interviews. Before you see a letter, our code checks it. If a number shows up that you never gave, it becomes a blank for you to fill. And every rule comes from one list of public sources. California has changed its claim rules at least five times since the LA fires. When it changes again, a person checks the official notice, updates one list, and everyone has it right away. Click. It still runs on an AI model. When a better one comes out, we plug it in. Facts behind this (lib/core.js): guardNumbers turns any number not in the person&#x27;s words into [check this number]; phone numbers and citations not in public/sources.json are removed; scrubLetter cuts opinions, demands and second asks; the ask is restored if missing. 41 sources; rule changes in the list: CDI Bulletins 2025-2 and 2025-3, the March 7, 2025 smoke damage order, SB 495, the November 19, 2026 alert. Sources are updated by hand, nothing auto-fetches. Jon quotes (Dec 3): I get how this drill works. Other people that don&#x27;t know how, like my kids, might not have this experience. Do not say Claude failed Jon: he likes Claude. Do not claim we beat a chatbot on accuracy: not tested. Q&amp;A answers are in the script doc.">
+  <h2 class="pad headline split go">Why Not Just Use a Chatbot?</h2>
+  <div class="vs">
+    <div class="them"><p class="who">A Chatbot</p><p class="dep">Depends on You</p><ul><li>Do you know what to ask?</li><li>Can you spot a wrong rule?</li><li>Did you check every number?</li></ul></div>
+    <div class="us" data-step="1"><p class="who">Next Step</p><p class="dep">Depends on Us</p><ul><li>We built in the asks from our interviews.</li><li>Code checks every letter for numbers you never gave.</li><li>A person checks every rule change.</li></ul></div>
+  </div>
+  <p class="hlbox" data-step="2"><span>It runs on an AI model. A better model comes out? We plug it in.</span></p>
 </section>
 <!-- === 4 REAL USERS === (wipe up) -->
 <section class="slide" id="susers" data-transition="wipe-up"
- data-notes="6:00 to 6:40 | PEGGY | Who has used it Say: Five people who have been through a claim tried Next Step. Two of their claims are still open. We found most of them by sending 72 emails and getting 13 replies. Click. Jon Silber used it on his own open claim. Krista also tried our second version. Philip Sanov, a lawyer with his own claims, used it with no help from us. Phillipa Moore and Andrew Fricker tried it too, and we only helped them open the site. If asked: nobody was timed. Jon is a renter with an open Norte Fire claim and had a few prompts from us. Philip has his own hurricane and flood claims. Phillipa went through the Christchurch earthquake claims. Andrew&#x27;s parents had a Camp Fire claim.">
+ data-notes="6:15 to 6:45 | PEGGY | Who has used it Say: Five people who have been through a claim tried Next Step. Two of their claims are still open. We found most of them by sending 72 emails and getting 13 replies. Click. Jon Silber used it on his own open claim. Krista also tried our second version. Philip Sanov, a lawyer with his own claims, used it with no help from us. Phillipa Moore and Andrew Fricker tried it too, and we only helped them open the site. Click. Phillipa told us: So, the letter&#x27;s really good. I like the letter. (Her Nov 22 session.) If asked what users said, good and bad: Phillipa liked the letter. Jon said it was factual and he would have used it, but it asked him the same thing three times; we fixed that December 5, and he hasn&#x27;t tried the new version yet. If asked: nobody was timed. Jon is a renter with an open Norte Fire claim and had a few prompts from us. Philip has his own hurricane and flood claims. Phillipa went through the Christchurch earthquake claims. Andrew&#x27;s parents had a Camp Fire claim.">
   <h2 class="pad headline split go">Who Has Used It</h2>
   <p class="pad body sub">5 people who have been through a claim. 2 of their claims are still open.</p>
   <div class="utable" data-step="1">
@@ -368,9 +416,10 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
     <div><b>Phillipa Moore</b><span>Christchurch earthquake</span><span>Used it, we helped open the site</span></div>
     <div><b>Andrew Fricker</b><span>Parents’ Camp Fire claim</span><span>Used it, we helped open the site</span></div>
   </div>
+  <p class="pad uq" data-step="2">“So, the letter’s really good. I like the letter.” Phillipa Moore</p>
 </section>
 <!-- === BEFORE AND AFTER === (split) -->
-<section class="slide" id="sba" data-transition="split" data-notes="6:40 to 7:10 | PEGGY | How testing changed it Say: Testing changed what we built. Click. In November, it was a chat guide. People asked for help writing back, so we added a reply helper. Nobody found it. Click. So the letter comes first now. Then Jon told us he had to repeat himself. Now it asks each question once, and it has a path for people who are deep in a claim. That went live December 5. If asked: Jon has not tried the December 5 version yet. 3 of 4 earlier test sessions reached a letter, with made-up claims.">
+<section class="slide" id="sba" data-transition="split" data-notes="6:45 to 7:10 | PEGGY | How testing changed it Say: Testing changed what we built. Click. In November, it was a chat guide. People asked for help writing back, so we added a reply helper. Nobody found it. Click. So the letter comes first now. Then Jon told us he had to repeat himself. Now it asks each question once, and it has a path for people who are deep in a claim. That went live December 5. If asked: Jon has not tried the December 5 version yet. 3 of 4 earlier test sessions reached a letter, with made-up claims.">
   <h2 class="pad headline split go">How Testing Changed It</h2>
   <div class="pair">
     <figure data-step="1"><img src="img/before-v2.jpg" alt="Version 2 of Next Step: a chat guide asking whether you own or rent"><figcaption><b>November: A Chat Guide</b><span>Nobody found the reply helper.</span></figcaption></figure>
@@ -378,20 +427,24 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
 </section>
 <!-- === WHAT'S NEXT === (wipe up, the one dark slide) -->
-<section class="slide dark" id="snext" data-transition="wipe-up" data-notes="7:10 to 7:30 | PEGGY | What&#x27;s next Say: We&#x27;re handing Next Step to The After Collective, with the live site, the code and our interview findings. It needs two things next: expanding to all 50 states, and a legal review of the letter. The site is live, so you can try it right now at next-step-2fg.pages.dev. If asked what could break: the free AI allows about 140 to 160 replies a day. Past that, the checklists and a standard letter still work. A Florida attorney we interviewed told us to get a legal review.">
-  <h2 class="pad headline split go">What’s Next</h2>
-  <p class="pad ask" data-step="1">We’re handing Next Step to The After Collective.</p>
-  <p class="pad body withit" data-step="1">The live site, the code and our interview findings go with it.</p>
-  <div class="pad items" data-step="2">
-    <p class="label">What It Needs Next</p>
-    <p>Expanding to all 50 states.</p>
-    <p>A legal review of the letter.</p>
+<section class="slide dark" id="snext" data-transition="wipe-up" data-notes="7:10 to 7:45 | PEGGY | What we don&#x27;t know yet Say: We don&#x27;t have all the answers. Here is what we would explore next. Click. First, do insurers answer better after the letter? We haven&#x27;t measured that yet. Second, Jon told us getting his emails in was the hard part, so we want to bring a person&#x27;s history in for them. Third, homes that are still standing, like Krista&#x27;s, need more depth, like testing and proof. And fourth, a watcher that flags new rules for a person to approve, plus a legal review of the letter and other states. Click. We&#x27;re handing Next Step to The After Collective, with the live site, the code and our interview findings. Which of these would you take on first? Sources: Jon Dec 3 (used Claude to pull his emails and paste them in); Krista Nov 11 (asked for help specific to standing homes and testing); a Florida attorney told us to get a legal review. If asked what could break: the free AI allows about 140 to 160 replies a day. Past that, the checklists and a standard letter still work.">
+  <h2 class="pad headline split go">What We Don’t Know Yet</h2>
+  <p class="pad body lead">Here is what we would explore next.</p>
+  <div class="open" data-step="1">
+    <p>Do insurers answer better after the letter?</p>
+    <p>Bring a person’s emails and history in for them.</p>
+    <p>More depth for homes still standing: testing and proof.</p>
+    <p>Flag new rules for a person to approve. A legal review. Other states.</p>
   </div>
-  <p class="pad label tryit" data-step="2">Try It: next-step-2fg.pages.dev</p>
+  <p class="pad ask" data-step="2">We’re handing Next Step to The After Collective. Which would you take on first?</p>
+  <p class="pad label tryit" data-step="2">The live site, the code and our interview findings go with it.</p>
 </section>
-<!-- === CLOSE ON KRISTA === (fade) -->
-<section class="slide" id="sthx" data-transition="fade" data-notes="7:30 to 7:35 | PEGGY | Close Say: Thank you. We&#x27;re happy to take questions.">
-  <h2 class="pad display split go">Thank you.<br>Questions?</h2>
+<!-- === CLOSE: the belief, answered === (fade) -->
+<section class="slide" id="sthx" data-transition="fade" data-notes="7:45 to 8:00 | PEGGY | Close Say: Paying for insurance isn&#x27;t the end of it. You still have to know what to ask. Thank you. Then: we&#x27;re happy to take questions, and you can try it now with the code on screen. Leave this slide up through Q&amp;A.">
+  <h2 class="pad line split go">You Pay for Insurance.<br>You Still Have to<br>Know What to Ask.</h2>
+  <img class="qr" src="img/qr.png" alt="QR code for next-step-2fg.pages.dev">
+  <p class="pad label url">Try it:<br>next-step-2fg.pages.dev</p>
+  <p class="pad title thx">Thank you. Questions?</p>
 </section>
 
 </div></div>
