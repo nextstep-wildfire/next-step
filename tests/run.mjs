@@ -1628,6 +1628,20 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(/Money Management International/.test(await lastA(q).innerText()) && /877-833-1742/.test(await lastA(q).innerText()) && /United Policyholders/.test(await lastA(q).innerText()), 'after a letter: United Policyholders and Money Management International are named as people who can help');
   await q.context().close();
 
+  // B4: emails, phone numbers and claim numbers never reach the AI; the letter still has them
+  calls.length = 0;
+  q = await page();
+  await tap(q, 'They’re stalling or went quiet'); await tap(q, 'I own it'); await tap(q, 'Send me a written status update');
+  await q.waitForSelector('#composerIn[placeholder]');
+  await send(q, 'My claim number is HO-77123. Reach me at sam.rivera@example.com or 626-555-0142. I have emailed my adjuster since October.');
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  const sent = calls.map((c) => c.sys + ' ' + c.userFull).join('\n');
+  const pl = await q.evaluate(() => window.__desk.state().chat.letter);
+  ok(calls.length > 0 && !/HO-77123|sam\.rivera@example\.com|626-555-0142/.test(sent) && /NSID-9\d{4}/.test(sent), 'privacy: the claim number, email and phone are swapped out before the AI sees them');
+  ok(/HO-77123/.test(pl) && !/NSID-|HIDDEN-/.test(pl), 'privacy: the letter shows the real claim number again, and no stand-in is left');
+  ok(!/HIDDEN-|NSID-/.test(await q.locator('#thread').innerText()), 'privacy: no stand-in shows in the chat');
+  await q.context().close();
+
   // when the model cannot reword it, a plain backup rewording is shown and said to be one
   q = await page();
   await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I rent it');
