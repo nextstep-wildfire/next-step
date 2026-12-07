@@ -56,7 +56,7 @@
     changed: 'Done. The changed lines are highlighted on your letter.',
     lostFacts: 'I couldn’t make that change without losing other details in your letter, so I left it as it was. You can type the change right on the letter.',
     pasteAsk: 'Paste what they sent below. I’ll explain it in plain words and suggest what to ask for in your reply.',
-    pastePrivacy: 'What you paste is sent to the AI to read and is not saved. Leave out anything you don’t want to share, like account numbers.',
+    pastePrivacy: 'What you paste is sent to the AI to read and is not saved. Emails, phone numbers, and claim, policy and Social Security numbers are swapped out first and put back after. Names and addresses are not, so leave out anything you don’t want to share.',
     pasteHolder: 'Paste their message here',
     explainedRight: 'I\u2019ve put what their message says, in plain words, at the top of your paper.',
     suggest: 'For your reply, I’d ask them to:', suggested: 'suggested', otherAsk: 'Pick a different ask',
@@ -167,7 +167,7 @@
     changed: 'Listo. Las líneas cambiadas están resaltadas en su carta.',
     lostFacts: 'No pude hacer ese cambio sin perder otros datos de su carta, así que la dejé como estaba. Puede escribir el cambio directamente en la carta.',
     pasteAsk: 'Pegue abajo lo que le enviaron. Se lo explico en palabras sencillas y le sugiero qué pedir en su respuesta.',
-    pastePrivacy: 'Lo que pegue se envía a la IA para leerlo y no se guarda. No incluya nada que no quiera compartir, como números de cuenta.',
+    pastePrivacy: 'Lo que pegue se envía a la IA para leerlo y no se guarda. Antes se quitan los correos, los teléfonos y los números de reclamo, de póliza y de Seguro Social, y se vuelven a poner después. Los nombres y las direcciones no, así que no incluya nada que no quiera compartir.',
     pasteHolder: 'Pegue aquí su mensaje',
     explainedRight: 'Puse lo que dice su mensaje, en palabras sencillas, arriba en su hoja.',
     suggest: 'Para su respuesta, yo les pediría:', suggested: 'sugerido', otherAsk: 'Elegir otro pedido',
@@ -1006,9 +1006,56 @@
       '<g class="head"><ellipse cx="100" cy="58" rx="24" ry="28"/><path d="M87 60Q91.5 63.5 96 60M104 60Q108.5 63.5 113 60M96 73Q100 75 104 73"/></g></svg>';
   }
 
+  /* Personal details stay on the device. Before anything goes to the AI, emails, phone numbers, Social Security numbers
+     and claim, policy or account numbers are swapped for stand-ins, and swapped back in what comes back. A claim stand-in
+     looks like a claim number (NSID-90001) so the server still puts it in the subject line. In the modes where the server
+     removes phone numbers that are not in our sources (chat, explain, sheet), a restored phone number follows that rule too. */
+  var hidden = { byVal: {}, byTok: {}, n: { id: 0, ph: 0, em: 0, ss: 0 } };
+  var HIDE = [
+    ['ss', /\b\d{3}-\d{2}-\d{4}\b/g],
+    ['ph', /(?:\+?1[-.\s]?)?(?:\(\d{3}\)\s?|\b\d{3}[-.\s])\d{3}[-.\s]\d{4}\b/g],
+    ['em', /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g],
+    ['id', /(\b(?:claim|policy|account|acct|loan|member|p[óo]liza|reclamo|reclamaci[óo]n|siniestro|cuenta)(?:[ \t]+(?:number|no\.?|num\.?|#|n[úu]mero|nro\.?))?(?:[ \t]+(?:is|es))?[ \t]*[:#]?[ \t]*)(?!\d{4}-\d{1,2}-\d{1,2}(?![A-Za-z0-9-])|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}(?![A-Za-z0-9-]))((?=[A-Za-z0-9-]*\d)[A-Za-z0-9][A-Za-z0-9-]{4,})(?![A-Za-z0-9-])/gi]
+  ];
+  function standIn(kind, v) {
+    if (hidden.byVal[v]) return hidden.byVal[v];
+    var i = ++hidden.n[kind], abc = String.fromCharCode(64 + ((i - 1) % 26) + 1) + (i > 26 ? i : '');
+    var t = kind === 'id' ? 'NSID-' + (90000 + i) : kind === 'ph' ? 'PHONE-HIDDEN-' + abc : kind === 'em' ? 'EMAIL-HIDDEN-' + abc : 'SSN-HIDDEN-' + abc;
+    hidden.byVal[v] = t; hidden.byTok[t] = { v: v, kind: kind };
+    return t;
+  }
+  function hideText(s) {
+    HIDE.forEach(function (h) {
+      s = s.replace(h[1], function (m, lead, id) { return h[0] === 'id' ? lead + standIn('id', id) : standIn(h[0], m); });
+    });
+    return s;
+  }
+  function knownPhone(v) {
+    var d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    return Object.keys(ALL_SOURCES).some(function (k) { return String(ALL_SOURCES[k].notes || '').replace(/\D+/g, ' ').indexOf(d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6)) !== -1 || String(ALL_SOURCES[k].notes || '').replace(/\D/g, '').indexOf(d) !== -1; });
+  }
+  function showText(s, mode) {
+    var strict = mode === 'chat' || mode === 'explain' || mode === 'sheet';
+    return s.replace(/NSID-9\d{4}|(?:PHONE|EMAIL|SSN)-HIDDEN-[A-Z]\d*/g, function (t) {
+      var h = hidden.byTok[t]; if (!h) return t;
+      if (h.kind === 'ph' && strict && !knownPhone(h.v)) return '[number removed: not in our sources]';
+      return h.v;
+    });
+  }
+  function deep(x, f) {
+    if (typeof x === 'string') return f(x);
+    if (Array.isArray(x)) return x.map(function (y) { return deep(y, f); });
+    if (x && typeof x === 'object') { var o = {}; Object.keys(x).forEach(function (k) { o[k] = deep(x[k], f); }); return o; }
+    return x;
+  }
+
   /* Reads the server's event stream: {t} while writing, then {done,text,action} or {error}. */
   function stream(body, onText) {
     body.hazard = hz();
+    var mode = body.mode;
+    body = deep(body, hideText);
+    var show = function (s) { return showText(s, mode); };
+    var see = onText; onText = function (t) { see(show(t)); };
     return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (!r.ok || ct.indexOf('text/event-stream') === -1) return r.json().catch(function () { return {}; }).then(function (j) { throw code(j.error || 'http_' + r.status); });
@@ -1024,7 +1071,7 @@
             var ev; try { ev = JSON.parse(line.slice(6)); } catch (e) { continue; }
             if (ev.error) throw code(ev.error);
             if (ev.t) onText(ev.t);
-            if (ev.done) fin = ev;
+            if (ev.done) fin = deep(ev, show);
           }
           return pump();
         });
@@ -1035,8 +1082,10 @@
   function code(c) { var e = new Error(c); e.code = c; return e; }
   function api(body) {
     body.hazard = hz();
+    var mode = body.mode;
+    body = deep(body, hideText);
     return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw code(j.error || 'http_' + r.status); return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw code(j.error || 'http_' + r.status); return deep(j, function (x) { return showText(x, mode); }); });
     }, function () { throw code('network'); });
   }
 
