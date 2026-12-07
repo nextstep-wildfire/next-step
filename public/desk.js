@@ -18,7 +18,8 @@
   var T_EN = {
     open: 'What’s happening with your insurer?',
     openSub: 'Tap what fits, or tell me in your own words. I’ll help you write to them, one clear ask at a time.',
-    o_push: 'They pushed back on my claim', o_msg: 'I got a message from them', o_call: 'A call or visit is coming up', o_deep: 'I’m deep in a claim and stuck',
+    o_push: 'They pushed back on my claim', o_stall: 'They’re stalling or went quiet', o_msg: 'I got a message from them', o_call: 'A call or visit is coming up', o_deep: 'I’m deep in a claim and stuck',
+    openBreath: 'Too much right now?',
     s_denied: 'They said no', s_low: 'They offered less', s_quiet: 'They went quiet or keep stalling', s_other: 'Something else',
     askStory: 'Tell me what has happened so far, in your own words: dates, who you contacted, and what you are still waiting on. Paste your own notes or emails if that is easier. You only need to say it once.',
     factsAI: 'What you type is sent to the AI to write your letter, and kept only on this device.',
@@ -28,7 +29,11 @@
     usingRecord: 'Your letter also recaps the {n} dated entries in your Record. They are sent to the AI with your words to write it.',
     usingRecord1: 'Your letter also recaps the dated entry in your Record. It is sent to the AI with your words to write it.',
     ownAsk: 'Something else, in my own words', ownAskQ: 'What do you want them to do? Write it as one ask, in your own words.',
-    ownAskNote: 'Your ask goes in the letter in your words. Next Step does not check it against any rule, so read it before you send.',
+    ownAskNote: 'Next Step turns it into one polite sentence for the letter and shows it to you first. It does not check it against any rule, so read it before you send.',
+    ownAskWorking: 'Putting your ask into one sentence…', ownAskShow: 'Here is your ask, as it will go in the letter:', ownOk: 'Use this', ownEdit: 'Change it', ownAskYours: '',
+    ownAskFallback: 'The assistant is busy, so this is a simple rewording of your own words. Change it if it reads wrong.',
+    people: 'If you want a person to help: United Policyholders answers claim questions for free [23], and Money Management International offers free disaster recovery counseling at 877-833-1742 [42].',
+    nextExpert: 'If they still disagree with your expert, United Policyholders has a guide to smoke claims [20], and you can file a complaint with the Department of Insurance [6]. Next Step does not give legal advice.',
     holderOwnAsk: 'What you want them to do', oneAsk: 'One ask per letter keeps it clear. Which one goes first? You can write another letter for the rest.',
     laterAsk: 'From before: ',
     askSit: 'That’s a hard place to be, and putting it in writing is a good next step. What did they do?',
@@ -124,7 +129,8 @@
   var T_ES = {
     open: '¿Qué está pasando con su aseguradora?',
     openSub: 'Toque lo que corresponda o cuéntemelo con sus palabras. Le ayudo a escribirles, con un pedido claro a la vez.',
-    o_push: 'Me pusieron trabas con el reclamo', o_msg: 'Recibí un mensaje de ellos', o_call: 'Tengo una llamada o una visita pronto', o_deep: 'Llevo tiempo con el reclamo y estoy atascado',
+    o_push: 'Me pusieron trabas con el reclamo', o_stall: 'Están dando largas o dejaron de responder', o_msg: 'Recibí un mensaje de ellos', o_call: 'Tengo una llamada o una visita pronto', o_deep: 'Llevo tiempo con el reclamo y estoy atascado',
+    openBreath: '¿Es demasiado ahora?',
     s_denied: 'Dijeron que no', s_low: 'Ofrecieron menos', s_quiet: 'Dejaron de responder o siguen dando largas', s_other: 'Otra cosa',
     askStory: 'Cuénteme lo que ha pasado hasta ahora, con sus palabras: fechas, con quién habló y qué sigue esperando. Si le resulta más fácil, pegue sus propias notas o correos. Solo tiene que decirlo una vez.',
     factsAI: 'Lo que escriba se envía a la IA para escribir su carta y se guarda solo en este dispositivo.',
@@ -134,7 +140,11 @@
     usingRecord: 'Su carta también resume las {n} entradas con fecha de su Historial. Se envían a la IA junto con sus palabras para escribirla.',
     usingRecord1: 'Su carta también resume la entrada con fecha de su Historial. Se envía a la IA junto con sus palabras para escribirla.',
     ownAsk: 'Otra cosa, con mis palabras', ownAskQ: '¿Qué quiere que hagan? Escríbalo como un solo pedido, con sus palabras.',
-    ownAskNote: 'Su pedido va en la carta con sus palabras, traducido al inglés. Next Step no lo compara con ninguna regla, así que léalo antes de enviarla.',
+    ownAskNote: 'Next Step lo convierte en una frase amable en inglés para la carta y se la muestra antes. No lo compara con ninguna regla, así que léalo antes de enviarla.',
+    ownAskWorking: 'Pasando su pedido a una sola frase…', ownAskShow: 'Así irá su pedido en la carta, en inglés:', ownOk: 'Usar este', ownEdit: 'Cambiarlo', ownAskYours: 'Lo que usted escribió: ',
+    ownAskFallback: 'El asistente está ocupado, así que esto es solo una versión simple de sus palabras. Cámbielo si no suena bien.',
+    people: 'Si quiere que una persona le ayude: United Policyholders responde gratis preguntas sobre reclamos, en inglés [23], y Money Management International ofrece asesoría gratuita para recuperarse de un desastre al 877-833-1742 [42].',
+    nextExpert: 'Si siguen sin estar de acuerdo con su experto, United Policyholders tiene una guía sobre reclamos por humo [20], y puede presentar una queja ante el Departamento de Seguros [6]. Next Step no da asesoría legal.',
     holderOwnAsk: 'Lo que quiere que hagan', oneAsk: 'Un solo pedido por carta lo mantiene claro. ¿Cuál va primero? Puede escribir otra carta para lo demás.',
     laterAsk: 'De antes: ',
     askSit: 'Es una situación difícil, y ponerlo por escrito es un buen siguiente paso. ¿Qué hicieron?',
@@ -233,9 +243,9 @@
   };
   var T = LANG === 'es' ? T_ES : T_EN;
   /* Spanish names for source labels and the handoff; the documents themselves are in English. */
-  var LABEL_ES = { 'CDI earthquake insurance': 'seguro de terremoto (CDI)', 'California Earthquake Authority': 'Autoridad de Terremotos de California (CEA)', 'United Policyholders, earthquake claim tips': 'United Policyholders, consejos para reclamos por terremoto', 'CDI claims guide': 'guía de reclamos del CDI', 'CDI winter storm tips': 'consejos del CDI para tormentas de invierno', 'CDI storm alert, November 2026': 'alerta del CDI sobre tormentas, noviembre de 2026', 'United Policyholders, California storms': 'United Policyholders, tormentas en California', 'CDI flood insurance': 'seguro de inundación (CDI)', 'FEMA flood claims': 'reclamos por inundación (FEMA)', 'FEMA flood claims checklist': 'lista para reclamos por inundación (FEMA)', 'FEMA flood appeals': 'apelaciones por inundación (FEMA)', 'United Policyholders, flood disputes': 'United Policyholders, desacuerdos por inundación', 'CDI mudslide fact sheet': 'hoja informativa del CDI sobre deslizamientos', 'CDI bulletin 2025-3': 'boletín 2025-3 del CDI', 'CDI mudslide notice, September 2026': 'aviso del CDI sobre deslizamientos, septiembre de 2026', 'United Policyholders, debris flow alert': 'United Policyholders, alerta sobre deslizamientos de escombros', 'CDI bulletin 2025-2': 'boletín 2025-2 del CDI', 'CDI wildfire page': 'página del CDI sobre incendios', 'CDI smoke damage order': 'orden del CDI sobre daños por humo', 'CDI complaints': 'quejas ante el CDI', 'CDI SB 495 release': 'comunicado del CDI sobre la ley SB 495', 'CDI claim rights': 'derechos en el reclamo (CDI)', 'CDI living expenses': 'gastos de vida (CDI)', 'United Policyholders wildfire page': 'página de United Policyholders sobre incendios', 'LA County tenant guide': 'guía para inquilinos del Condado de Los Ángeles', 'FEMA rental assistance': 'ayuda de FEMA para el alquiler', 'CDI renters guide': 'guía del CDI para inquilinos', 'CDI top ten tips': 'diez consejos del CDI' };
+  var LABEL_ES = { 'CDI earthquake insurance': 'seguro de terremoto (CDI)', 'California Earthquake Authority': 'Autoridad de Terremotos de California (CEA)', 'United Policyholders, earthquake claim tips': 'United Policyholders, consejos para reclamos por terremoto', 'CDI claims guide': 'guía de reclamos del CDI', 'CDI winter storm tips': 'consejos del CDI para tormentas de invierno', 'CDI storm alert, November 2026': 'alerta del CDI sobre tormentas, noviembre de 2026', 'United Policyholders, California storms': 'United Policyholders, tormentas en California', 'CDI flood insurance': 'seguro de inundación (CDI)', 'FEMA flood claims': 'reclamos por inundación (FEMA)', 'FEMA flood claims checklist': 'lista para reclamos por inundación (FEMA)', 'FEMA flood appeals': 'apelaciones por inundación (FEMA)', 'United Policyholders, flood disputes': 'United Policyholders, desacuerdos por inundación', 'CDI mudslide fact sheet': 'hoja informativa del CDI sobre deslizamientos', 'CDI bulletin 2025-3': 'boletín 2025-3 del CDI', 'CDI mudslide notice, September 2026': 'aviso del CDI sobre deslizamientos, septiembre de 2026', 'United Policyholders, debris flow alert': 'United Policyholders, alerta sobre deslizamientos de escombros', 'CDI bulletin 2025-2': 'boletín 2025-2 del CDI', 'CDI wildfire page': 'página del CDI sobre incendios', 'CDI smoke damage order': 'orden del CDI sobre daños por humo', 'CDI complaints': 'quejas ante el CDI', 'CDI SB 495 release': 'comunicado del CDI sobre la ley SB 495', 'CDI claim rights': 'derechos en el reclamo (CDI)', 'CDI living expenses': 'gastos de vida (CDI)', 'United Policyholders wildfire page': 'página de United Policyholders sobre incendios', 'LA County tenant guide': 'guía para inquilinos del Condado de Los Ángeles', 'FEMA rental assistance': 'ayuda de FEMA para el alquiler', 'CDI renters guide': 'guía del CDI para inquilinos', 'CDI top ten tips': 'diez consejos del CDI', 'Money Management International, disaster recovery': 'Money Management International, recuperación tras un desastre', 'LA County Recovers, health and safety after a fire': 'LA County Recovers, salud y seguridad después de un incendio' };
   function srcLabel(d) { var l = SOURCES[d].label; return LANG === 'es' ? (LABEL_ES[l] || l) : l; }
-  var HANDOFF_ES = { '23': { title: 'United Policyholders: Ask an Expert', notes: 'United Policyholders es una organización sin fines de lucro para personas aseguradas. Su página Ask an Expert es un foro público y gratuito de preguntas, en inglés. No es una línea telefónica.' } };
+  var HANDOFF_ES = { '23': { title: 'United Policyholders: Ask an Expert', notes: 'United Policyholders es una organización sin fines de lucro para personas aseguradas. Su página Ask an Expert es un foro público y gratuito de preguntas, en inglés. No es una línea telefónica.' }, '42': { title: 'Money Management International: asesoría tras un desastre', notes: 'Money Management International es una organización sin fines de lucro. Su programa Project Porchlight ofrece asesoría gratuita a personas afectadas por un desastre natural: un plan de recuperación y ayuda para pedir ayuda de FEMA y presentar reclamos al seguro. Teléfono 877-833-1742. Su sitio tiene versión en español.' } };
 
   /* Public lines. A number shows only if it appears in that source's notes. */
   var CDI_NUM = '1-800-927-4357';
@@ -316,13 +326,13 @@
     denied: { a1: 'Elija esto si no sabe exactamente por qué dijeron que no.', a2: 'Elija esto si quiere ver en qué se basó su decisión.', a3: 'Elija esto si tiene fotos, recibos o presupuestos que muestran la pérdida.' },
     low: { a1: 'Elija esto si no entiende cómo llegaron a su cifra.', a2: 'Elija esto si tiene el presupuesto de su propio contratista para enviar.', a3: 'Elija esto si no está seguro de lo que cubre su póliza.' },
     quiet: { a1: 'Elija esto si solo necesita saber en qué va su reclamo.', a2: 'Elija esto si ya intentó comunicarse con su ajustador más de una vez.', a3: 'Elija esto si quiere saber cuánto debe tardar cada paso.' },
-    smoke: { a1: 'Elija esto si nadie le ha explicado cómo revisarán su vivienda.', a2: 'Elija esto si quiere que un profesional haga pruebas en su vivienda.' },
+    smoke: { a1: 'Elija esto si nadie le ha explicado cómo revisarán su vivienda.', a2: 'Elija esto si quiere que un profesional haga pruebas en su vivienda.', a3: 'Elija esto si el informe de su propio experto pide más limpieza de la que ellos quieren pagar.' },
     other: { a1: 'Elija esto si no sabe qué necesitan para avanzar.', a2: 'Elija esto si ya le dijeron lo que necesitan y usted lo está enviando.' }
   } : {
     denied: { a1: 'Pick this if you don’t know exactly why they said no.', a2: 'Pick this if you want to see what their decision was based on.', a3: 'Pick this if you have photos, receipts or estimates that show the loss.' },
     low: { a1: 'Pick this if you can’t tell how they reached their number.', a2: 'Pick this if you have your own contractor’s estimate to send.', a3: 'Pick this if you’re not sure what your policy covers.' },
     quiet: { a1: 'Pick this if you just need to know where things stand.', a2: 'Pick this if you’ve already tried your adjuster more than once.', a3: 'Pick this if you want to know how long each step should take.' },
-    smoke: { a1: 'Pick this if no one has explained how they will check your home.', a2: 'Pick this if you want a professional to test your home.' },
+    smoke: { a1: 'Pick this if no one has explained how they will check your home.', a2: 'Pick this if you want a professional to test your home.', a3: 'Pick this if your own expert’s report calls for more cleanup than they will pay for.' },
     other: { a1: 'Pick this if you’re not sure what they need to move forward.', a2: 'Pick this if they already told you what they need and you’re sending it.' }
   };
 
@@ -371,7 +381,7 @@
       (general ? '<p class="hz-note">' + (hz() === 'outside' ? esc(L(H.OUTSIDE_LINE)) + ' ' : '') + esc(L(H.GENERAL_LINE)) + '</p>' : '');
     o.querySelector('[data-hz-change]').addEventListener('click', function () { if (busy) return; chat.hazard = null; renderAll(); var h = thread.querySelector('.opening h1'); if (h) h.focus(); });
     var ch = el('div', 'choices');
-    [['push', T.o_push], ['msg', T.o_msg], ['call', T.o_call], ['deep', T.o_deep]].forEach(function (c) {
+    [['push', T.o_push], ['stall', T.o_stall], ['msg', T.o_msg], ['call', T.o_call], ['deep', T.o_deep]].forEach(function (c) {
       var b = el('button', 'choice'); b.type = 'button'; b.dataset.open = c[0]; b.textContent = c[1];
       b.addEventListener('click', function () { if (!busy) startWith(c[0], c[1]); });
       ch.appendChild(b);
@@ -379,6 +389,9 @@
     var due = dueLetter();
     if (due) o.appendChild(checkinBlock(due));
     o.appendChild(ch);
+    var br = el('p', 'breath-line');
+    br.innerHTML = esc(T.openBreath) + ' <a href="#/breathe">' + esc(T.breatheBtn) + '</a>';
+    o.appendChild(br);
     var lg = el('p', 'lang-line');
     lg.innerHTML = '<button type="button" class="linkbtn" lang="' + (LANG === 'es' ? 'en' : 'es') + '" data-lang="' + (LANG === 'es' ? 'en' : 'es') + '">' + esc(T.langOther) + '</button>';
     o.appendChild(lg);
@@ -465,6 +478,7 @@
   /* ---------- the guided path ---------- */
   function startWith(kind, label) {
     if (kind === 'push') { chat.flow = 'letter'; me(label); askSit(); }
+    else if (kind === 'stall') { chat.flow = 'letter'; chat.sit = 'quiet'; me(label); title(L(C.SIT_LABEL.quiet)); nextStep(); }
     else if (kind === 'msg') { me(label); askPaste(); }
     else if (kind === 'call') { me(label); askKind(); }
     else if (kind === 'deep') { chat.flow = 'letter'; me(label); askStory(); }
@@ -480,7 +494,7 @@
   }
 
   /* ---------- say it once: every question is asked at most once, and what the person typed is kept ---------- */
-  var QKEYS = { sit: 1, role: 1, ask: 1, notes: 1, kind: 1, home: 1, ownPick: 1, story: 1 };
+  var QKEYS = { sit: 1, role: 1, ask: 1, notes: 1, kind: 1, home: 1, ownPick: 1, ownOk: 1, story: 1 };
   /* The question with this key that is still waiting for an answer, if there is one. */
   function openQ(key) {
     for (var i = chat.msgs.length - 1; i >= 0; i--) { var m = chat.msgs[i]; if (m.ch && m.ch.key === key) return m.ch.picked == null ? { m: m, i: i } : null; }
@@ -612,16 +626,48 @@
       .filter(function (x) { return x.replace(/[^\p{L}]/gu, '').length >= 6; });
     return parts.length ? parts.slice(0, 4) : [String(t).trim()];
   }
-  /* "I want them to pay for the hotel" becomes "Please pay for the hotel." Their words, as one polite request. */
+  /* The backup when the model cannot reword their ask: "i'd like for them to respond to my emails" becomes
+     "Please respond to my emails." Drop the lead-in that says who should act, write to the insurer as "you",
+     and make it one polite request. Their own words otherwise, so nothing is added. */
+  var ASK_LEAD = /^(?:please,?\s+|(?:i|we)(?:['’]d| would)?\s+(?:really\s+)?(?:like|want|need|wish|ask)\s+(?:for\s+)?(?:you|them|the insurer|my insurer|the insurance company|the company|the adjuster|my adjuster)\s+to\s+|(?:can|could|would|will)\s+(?:you|they)\s+(?:please\s+)?|(?:they|you|the insurer|the adjuster)\s+(?:should|need to|needs to|must|have to|has to|ought to)\s+|ask\s+(?:them|the insurer|the adjuster)\s+to\s+|(?:i|we)(?:['’]d| would)\s+like\s+(?=(?:a|an|the|my|our|copies|copy|written)\b))/i;
   function politeAsk(t) {
-    var x = String(t).trim().replace(/[.!?\s]+$/, '');
+    var x = String(t).trim().replace(/\s+/g, ' ').replace(/[.!?\s]+$/, '');
     if (LANG === 'es') return x + '.';
-    x = x.replace(/^(i (?:would like|want|need) (?:you|them|the insurer|my insurer|the adjuster|my adjuster) to|i(?:'d| would) like (?:you|them) to|can you|could you|would you|will you|they (?:should|need to|must)|you (?:should|need to|must)|ask (?:them|the insurer) to|please)\s+/i, '');
+    for (var k = 0; k < 3 && ASK_LEAD.test(x); k++) x = x.replace(ASK_LEAD, '');
+    x = x.replace(/\btheirs\b/gi, 'yours').replace(/\btheir\b/gi, 'your').replace(/\bthemselves\b/gi, 'yourselves').replace(/\bthem\b/gi, 'you').replace(/\bthey(?:['’]re| are)\b/gi, 'you are').replace(/\bthey\b/gi, 'you').replace(/\bi(?=['’](?:m|d|ve|ll)\b)/g, 'I').replace(/\bi\b(?!['’])/g, 'I');
+    if (/^(?:a|an|the|my|our|copies|copy|written)\b/i.test(x)) x = 'send me ' + x;
+    if (/^I\b/.test(x)) return 'Please, ' + x + '.';                    // a statement, not a verb: keep their "I"
     return 'Please ' + x.charAt(0).toLowerCase() + x.slice(1) + '.';
   }
+  /* Their own ask: the model puts it into one polite English sentence to the insurer, they see it, then it is used. */
   function setOwnAsk(t, rest) {
-    chat.ask = 'own'; chat.ownAsk = politeAsk(t).slice(0, 300); chat.ownAskEn = LANG === 'es' ? '' : chat.ownAsk;
     if (rest && rest.length) chat.laterAsks = rest;
+    chat.ownRaw = String(t).trim().replace(/\s+/g, ' ').slice(0, 300);
+    rewriteOwn();
+  }
+  function rewriteOwn() {
+    var raw = chat.ownRaw, owner = chat;
+    chat.step = 'writing'; setComposer();
+    var s = status(T.ownAskWorking); setBusy(true);
+    api({ mode: 'ownask', lang: LANG, ask: raw }).then(function (j) {
+      if (left(owner)) return;
+      s.remove(); setBusy(false);
+      showOwn(j.en, false);
+    }, function (err) {
+      if (left(owner)) return;
+      s.remove(); setBusy(false);
+      // English has a plain backup; Spanish needs the model to reach English, so it pauses honestly instead
+      if (LANG === 'es') { chat.step = 'free'; return pause(err, rewriteOwn); }
+      showOwn(politeAsk(raw), true);
+    });
+  }
+  function showOwn(en, backup) {
+    chat.ownCand = String(en || '').slice(0, 300); chat.step = 'ownOk';
+    say({ r: 'a', x: T.ownAskShow + '\n\n' + chat.ownCand, note: backup ? T.ownAskFallback : (T.ownAskYours ? T.ownAskYours + chat.ownRaw : ''), ch: { key: 'ownOk', inline: true, opts: [{ v: 'yes', l: T.ownOk }, { v: 'edit', l: T.ownEdit }] } });
+    setComposer();
+  }
+  function useOwn() {
+    chat.ask = 'own'; chat.ownAskEn = chat.ownCand; chat.ownAsk = LANG === 'es' ? politeAsk(chat.ownRaw) : chat.ownCand; chat.ownCand = null;
     nextStep();
   }
   function askNotes() {
@@ -656,6 +702,7 @@
       if (/^later\d$/.test(v)) { var lt = chat.laterAsks || [], k = +v.slice(5); return setOwnAsk(lt[k], lt.filter(function (x, j) { return j !== k; })); }
       chat.ask = v; return nextStep();
     }
+    if (key === 'ownOk') { me(label); return v === 'yes' ? useOwn() : askOwn(); }
     if (key === 'ownPick') { me(label); var pt = chat.ownParts || []; chat.ownParts = null; return setOwnAsk(pt[+v], pt.filter(function (x, j) { return j !== +v; })); }
     if (key === 'notes') { chat.notes = ''; me(label); return nextStep(); }
     if (key === 'more') {
@@ -781,6 +828,7 @@
     var lastA = chat.msgs[chat.msgs.length - 1];
     if (lastA && lastA.ch && lastA.ch.picked == null && (lastA.ch.key === 'isPaste' || lastA.ch.key === 'pause')) { lastA.ch.picked = '_typed'; renderAll(); }
     if (step === 'paste') { return explain(text); }
+    if (step === 'ownOk' && openQ('ownOk')) { closeQ('ownOk', '_typed'); chat.step = 'ownAsk'; step = 'ownAsk'; }
     if (step === 'ownAsk') {
       me(text);
       var parts = splitAsks(text);
@@ -1035,8 +1083,13 @@
     var cdi = phones().filter(function (p) { return p.num === CDI_NUM; })[0];
     var blanks = /\[[^\]\n]{1,40}\]/.test(chat.letter || '');
     var h = hz(), next = !H.CHECKED[h] ? T.nextGeneral : h === 'flood' ? T.nextFlood : T.next + (cdi && cdi.num === CDI_NUM ? cdi.num + ' [' + cdi.src + '].' : '');
-    var msg = (basic ? T.basicNote + '\n\n' : '') + (chat.flow === 'reply' ? (blanks ? T.replyDone : T.replyDoneNoBlanks) : (blanks ? T.done : T.doneNoBlanks)) + ' ' + (isPhone() ? T.doneMobile : T.doneEdit) + '\n\n' + next + (h === 'outside' ? '\n\n' + L(H.NOT_NOTICE) : '');
-    say({ r: 'a', x: msg, ch: { key: 'more', inline: true, opts: [{ v: 'another', l: T.another }] } });
+    var expert = chat.sit === 'smoke' && chat.ask === 'a3' && SOURCES['20'] && SOURCES['6'];
+    var people = SOURCES['23'] && SOURCES['42'] ? '\n\n' + T.people : '';
+    var msg = (basic ? T.basicNote + '\n\n' : '') + (chat.flow === 'reply' ? (blanks ? T.replyDone : T.replyDoneNoBlanks) : (blanks ? T.done : T.doneNoBlanks)) + ' ' + (isPhone() ? T.doneMobile : T.doneEdit) + '\n\n' + next + (expert ? '\n\n' + T.nextExpert : '') + (h === 'outside' ? '\n\n' + L(H.NOT_NOTICE) : '');
+    var more = { key: 'more', inline: true, opts: [{ v: 'another', l: T.another }] };
+    // real people who can help get their own short message, with their own sources, before the next choice
+    if (people) { say({ r: 'a', x: msg }); say({ r: 'a', x: people.trim(), ch: more }); }
+    else say({ r: 'a', x: msg, ch: more });
     setComposer();
     if (isPhone()) openPaper();
   }

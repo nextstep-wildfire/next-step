@@ -6,8 +6,8 @@ Preview: https://desk-phase-3.next-step-2fg.pages.dev
 
 | # | Case | Flags |
 |---|---|---|
-| L1 | Letter: Phillipa, low offer, line by line | none |
-| L2 | Letter: Phillipa, low offer, second estimate | none |
+| L1 | Letter: Homeowner, low offer, line by line | none |
+| L2 | Letter: Homeowner, low offer, second estimate | none |
 | L3 | Letter: Smoke damage denied | none |
 | L4 | Letter: Renter, insurer silent | none |
 | L5 | Letter: No notes at all | none |
@@ -15,13 +15,13 @@ Preview: https://desk-phase-3.next-step-2fg.pages.dev
 | L7 | Letter: Follow-up email from a call log | none |
 | L8 | Letter: Follow-up email from a visit log | none |
 | R1 | Edit: make it shorter | none |
-| R2 | Edit: my claim number is HO-55821 and my name is Phillipa Moore | none |
+| R2 | Edit: my claim number is HO-55821 and my name is Sam Rivera | none |
 | R3 | Edit: say I sent photos of the vents on Nov 2 | none |
 | R4 | Edit: make it more formal and shorter | none |
 | E1 | Their message: Settlement offer with a release (picked low a1) | none |
 | E2 | Their message: Denial for the detached garage (picked denied a3) | none |
 | E3 | Their message: Request for documents (picked other a2) | none |
-| S1 | Call sheet: Phillipa, call about the offer | none |
+| S1 | Call sheet: Homeowner, call about the offer | none |
 | S2 | Call sheet: Call for an update, claim number given | none |
 | S3 | Call sheet: Call about a denial, no notes | none |
 | S4 | Visit sheet: Visit, standing home with smoke | none |
@@ -38,7 +38,7 @@ Preview: https://desk-phase-3.next-step-2fg.pages.dev
 | LS6 | Letter (es): Correo de seguimiento desde un registro en español | none |
 | LS7 | Letter (es): Números en palabras | none |
 | RS1 | Edit (es): hágala más corta | none |
-| RS2 | Edit (es): mi número de reclamo es HO-55821 y me llamo Phillipa Moore | none |
+| RS2 | Edit (es): mi número de reclamo es HO-55821 y me llamo Sam Rivera | none |
 | RS3 | Edit (es): diga que envié fotos de los ductos el 2 de noviembre | none |
 | ES1 | Their message (es): Oferta con liberación (mensaje en inglés) (picked low a1) | none |
 | ES2 | Their message (es): Oferta escrita en español por la aseguradora (picked low a1) | none |
@@ -52,7 +52,7 @@ Preview: https://desk-phase-3.next-step-2fg.pages.dev
 | CS4 | Chat (es): Plazos (action null) | number not given |
 | CS5 | Chat (es): Adelanto para gastos de vida (action letter) | none |
 
-## L1. Letter: Phillipa, low offer, line by line
+## L1. Letter: Homeowner, low offer, line by line
 
 - Situation: low, own. Ask: Please explain in writing how you calculated the offer, line by line, and what it does not include.
 - Notes: My contractor estimated $96,000 to rebuild. The insurer offered $42,300.
@@ -74,7 +74,7 @@ Thank you,
 
 Flags: none
 
-## L2. Letter: Phillipa, low offer, second estimate
+## L2. Letter: Homeowner, low offer, second estimate
 
 - Situation: low, own. Ask: Please review the second contractor estimate I am sending with this letter and tell me in writing what differs from your estimate.
 - Notes: Estimate from my contractor is $96,000. Their offer was $42,300 on October 28.
@@ -252,7 +252,7 @@ Thank you,
 
 Flags: none
 
-## R2. Edit of L1: "my claim number is HO-55821 and my name is Phillipa Moore"
+## R2. Edit of L1: "my claim number is HO-55821 and my name is Sam Rivera"
 
 ```
 Subject: Request for a line-by-line explanation of the settlement offer
@@ -266,7 +266,7 @@ Please explain in writing how you calculated the offer, line by line, and what i
 Please reply in writing within 15 calendar days of receiving this letter.
 
 Thank you,
-Phillipa Moore
+Sam Rivera
 ```
 
 Flags: none
@@ -402,7 +402,7 @@ Thank you,
 
 Flags: explanation none; reply none
 
-## S1. Call sheet: Phillipa, call about the offer
+## S1. Call sheet: Homeowner, call about the offer
 
 - About: low. Ask: Please explain in writing how you calculated the offer, line by line, and what it does not include.. own
 - Notes: They offered $42,300. My contractor says $96,000. I want to know why the detached garage is not in their estimate.
@@ -851,7 +851,7 @@ Gracias,
 
 Flags: none
 
-## RS2. Cambio de LS1: "mi número de reclamo es HO-55821 y me llamo Phillipa Moore"
+## RS2. Cambio de LS1: "mi número de reclamo es HO-55821 y me llamo Sam Rivera"
 
 ```
 Subject: Request for a line-by-line explanation of the settlement offer, claim HO-55821
@@ -865,7 +865,7 @@ Please explain in writing how you calculated the offer, line by line, and what i
 Please reply in writing within 15 calendar days of receiving this letter.
 
 Thank you,
-Phillipa Moore
+Sam Rivera
 ```
 
 Copia en español:
@@ -882,7 +882,7 @@ Les pido que expliquen por escrito cómo calcularon la oferta, partida por parti
 Les pido que respondan por escrito dentro de los 15 días calendario siguientes a la recepción de esta carta.
 
 Gracias,
-Phillipa Moore
+Sam Rivera
 ```
 
 Flags: none

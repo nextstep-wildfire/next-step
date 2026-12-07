@@ -395,5 +395,30 @@
   "hazards": [
    "mudslide"
   ]
+ },
+ "42": {
+  "label": "Money Management International, disaster recovery",
+  "url": "https://www.moneymanagement.org/disaster-recovery",
+  "title": "Money Management International, Project Porchlight disaster recovery counseling",
+  "handoff": true,
+  "opened": "2026-12-07",
+  "notes": "Money Management International is a nonprofit. Its Project Porchlight disaster recovery counseling is free for people affected by a natural disaster. A certified counselor helps you make a recovery plan, with help applying for FEMA aid and submitting insurance claims, and keeps in touch for up to a year. Phone 877-833-1742, or request an appointment online. It is not a day-one emergency service.",
+  "hazards": [
+   "wildfire",
+   "earthquake",
+   "storm",
+   "flood",
+   "mudslide"
+  ]
+ },
+ "43": {
+  "label": "LA County Recovers, health and safety after a fire",
+  "url": "https://recovery.lacounty.gov/health-and-safety-after-fire/",
+  "title": "LA County Recovers, health and safety after a fire (with the Department of Public Health)",
+  "opened": "2026-12-07",
+  "notes": "Ash and soot near burned properties may contain lead, arsenic and other hazardous materials, even in a home that did not burn. When cleaning, always wear an N95 mask, gloves, long sleeves and pants, and goggles. An N95 mask must fit with no gaps. Avoid dry sweeping and leaf blowers. People with health conditions may want to ask their doctor before going back in.",
+  "hazards": [
+   "wildfire"
+  ]
  }
 }

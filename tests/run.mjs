@@ -93,7 +93,8 @@ await p.context().close();
 // 2. the Desk opening: one question, three taps, a box to type or paste, no paper yet
 p = await page({ colorScheme: 'dark' });
 ok((await p.locator('.opening h1').innerText()) === 'What’s happening with your insurer?', 'opening asks what is happening with the insurer');
-ok((await p.locator('.opening .choice').allInnerTexts()).join('|') === 'They pushed back on my claim|I got a message from them|A call or visit is coming up|I’m deep in a claim and stuck', 'opening offers the three exchanges, and a way in for someone deep in a claim');
+ok((await p.locator('.opening .choice').allInnerTexts()).join('|') === 'They pushed back on my claim|They’re stalling or went quiet|I got a message from them|A call or visit is coming up|I’m deep in a claim and stuck', 'opening offers the exchanges, stalling on its own, and a way in for someone deep in a claim');
+ok(await p.locator('.opening .breath-line a[href="#/breathe"]').innerText() === 'Take a breath', 'opening: Take a breath is one tap away on the first screen');
 ok(await p.locator('#composerIn').isVisible() && /paste/i.test(await p.locator('#composerIn').getAttribute('placeholder')), 'a box to type or paste is always there');
 ok(await p.locator('#paperwrap').isHidden() && !(await p.locator('#desk').evaluate((e) => e.classList.contains('has-paper'))), 'no paper until there is one to show; chat is centered');
 ok((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(244, 241, 234)', 'light loads first even on a dark device');
@@ -448,6 +449,7 @@ await p.context().close();
   ok(['What to have ready', 'What to say when they arrive', 'What to show them and ask', 'What to photograph', 'Visit log'].every((h) => v.includes(h)), 'visit sheet: what to have ready, what to ask, what to photograph, a log');
   ok(/Soot on the kitchen ceiling/.test(v), 'visit sheet: their own damage is on it');
   ok(/test for smoke and ash/.test(v) && /asthma/.test(v) && /stucco/.test(v), 'visit sheet: a standing home gets the smoke, health and inspection lines');
+  ok(/N95 mask, gloves, long sleeves and pants, and goggles/.test(v), 'visit sheet: a standing home gets the protective gear line, from LA County public health');
   ok(/landlord/.test(v), 'visit sheet: renters get the renter line');
   await p.click('#newChat');
   await tap(p, 'A call or visit is coming up'); await tap(p, 'adjuster is visiting'); await tap(p, 'destroyed'); await tap(p, 'I own it'); await tap(p, 'Skip');
@@ -707,7 +709,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
   await p.waitForSelector('.m-a.care .care-go');
   ok(/Esto es mucho para cargar/.test(await p.locator('.m-a.care').innerText()) && await p.locator('.m-a.care a[href="tel:988"]').count() === 1, 'Spanish: "ya no puedo más, estoy agotada" brings the care card once, with 988');
   await p.click('#newChat');
-  await pick(p, 2); await pick(p, 0); await pick(p, 1); await pick(p, 0); await pick(p, 0);
+  await pick(p, 3); await pick(p, 0); await pick(p, 1); await pick(p, 0); await pick(p, 0);
   await p.waitForSelector('#composerIn[placeholder*="sus palabras"]');
   await send(p, 'Ofrecieron $42,300. Quiero saber por qué no incluyeron el garaje.');
   await p.waitForSelector('#sheetDoc .ss');
@@ -758,7 +760,7 @@ const pdfOf = async (p) => { const [d] = await Promise.all([p.waitForEvent('down
   await scan('opening');
   ok((await p.locator('.side').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(15, 13, 11)' && (await p.locator('.side-links a').first().evaluate((e) => getComputedStyle(e).color)) === 'rgb(238, 233, 223)', 'dark: the sidebar stays a deep surface with light text');
   await toLetter(p); await scan('letter');
-  await p.click('#newChat'); await pick(p, 2); await pick(p, 0); await pick(p, 1); await pick(p, 0); await pick(p, 0); await tap(p, 'Skip');
+  await p.click('#newChat'); await pick(p, 3); await pick(p, 0); await pick(p, 1); await pick(p, 0); await pick(p, 0); await tap(p, 'Skip');
   await p.waitForSelector('#sheetDoc .ss'); await scan('call sheet');
   for (const r of ['phones', 'steps', 'record']) { await p.goto(base + '/app/#/' + r); await p.waitForSelector('#page h1'); await scan(r); }
   await p.goto(base + '/'); await p.waitForTimeout(300); await scan('landing');
@@ -1038,7 +1040,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(await p.locator('.checkin').isVisible() && /It has been 20 days since the letter you copied on/.test(await p.locator('.ci-lead').innerText()) && /Did your insurer reply\?/.test(await p.locator('.ci-lead').innerText()), 'check-in: after 15 days or more the Desk asks whether the insurer replied');
   ok((await p.locator('.checkin .ci-sub').innerText()) === 'Request for a written update on my claim', 'check-in: it names which letter');
   ok((await p.locator('.checkin .choice').allInnerTexts()).join('|') === 'They replied. Explain it|No reply yet. Write a follow-up', 'check-in: offers to explain the reply or write a follow-up');
-  ok(await p.locator('.opening .choice').count() === 6 && await p.locator('.opening h1').isVisible(), 'check-in: it sits on a clean Desk, above the usual four choices (the old chat is in the history)');
+  ok(await p.locator('.opening .choice').count() === 7 && await p.locator('.opening h1').isVisible(), 'check-in: it sits on a clean Desk, above the usual five choices (the old chat is in the history)');
   ok((await p.locator('#history li').count()) === 1 && !(await p.evaluate(() => window.__desk.state().chat.letter)), 'check-in: the old letter chat is untouched in the history and the Desk starts on a new chat');
   const nets = p.reqs.filter((u) => u.startsWith('/api/') && u !== '/api/count'); ok(nets.length === 0, 'check-in: working it out sends nothing; it only reads this device (' + nets.join(',') + ')');
   ok(/stays?|only what is saved on this device/i.test(await p.locator('.ci-foot').innerText()), 'check-in: says it uses only what is on this device');
@@ -1345,7 +1347,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   const newIds = Object.keys(S).filter((k) => !(S[k].hazards || ['wildfire']).includes('wildfire'));
   ok(newIds.length >= 16 && newIds.every((k) => research.includes(S[k].url)), 'sources: every disaster source is a page listed in docs/disasters (' + newIds.join(',') + ')');
   ok(newIds.every((k) => (S[k].notes.match(/\b1-\d{3}-\d{3}-\d{4}\b/g) || []).every((n) => research.includes(n) || research.includes(n.slice(2)))), 'sources: every phone number in a disaster source is in the research');
-  ok(Object.keys(HZ.packSources(S, 'wildfire')).join() === Object.keys(S).filter((k) => +k <= 25).join(), 'packs: wildfire sees exactly the original 25 sources');
+  ok(Object.keys(HZ.packSources(S, 'wildfire')).join() === Object.keys(S).filter((k) => +k <= 25 || ['42', '43'].includes(k)).join(), 'packs: wildfire sees exactly the original 25 sources plus MMI and the safety page');
   for (const h of PACKS) {
     const P = HZ.packSources(S, h);
     ok(!HZ.WILDFIRE_ONLY.test(notesOf(P)) && !Object.keys(P).some((k) => wfIds.includes(k)), 'packs: ' + h + ' notes carry no wildfire-only fact or source (' + Object.keys(P).join(',') + ')');
@@ -1455,7 +1457,7 @@ const flat = (t) => t.replace(/\s+/g, ' ');
     await q.waitForSelector('#composerIn[placeholder]'); await send(q, 'My adjuster has not answered for 7 weeks.');
     await q.waitForSelector('#letter p.subj', { state: 'attached' }); await q.waitForSelector('.choices:not(.done) .choice[data-v="another"]');
     await grab(q, '#thread'); seen.push(await q.locator('#letter').innerText(), await q.locator('#esCopy').innerText().catch(() => ''), await q.locator('.paperfine').textContent());
-    const finish = await q.locator('.thread .m-a').last().innerText();
+    const finish = (await q.locator('.thread .m-a').allInnerTexts()).slice(-2).join('\n'); // the letter note, and the people line when there is one
     // their message
     await q.click('#newChat'); await q.locator('.opening .choice[data-open="msg"]').click();
     await send(q, 'Dear Policyholder, after review we are offering $41,200 for repairs per the adjuster estimate. Please sign and return the enclosed release by December 15.');
@@ -1583,6 +1585,9 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   ok(/One ask per letter/.test(await lastA(q).innerText()) && await q.locator('.choices:not(.done) .choice').count() === 2, 'own ask: two asks typed at once are split, and they pick one for this letter');
   ok(!/^(and|also) /i.test(await q.locator('.choices:not(.done) .choice').nth(1).innerText()), 'own ask: a split part does not start with "and" or "also"');
   await tap(q, 'pay for my hotel');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Use this")');
+  ok(/as it will go in the letter:\s*Please pay for my hotel for 3 nights\./.test(await lastA(q).innerText()), 'own ask: the reworded sentence is shown before it is used');
+  await tap(q, 'Use this');
   await q.waitForSelector('#composerIn[placeholder*="own words"]'); await send(q, 'We have been out of the unit since August.');
   await q.waitForSelector('#letter p.subj', { state: 'attached' });
   ok(/ASK: Please pay for my hotel for 3 nights\./.test(lastLetter().userFull) && (await q.evaluate(() => window.__desk.state().chat.letter)).includes('Please pay for my hotel for 3 nights.'), 'own ask: their words become one polite request in the letter');
@@ -1599,11 +1604,47 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   await q.locator('.choices:not(.done) .choice[data-v="own"]').click();
   await q.waitForSelector('#composerIn[placeholder="Lo que quiere que hagan"]');
   await send(q, 'Que paguen mi hotel por 3 noches');
+  await q.waitForSelector('.choices:not(.done) .choice[data-v="yes"]');
+  ok(/en inglés:\s*Please pay for my hotel for 3 nights\./.test(await lastA(q).innerText()) && /Lo que usted escribió: Que paguen mi hotel por 3 noches/.test(await lastA(q).innerText()), 'own ask, Spanish: the English sentence is shown with their own words before it is used');
+  await q.locator('.choices:not(.done) .choice[data-v="yes"]').click();
   await q.locator('.choices:not(.done) .choice[data-v="skip"]').click();
   await q.waitForSelector('#letter p.subj', { state: 'attached' });
   const es = await q.evaluate(() => window.__desk.state().chat);
   ok(es.ownAskEn === 'Please pay for my hotel for 3 nights.' && es.letter.includes(es.ownAskEn) && calls.some((c) => c.sys.startsWith('You turn one request')), 'own ask, Spanish: put into one English request with their number, and that is the letter’s one ask');
   await q.context().close();
+
+  // Dec 7: Sarah's case. A casual own ask is reworded into one clean sentence to "you", never "Please i'd like..."
+  q = await page();
+  await tap(q, 'They’re stalling or went quiet');
+  ok(await q.locator('.choices:not(.done) .choice[data-v="denied"]').count() === 0 && await q.locator('.choices:not(.done) .choice:has-text("I own it")').count() === 1, 'stalling: from the first screen it goes straight to own or rent, no second question about what they did');
+  await tap(q, 'I own it');
+  await tap(q, 'Something else, in my own words');
+  await send(q, 'i’d like for them to respond to my emails within 10 days');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Use this")');
+  await tap(q, 'Use this'); await tap(q, 'Skip');
+  await q.waitForSelector('#letter p.subj', { state: 'attached' });
+  const kl = await q.evaluate(() => window.__desk.state().chat);
+  ok(kl.sit === 'quiet' && kl.letter.includes('Please respond to my emails within 10 days.') && !/Please i|i’d like|i'd like|for them/i.test(kl.letter), 'own ask: Sarah’s kind of sentence becomes one clean request in the letter ' + JSON.stringify(kl.ownAskEn));
+  ok(/Money Management International/.test(await lastA(q).innerText()) && /877-833-1742/.test(await lastA(q).innerText()) && /United Policyholders/.test(await lastA(q).innerText()), 'after a letter: United Policyholders and Money Management International are named as people who can help');
+  await q.context().close();
+
+  // when the model cannot reword it, a plain backup rewording is shown and said to be one
+  q = await page();
+  await tap(q, 'They pushed back on my claim'); await tap(q, 'They went quiet'); await tap(q, 'I rent it');
+  await tap(q, 'Something else, in my own words');
+  await send(q, 'I want them to send their adjuster report MODELDOWN');
+  await q.waitForSelector('.choices:not(.done) .choice:has-text("Use this")');
+  ok(/Please send your adjuster report MODELDOWN\./.test(await lastA(q).innerText()) && /simple rewording of your own words/.test(await lastA(q).innerText()), 'own ask: without the model, a plain backup rewording to "you", said plainly');
+  await tap(q, 'Change it');
+  await q.waitForSelector('#composerIn[placeholder="What you want them to do"]');
+  ok(true, 'own ask: Change it asks for the ask again');
+  await q.context().close();
+
+  // smoke: an ask for when their cleanup scope differs from the person’s own expert
+  {
+    const C = await (async () => { const pg = await page(); const c = await pg.evaluate(() => ({ en: window.NS_CONTENT.ASKS.smoke.map((a) => a[1]), es: window.NS_CONTENT.ASK_ES.smoke.a3, sub: window.NS_CONTENT.ASK_SUBJECT.smoke.a3, subEs: window.NS_CONTENT.ASK_SUBJECT_ES.smoke.a3 })); await pg.context().close(); return c; })();
+    ok(C.en.length === 3 && /differs from my expert’s report/.test(C.en[2]) && /informe de mi experto/.test(C.es) && C.sub && C.subEs, 'smoke: a third ask, explain why your cleanup scope differs from my expert’s report, in English and Spanish');
+  }
 
   // someone deep in a claim tells it once and reaches a letter without being asked again
   q = await page();

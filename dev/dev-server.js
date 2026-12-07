@@ -63,10 +63,18 @@ const mockAI = {
     if (process.env.DEMO && sys.startsWith('Write a short letter')) {
       return { response: 'Subject: Request for a written claim status update\n\nDear Claims Team,\n\nI reported my claim in January and sent photos of the damage to my home. For the past seven weeks I have called and emailed my adjuster and have not received a reply.\n\nPlease send me a written update on my claim status and the next step.\n\nPlease reply in writing within 15 calendar days of receiving this letter. I am keeping a record of all communication on this claim.\n\nThank you,\n[your name]' };
     }
-    // A Spanish speaker's own ask, put into one English request. Keeps their numbers.
+    // Their own ask, put into one polite English request. Spanish: a fixed hotel request that keeps their numbers.
+    // English: a plain rewording, like the real model's, written to the insurer as "you". MODELDOWN fails on purpose.
     if (sys.startsWith('You turn one request')) {
-      const nums = (String(last).match(/\d[\d,.]*/g) || []).join(' and ');
-      return { response: 'Please pay for my hotel' + (nums ? ' for ' + nums + ' nights' : '') + '.' };
+      const ask = (String(last).match(/<ask>([\s\S]*)<\/ask>/) || [, String(last)])[1];
+      if (/MODELDOWN/.test(ask)) throw new Error('model unavailable');
+      if (/[áéíóúñ¿]|\b(que|por|mi|noches|paguen)\b/i.test(ask)) {
+        const nums = (ask.match(/\d[\d,.]*/g) || []).join(' and ');
+        return { response: 'Please pay for my hotel' + (nums ? ' for ' + nums + ' nights' : '') + '.' };
+      }
+      let x = ask.trim().replace(/[.!?\s]+$/, '').replace(/^(please,? |(i|we)(['’]d| would)? (really )?(like|want|need) (for )?(you|them|the insurer|my adjuster) to |can you |they (should|need to) )+/i, '');
+      x = x.replace(/\btheir\b/gi, 'your').replace(/\bthem\b/gi, 'you').replace(/\bthey\b/gi, 'you').replace(/\bi\b/g, 'I');
+      return { response: 'Here is the sentence:\nPlease ' + x.charAt(0).toLowerCase() + x.slice(1) + '.' };
     }
     if (sys.startsWith('Write a short letter')) {
       const ask = (last.match(/ASK: (.*)/) || [])[1] || '';
@@ -100,6 +108,8 @@ const mockAI = {
     if (/LANGUAGE: the person reads Spanish/.test(sys) && /agotad|no puedo m|abrumad/i.test(last) && /BREATHE OFFERED: no/.test(sys)) return { response: 'Es mucho para cargar, y tiene sentido sentirse así. Vamos un paso pequeño a la vez.\nACTION: breathe' };
     if (/LANGUAGE: the person reads Spanish/.test(sys) && /h[aá]gala|m[aá]s corta|reclamo es/i.test(last) && /a letter to the insurer is written/.test(sys)) return { response: 'Hago ese cambio en su carta ahora.\nACTION: edit' };
     if (/LANGUAGE: the person reads Spanish/.test(sys)) return { response: 'Su aseguradora debe acusar recibo de un reclamo dentro de los 15 días siguientes al aviso [10]. También puedo escribirle una carta.\nACTION: letter:quiet' };
+    // The script's demo message, so the live-demo path can be walked locally.
+    if (sys.startsWith('You explain a message') && /\$42,300/.test(last) && !/Spanish/.test(sys)) return { response: 'They are offering $42,300 for the damage they cover. They left out the underground water lines, because they say that damage was not visible when they inspected.\nPICK: low a1' };
     if (sys.startsWith('You explain a message') && /need the following/.test(last)) return { response: 'The person is asked to send a list of damaged items with receipts and photographs.\nPICK: other a1' };
     if (sys.startsWith('You explain a message')) return { response: 'They are offering $41,200 for the repairs to your home. They say this is based on their adjuster\'s estimate, and they ask you to sign and return the release form by December 15.\nPICK: low a1' };
     if (sys.startsWith('You edit a letter')) {
