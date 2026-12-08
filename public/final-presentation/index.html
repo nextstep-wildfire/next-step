@@ -267,10 +267,10 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #sctx .title { top: 96px; }
 #sctx .num { position: absolute; left: 128px; top: 210px; font-size: 260px; line-height: 1; letter-spacing: -0.05em; }
 #sctx .lab { position: absolute; left: 128px; top: 500px; width: 740px; }
-#sctx .offer { position: absolute; left: 940px; right: 128px; top: 232px; }
+#sctx .offer { position: absolute; left: 128px; right: 128px; top: 730px; }
 #sctx .oh { font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; margin-bottom: 22px; }
 #sctx .offer .d { font-size: 38px; line-height: 1.22; letter-spacing: -0.01em; color: var(--muted); margin-top: 16px; }
-#sctx .hlbox { top: 840px; }
+#sctx .hlbox { top: 876px; }
 #sctx .healthbox { position: absolute; left: 940px; right: 128px; top: 590px; }
 #sctx .hv { font-size: 40px; line-height: 1.22; letter-spacing: -0.01em; margin-bottom: 10px; }
 #sctx .src { position: absolute; left: 128px; top: 650px; width: 740px; font-size: 32px; }
@@ -301,12 +301,13 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #snext .lead { top: 230px; width: 1664px; color: var(--on-ink-2); }
 #snext .open { position: absolute; left: 128px; right: 128px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 104px; row-gap: 26px; }
 #snext .open p { font-size: 44px; line-height: 1.18; letter-spacing: -0.015em; border-top: 2px solid var(--ink-line); padding-top: 20px; }
-#snext .ask { top: 760px; width: 1664px; font-size: 60px; }
-#snext .tryit { top: 940px; }
-#sthx .line { top: 150px; width: 1180px; font-size: 104px; line-height: 1.05; letter-spacing: -0.04em; }
+#snext .ask { top: 700px; width: 1664px; font-size: 60px; }
+#snext .tryit { top: 868px; }
+#snext .prop { top: 924px; color: var(--on-ink-2); }
+#sthx .line { top: 170px; width: 1180px; font-size: 88px; line-height: 1.05; letter-spacing: -0.04em; }
 #sthx .qr { position: absolute; left: 1392px; top: 150px; width: 400px; height: 400px; }
 #sthx .url { left: 1392px; right: auto; top: 580px; width: 460px; white-space: nowrap; font-size: 34px; line-height: 1.3; }
-#sthx .thx { top: 860px; color: var(--muted); }
+#sthx .thx { top: 780px; font-size: 136px; line-height: 1.04; letter-spacing: -0.04em; color: var(--muted); }
 /* === Dec 7 feedback === */
 /* 1 hook: the survivor quote first, the title on the click */
 #shook .hookq { top: 282px; width: 960px; transition: opacity .6s var(--out), transform .8s var(--out); }
@@ -323,7 +324,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 /* 3 health click: the first state steps aside, the SAMHSA curve takes the left */
 #sctx .num, #sctx .lab, #sctx .src, #sctx .offer { transition: opacity .6s var(--out); }
 #sctx[data-at="2"] .num, #sctx[data-at="2"] .lab, #sctx[data-at="2"] .src, #sctx[data-at="2"] .offer { opacity: 0; }
-#sctx .phases { position: absolute; left: 128px; top: 232px; width: 960px; }
+#sctx .phases { position: absolute; left: 128px; top: 232px; width: 1000px; }
 #sctx .phases svg { display: block; overflow: visible; }
 #sctx .phases text { font-family: "Instrument Sans", system-ui, sans-serif; font-size: 32px; fill: var(--ink); }
 #sctx .phases .curve { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
@@ -333,16 +334,15 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #sctx .phases .mk { fill: var(--accent); font-size: 36px; }
 #sctx .phases .mk2, #sctx .phases .tm { fill: var(--muted); }
 #sctx .phases > .label { margin-top: 18px; width: 1020px; font-size: 32px; }
-#sctx .healthr { position: absolute; left: 1176px; right: 128px; top: 240px; }
+#sctx .healthr { position: absolute; left: 1216px; right: 128px; top: 240px; }
 #sctx .healthr .rule-top + .rule-top { margin-top: 44px; }
 #sctx .healthr .hv { font-size: 40px; line-height: 1.22; letter-spacing: -0.01em; margin-bottom: 10px; }
 /* 5 title: proposed path from The After Collective */
 #stitle .two p.prop { margin-top: 18px; font-size: 34px; line-height: 1.25; color: var(--muted); }
 /* 6 solution: how each part lowers the load */
 #show .loadline { top: 228px; color: var(--muted); font-size: 44px; }
-#show .grid6 { top: 330px; row-gap: 64px; }
-#show .grid6 em { display: block; font-style: normal; margin-top: 14px; font-size: 34px; line-height: 1.2; color: var(--accent); }
-#show .src6 { top: 968px; font-size: 32px; }
+#show .grid6 { top: 400px; row-gap: 110px; }
+#show .src6 { top: 296px; font-size: 32px; }
 /* 9 users: big numbers, roles instead of names */
 #susers .nums { position: absolute; left: 128px; right: 128px; top: 200px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 64px; }
 #susers .nums b { display: block; font-weight: 400; font-size: 160px; line-height: 1; letter-spacing: -0.05em; }
@@ -353,6 +353,11 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #susers .utable b { font-size: 38px; }
 #susers .uq { top: 944px; }
 /* 10 testing: three steps */
+#sba .ba { position: absolute; left: 128px; right: 128px; top: 280px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; }
+#sba .ba figure { margin: 0; }
+#sba .ba img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top left; border: 2px solid var(--rule); }
+#sba .ba b { display: block; margin-top: 32px; font-weight: 400; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; }
+#sba .ba span { display: block; margin-top: 12px; font-size: 36px; line-height: 1.25; color: var(--muted); }
 #sba .three3 { position: absolute; left: 128px; right: 128px; top: 270px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
 #sba .three3 .label { margin-bottom: 16px; }
 #sba .three3 img, #sba .three3 .gap { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top left; border: 2px solid var(--rule); }
@@ -396,8 +401,8 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   <div class="ph l"><img src="img/standing-house.jpg" alt=""></div>
   <div class="ph r"><img src="img/claim-papers.jpg" alt=""></div>
   <h1 class="headline kcol kl split go">Sarah’s House Survived<br>the Eaton Fire. Her<br>Family Still Can’t<br>Live There.</h1>
-  <h1 class="headline kcol kr split" data-step="1">A New Adjuster Almost Every Month. Writing Back With Proof Worked.</h1>
-  <p class="pad label attr" data-step="1">Sarah (not her real name), Altadena. From our interview on November 11.</p>
+  <h1 class="headline kcol kr split" data-step="1">A New Adjuster<br>Almost Every Month.</h1>
+  <p class="pad label attr" data-step="1">Sarah (not her real name), Altadena. From our interviews.</p>
 </section>
 
 <!-- === PROBLEM AND FIRST OFFER, one slide === (wipe up) -->
@@ -415,26 +420,26 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   <p class="hlbox" data-step="2"><span>So we focused on the moment the insurer responds.</span></p>
   <p class="label src">Source: CA Department of Insurance, July 6, 2026</p>
   <div class="phases" data-step="2">
-    <svg viewBox="0 0 852 390" width="960" height="440" role="img" aria-label="Phases of disaster recovery: impact, honeymoon, a long disillusionment, then reconstruction">
-      <path class="curve" d="M0,120 L40,120 C55,120 65,240 80,240 C110,240 170,40 230,40 C300,40 360,230 450,230 C540,230 560,225 620,200 C700,165 780,125 852,110"/>
-      <line class="lead" x1="450" y1="128" x2="450" y2="216"/>
-      <circle class="dot" cx="450" cy="230" r="11"/>
-      <text class="mk" x="462" y="80">Fighting the insurer</text>
-      <text class="mk2" x="462" y="116">Our reading</text>
-      <text x="66" y="300" text-anchor="middle">Impact</text>
-      <text x="226" y="300" text-anchor="middle">Honeymoon</text>
-      <text x="492" y="300" text-anchor="middle">Disillusionment</text>
-      <text x="852" y="300" text-anchor="end">Reconstruction</text>
-      <line class="axis" x1="0" y1="326" x2="852" y2="326"/>
-      <line class="axis" x1="600" y1="318" x2="600" y2="334"/>
-      <text class="tm" x="0" y="372">Up to one year</text>
-      <text class="tm" x="616" y="372">After</text>
+    <svg viewBox="0 0 900 480" width="1000" height="533" role="img" aria-label="Phases of disaster recovery: impact, honeymoon, a long disillusionment, then reconstruction">
+      <path class="curve" d="M0,150 L42,150 C58,150 69,300 85,300 C116,300 180,50 243,50 C317,50 380,288 475,288 C570,288 592,281 655,250 C739,206 824,156 900,138"/>
+      <line class="lead" x1="475" y1="160" x2="475" y2="272"/>
+      <circle class="dot" cx="475" cy="288" r="11"/>
+      <text class="mk" x="489" y="104">Fighting the insurer</text>
+      <text class="mk2" x="489" y="142">Our reading</text>
+      <text x="70" y="372" text-anchor="middle">Impact</text>
+      <text x="243" y="372" text-anchor="middle">Honeymoon</text>
+      <text x="520" y="372" text-anchor="middle">Disillusionment</text>
+      <text x="900" y="372" text-anchor="end">Reconstruction</text>
+      <line class="axis" x1="0" y1="408" x2="900" y2="408"/>
+      <line class="axis" x1="655" y1="400" x2="655" y2="416"/>
+      <text class="tm" x="0" y="458">Up to one year</text>
+      <text class="tm" x="671" y="458">After</text>
     </svg>
-    <p class="label">Adapted from SAMHSA disaster phases,<br>shared by The After Collective</p>
+    <p class="label">Source: Adapted from SAMHSA disaster phases</p>
   </div>
   <div class="healthr" data-step="2">
-    <div class="rule-top"><p class="hv">The After Collective’s view: dealing with insurers is adversarial. The friction slows healing, and hits hardest for people with the least.</p></div>
-    <div class="rule-top"><p class="hv">2 in 3 insured CZU fire survivors named claims a top source of stress.</p><p class="label">Source: United Policyholders, 2021</p></div>
+    <div class="rule-top"><p class="hv">From The After Collective:<br>Dealing with insurers is adversarial. The friction slows healing, and hits hardest for people with the least.</p></div>
+    <div class="rule-top"><p class="hv">2 in 3 insured CZU fire<br>survivors named claims<br>a top source of stress.</p><p class="label">Source: United Policyholders, 2021</p></div>
   </div>
 </section>
 <!-- === 2 JOURNEY MAP === (push left) -->
@@ -457,22 +462,22 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   <p class="pad body sub">A free tool that helps anyone in California with an insurance claim after a natural disaster.</p>
   <div class="two">
     <div class="rule-top"><p class="label">Our Team</p><p class="v">Dhana Karthikeya Ventrapragada, Sabrina Shi, Peggy Chao</p></div>
-    <div class="rule-top"><p class="label">Our Partner</p><p class="v">The After Collective</p><p class="prop">Proposed: a card on their Resources page</p></div>
+    <div class="rule-top"><p class="label">Our Partner</p><p class="v">The After Collective</p></div>
   </div>
 </section>
 <!-- === SOLUTION === (push left) -->
 <section class="slide" id="show" data-transition="push-left" data-notes="2:00 to 2:20 | KARTHIK | What we built Say: Next Step helps with every exchange with your insurer. It reads their message, writes your reply with one clear ask, and preps you for a call or a visit. It keeps a record, and it looks after you too. Let me show you. Tech if asked: Meta&#x27;s Llama 3.3 70B on Cloudflare Workers AI, hosted on Cloudflare Pages, all on free tiers. One setting (an Anthropic key) switches it to Claude. Nothing a person types is stored by us.">
   <h2 class="pad headline split go">Our Solution: Next Step</h2>
   <p class="pad body loadline">Trauma makes it harder to concentrate. Each part lowers the load.</p>
-  <div class="grid6">
-    <div data-step="1"><b>Read Their Message</b><span>Paste it in. See what it means in plain words.</span><em>Less to decode.</em></div>
-    <div data-step="1"><b>Write One Clear Ask</b><span>A letter you edit and send yourself.</span><em>One question at a time.</em></div>
-    <div data-step="1"><b>Prep a Call or Visit</b><span>What to say first, and what to have ready.</span><em>Less to hold in your head.</em></div>
-    <div data-step="1"><b>Keep a Record</b><span>Every letter, call and visit, on your device.</span><em>It remembers for you.</em></div>
-    <div data-step="1"><b>Take a Breath</b><span>A one-minute pause and public phone lines.</span><em>A pause when it’s too much.</em></div>
-    <div data-step="1"><b>English and Spanish</b><span>Letters stay in English, with a Spanish copy.</span><em>Read it in your own language.</em></div>
-  </div>
   <p class="pad label src6">Source: SAMHSA, Trauma-Informed Care (TIP 57), 2014</p>
+  <div class="grid6">
+    <div data-step="1"><b>Read Their Message</b><span>Get the context and understand where you stand.</span></div>
+    <div data-step="1"><b>Write One Clear Ask</b><span>Write back to them<br>with your questions.</span></div>
+    <div data-step="1"><b>Prep a Call or Visit</b><span>Go in with a checklist.</span></div>
+    <div data-step="1"><b>Keep a Record</b><span>Everything in one place, so you never start from zero.</span></div>
+    <div data-step="1"><b>Take a Breath</b><span>Step away when it’s too much.</span></div>
+    <div data-step="1"><b>English and Spanish</b><span>Available in two languages.</span></div>
+  </div>
 </section>
 
 <!-- === LIVE DEMO CUE, recorded video is the fallback (step 1) === (zoom) -->
@@ -512,10 +517,9 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 <!-- === BEFORE AND AFTER === (split) -->
 <section class="slide" id="sba" data-transition="split" data-notes="6:45 to 7:10 | PEGGY | How testing changed it Say: Testing changed what we built. Click. In November, it was a chat guide. People asked for help writing back, so we added a reply helper. Nobody found it. Click. So the letter comes first now. Then Jon told us he had to repeat himself. Now it asks each question once, and it has a path for people who are deep in a claim. That went live December 5. If asked: Jon has not tried the December 5 version yet. 3 of 4 earlier test sessions reached a letter, with made-up claims.">
   <h2 class="pad headline split go">How Testing Changed It</h2>
-  <div class="three3">
-    <div data-step="1"><p class="label">1. November</p><img src="img/before-v2.jpg" alt="Version 2 of Next Step: a chat guide asking whether you own or rent"><b>Asked for Reply Help</b><span>It was a chat guide.</span></div>
-    <div data-step="1"><p class="label">2. Then</p><div class="gap">Nobody found it</div><b>We Added a Reply Helper</b><span>So it did not help.</span></div>
-    <div data-step="2"><p class="label">3. Now</p><img src="img/backup-desk.png" alt="Next Step today: chat on the left, the letter on the right"><b>So We Made It the Start</b><span>Letter first. Asks once.</span></div>
+  <div class="ba">
+    <figure data-step="1"><img src="img/before-v2.jpg" alt="Next Step in November: a chat guide asking whether you own or rent"><figcaption><b>November: A Chat Guide</b><span>We added a reply helper. Nobody found it.</span></figcaption></figure>
+    <figure data-step="2"><img src="img/backup-desk.png" alt="Next Step today: chat on the left, the letter on the right"><figcaption><b>Now: The Letter Comes First</b><span>It asks each question once.</span></figcaption></figure>
   </div>
 </section>
 <!-- === WHAT'S NEXT === (wipe up, the one dark slide) -->
@@ -530,6 +534,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
   </div>
   <p class="pad ask" data-step="2">We’re handing Next Step to The After Collective. Which would you take on first?</p>
   <p class="pad label tryit" data-step="2">The live site, the code and our interview findings go with it.</p>
+  <p class="pad label prop" data-step="2">Proposed: a card on their Resources page.</p>
 </section>
 <!-- === CLOSE: the belief, answered === (fade) -->
 <section class="slide" id="sthx" data-transition="fade" data-notes="7:45 to 8:00 | PEGGY | Close Say: Paying for insurance isn&#x27;t the end of it. You still have to know what to ask. Thank you. Then: we&#x27;re happy to take questions, and you can try it now with the code on screen. Leave this slide up through Q&amp;A.">
