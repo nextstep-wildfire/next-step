@@ -310,8 +310,13 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #sthx .thx { top: 860px; color: var(--muted); }
 /* === Dec 7 feedback === */
 /* 1 hook: the survivor quote first, the title on the click */
-#shook .hookq { top: 190px; width: 1580px; transition: opacity .6s var(--out), transform .8s var(--out); }
-#shook .qt { font-size: 80px; line-height: 1.1; letter-spacing: -0.03em; }
+#shook .hookq { top: 282px; width: 960px; transition: opacity .6s var(--out), transform .8s var(--out); }
+#shook .qt { font-size: 64px; line-height: 1.12; letter-spacing: -0.03em; white-space: nowrap; }
+#shook .hph { position: absolute; left: 1152px; width: 768px; height: 536px; overflow: hidden; transition: opacity .6s var(--out); }
+#shook .hph.t { top: 0; } #shook .hph.b { top: 544px; }
+#shook .hph img { width: 100%; height: 100%; display: block; transform: scale(1.08); transform-origin: 60% 40%; }
+#shook.in .hph img { animation: drift 14s var(--out) forwards; }
+#shook[data-at="1"] .hph { opacity: 0; }
 #shook .qw { margin-top: 44px; }
 #shook[data-at="1"] .hookq { opacity: 0; transform: translateY(-40px); }
 /* 3 health click: the first state steps aside, the SAMHSA curve takes the left */
@@ -384,8 +389,10 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 
 <!-- === HOOK: what most people believe === (fade) -->
 <section class="slide" id="shook" data-transition="fade" data-notes="0:00 to 0:10 | SABRINA | The belief Say: Most of us think insurance is simple. You pay every month, something happens, and they take care of it. Pause, then click. Source: The After Collective (Adrienne) told us most people think paying for insurance means they are covered, and don&#x27;t know the process.">
+  <div class="hph t"><img src="img/hook-nausea.jpg" alt=""></div>
+  <div class="hph b"><img src="img/hook-nightmare.jpg" alt=""></div>
   <div class="pad hookq">
-    <p class="qt">“Seeing an email from my adjuster makes me physically ill. I get nauseated. I have nightmares. The fire was awful beyond belief, but dealing with insurance has been worse.”</p>
+    <p class="qt">“Seeing an email from my adjuster<br>makes me physically ill.<br>I get nauseated. I have nightmares.<br>The fire was awful beyond belief,<br>but dealing with insurance<br>has been worse.”</p>
     <p class="label qw">An Eaton Fire survivor</p>
   </div>
   <h1 class="pad display split" data-step="1">You Pay for Insurance.<br>So You’re Covered, Right?</h1>
