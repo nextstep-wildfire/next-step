@@ -2,6 +2,12 @@
 
 Source: the interview notes through Nov 12, 2026, the teammate's Bet 3 prototype feedback doc, and the four held Bet 3 sessions (closed Nov 25). "Built" means built and covered by an automated test in `tests/run.mjs`. Interviewee statements are their own accounts and are not verified. Names are left out. Quote permissions and participant restrictions are tracked in the team's private interview notes, not here.
 
+## Built Dec 7: smoke pick (branch fix/smoke-pick)
+
+| What people said | Who | Change |
+|---|---|---|
+| A pasted message offering $3,800 for cleaning and refusing lead and asbestos testing got "Show how the number was figured, line by line", and "Pick a different ask" could not reach the smoke asks | Karthik's own test, Dec 7 | After the model's pick, on wildfire claims only, a message clearly about smoke, ash, soot, lead, asbestos or testing (English and Spanish) moves a low or other pick to the smoke asks; testing named gives "Will you pay for testing?". A denied or quiet pick is never changed. "Pick a different ask" keeps the current asks first, then one quiet line, "Their message is about something else", leads to the other situations, each with its own asks. The $42,300 demo path is unchanged. Real model runs: docs/smoke-pick/real-runs.md. |
+
 ## Built in Desk phase 3 (Nov 26)
 
 | What people said | Who | Change |
