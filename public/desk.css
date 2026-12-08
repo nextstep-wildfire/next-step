@@ -100,6 +100,9 @@
 .choice .tag { font-size: 15px; color: var(--ink-3); margin-left: 6px; }
 .choice[aria-pressed="true"] .tag { color: var(--on-ink-2); }
 .choices.inline { flex-direction: row; flex-wrap: wrap; }
+/* the one quiet way on to the other situations, under the asks: a plain underlined line, not another box */
+.choice.quiet { width: auto; align-self: flex-start; min-height: 44px; padding: 10px 2px; border-color: transparent; color: var(--ink-2); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.choice.quiet:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--ink); }
 .choices.inline .choice { width: auto; min-height: 46px; padding: 10px 16px; }
 
 /* composer */

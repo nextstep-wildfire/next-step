@@ -1725,5 +1725,117 @@ const flat = (t) => t.replace(/\s+/g, ' ');
   await q.context().close();
 }
 
+// Smoke pick (Dec 7): a wildfire message about smoke, ash, soot, lead, asbestos or testing gets the smoke asks when the
+// model picked low or other; a denied or quiet pick is never changed. "Pick a different ask" keeps the asks it was read
+// as first, then one quiet choice leads to the other situations, each with its own asks.
+{
+  const core = await import('../lib/core.js');
+  const SMOKE_EN = 'Dear Policyholder, We have completed our review of the smoke damage to your home. We are offering $3,800 for professional cleaning of the interior. Lead and asbestos testing is not covered and will not be paid. Please let us know if you accept this settlement.';
+  const SMOKE_ES = 'Estimado asegurado: Hemos revisado los daños por humo en su vivienda. Le ofrecemos $3,800 por la limpieza profesional del interior. Las pruebas de plomo y asbesto no están cubiertas y no se pagarán. Por favor, avísenos si acepta este acuerdo.';
+  const DEMO = 'Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement.';
+  const sp = (sit, msg, hz) => { const r = core.smokePick(sit, 'a1', msg, hz || 'wildfire'); return r.sit + ' ' + r.ask; };
+  ok(sp('low', SMOKE_EN) === 'smoke a2' && sp('other', SMOKE_EN) === 'smoke a2', 'smoke pick: a low or other pick on a smoke message with testing becomes "Will you pay for testing?"');
+  ok(sp('low', SMOKE_ES) === 'smoke a2', 'smoke pick: the same message in Spanish (humo, plomo, asbesto, pruebas) gets the same ask');
+  ok(sp('denied', SMOKE_EN) === 'denied a1' && sp('quiet', SMOKE_EN) === 'quiet a1' && sp('denied', SMOKE_ES) === 'denied a1', 'smoke pick: a denied or quiet pick is never changed');
+  ok(sp('low', SMOKE_EN, 'earthquake') === 'low a1' && sp('other', SMOKE_ES, 'flood') === 'other a1', 'smoke pick: off wildfire claims nothing changes (no smoke asks there)');
+  ok(sp('low', DEMO) === 'low a1' && !core.aboutSmoke(DEMO), 'smoke pick: the $42,300 water lines demo message is not about smoke and keeps its pick');
+  ok(sp('low', 'We are offering $41,200 for the dwelling, including new smoke detectors and alarms in every room.') === 'low a1', 'smoke pick: smoke detectors and alarms in an offer do not count');
+  ok(sp('low', 'Our offer of $96,000 includes debris and ash removal from the lot.') === 'low a1', 'smoke pick: ash alone (debris removal on a burned lot) does not count');
+  ok(sp('other', 'Your lead adjuster will call you about the $5,000 advance.') === 'other a1' && sp('low', 'Our offer is $9,000. Roof damage may lead to further testing of the framing.') === 'low a1', 'smoke pick: "lead adjuster" or "may lead to further testing" does not count');
+  ok(sp('low', 'We offer $1,200 for cleaning. Lead testing is excluded.') === 'smoke a2' && sp('other', 'No cubrimos las pruebas de plomo.') === 'smoke a2', 'smoke pick: lead testing counts, in English and Spanish');
+  ok(sp('low', 'We will pay $2,000 for ash cleanup. We will not pay for sampling.') === 'smoke a2' && sp('low', 'Ofrecemos $2,000. No pagaremos el análisis de la ceniza.') === 'smoke a2', 'smoke pick: ash with testing counts, in English and Spanish');
+  ok(sp('low', 'We offer $3,800 for soot cleaning of the kitchen.') === 'smoke a1' && sp('other', 'Hay hollín en las paredes de la cocina.') === 'smoke a1', 'smoke pick: smoke or soot without testing gets "how they will investigate"');
+  ok(sp('low', 'We reviewed your industrial hygienist’s report. Our cleanup scope of $3,800 stands.') === 'smoke a3' && sp('other', 'Revisamos el informe de su higienista y nuestro alcance no cambia.') === 'smoke a3', 'smoke pick: their scope against the person’s own expert’s report gets the expert ask');
+  const ex = (b) => fetch(base + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'explain' }, b)) }).then((r) => r.json());
+  let r = await ex({ paste: SMOKE_EN });
+  ok(r.sit === 'smoke' && r.ask === 'a2' && /\$3,800/.test(r.text), 'explain: the model’s low a1 on the $3,800 smoke message is moved to smoke a2 on the server');
+  r = await ex({ paste: SMOKE_ES, lang: 'es' });
+  ok(r.sit === 'smoke' && r.ask === 'a2', 'explain: the Spanish smoke message, read in Spanish, gets smoke a2');
+  r = await ex({ paste: SMOKE_EN + ' SMOKEOTHER' });
+  ok(r.sit === 'smoke' && r.ask === 'a2', 'explain: an "other" pick on the smoke message is moved too (before the offer fallback)');
+  r = await ex({ paste: SMOKE_EN + ' SMOKEDENIED' }); const r2 = await ex({ paste: SMOKE_EN + ' SMOKEQUIET' });
+  ok(r.sit === 'denied' && r.ask === 'a1' && r2.sit === 'quiet' && r2.ask === 'a1', 'explain: the model’s denied or quiet pick on a smoke message stays');
+  r = await ex({ paste: SMOKE_EN, hazard: 'earthquake' });
+  ok(r.sit === 'low' && r.ask === 'a1', 'explain: on an earthquake claim the same message keeps the model’s pick');
+  r = await ex({ paste: DEMO });
+  ok(r.sit === 'low' && r.ask === 'a1', 'explain: the demo message still gets low a1');
+
+  // the Desk: the smoke message suggests the testing ask
+  let p = await page();
+  await tap(p, 'I got a message from them'); await send(p, SMOKE_EN);
+  await p.waitForSelector('.choices:not(.done) .choice:has-text("suggested")');
+  ok((await p.locator('.choices:not(.done) .choice').first().innerText()).includes('Will you pay for testing?'), 'Desk: the $3,800 smoke message suggests "Will you pay for testing?"');
+  await p.context().close();
+
+  // the demo path is the same: suggested line by line ask, I own it, the same subject and ask
+  p = await page();
+  await tap(p, 'I got a message from them'); await send(p, DEMO);
+  await p.waitForSelector('.choices:not(.done) .choice:has-text("suggested")');
+  ok((await p.locator('.choices:not(.done) .choice').allInnerTexts()).map((t) => t.split('\n')[0]).join('|') === 'Show how the number was figured, line by linesuggested|Pick a different ask', 'demo path: the same two choices after the explanation');
+  await tap(p, 'suggested'); await tap(p, 'I own it');
+  await p.waitForSelector('#letter p.subj', { state: 'attached' });
+  const dl = await p.locator('#letter').innerText();
+  ok(/Request for a line-by-line explanation of the settlement offer/.test(dl) && dl.includes('Please explain in writing how you calculated the offer, line by line, and what it does not include.'), 'demo path: the same subject and ask in the letter');
+  await p.context().close();
+
+  // English picker on a computer: the current asks first, one quiet choice, the other situations, their asks, the letter
+  p = await page();
+  await tap(p, 'I got a message from them'); await send(p, DEMO);
+  await p.waitForSelector('.choices:not(.done) .choice:has-text("suggested")');
+  await tap(p, 'Pick a different ask');
+  let ch = p.locator('.choices:not(.done) .choice');
+  let labels = (await ch.allInnerTexts()).map((t) => t.split('\n')[0]);
+  ok(labels.slice(0, 3).join('|') === 'Show how the number was figured, line by line|Review my own contractor’s estimate|Confirm my policy limits' && labels[labels.length - 1] === 'Their message is about something else' && labels.length === 5, 'picker: the asks it was read as come first, then own words, then one quiet choice');
+  ok(await ch.last().evaluate((b) => b.classList.contains('quiet') && getComputedStyle(b).textDecorationLine.includes('underline') && getComputedStyle(b).borderTopColor === 'rgba(0, 0, 0, 0)'), 'picker: the extra choice is quiet, an underlined line with no box');
+  ok(Math.round(await ch.last().evaluate((b) => b.getBoundingClientRect().height)) >= 44, 'picker: the quiet choice is still a 44 px target');
+  await tap(p, 'Their message is about something else');
+  labels = await p.locator('.choices:not(.done) .choice').allInnerTexts();
+  ok(/mostly about/.test(await lastA(p).innerText()) && labels.join('|') === 'The insurer said no|The insurer went quiet|Smoke or ash in a standing home|Something else', 'picker: one short question with the other situations, not the one it was read as');
+  await tap(p, 'Smoke or ash in a standing home');
+  labels = (await p.locator('.choices:not(.done) .choice').allInnerTexts()).map((t) => t.split('\n')[0]);
+  ok(labels.slice(0, 3).join('|') === 'Explain in writing how you will investigate|Will you pay for testing?|Explain why their cleanup plan differs from my expert’s' && labels[labels.length - 1] === 'Their message is about something else', 'picker: the situation tapped shows its own asks, with the way back on');
+  await tap(p, 'Will you pay for testing?'); await tap(p, 'I own it');
+  await p.waitForSelector('#letter p.subj', { state: 'attached' });
+  const sl = await p.locator('#letter').innerText();
+  ok(/Request to confirm payment for smoke and ash testing/.test(sl) && sl.includes('Please confirm in writing whether you will pay for testing of my home by a qualified professional'), 'picker: the letter carries the smoke ask and its subject');
+  ok((await p.evaluate(() => window.__desk.state().chat.sit)) === 'smoke', 'picker: the chat now counts as smoke');
+  ok(p.errs.length === 0, 'picker: no page errors ' + p.errs.join(' '));
+  await p.context().close();
+
+  // Spanish picker on a phone: the smoke message, then the same two taps back to the offer asks, no sideways scroll
+  p = await page(Object.assign({ locale: 'es-MX' }, PHONE));
+  await tap(p, 'Recibí un mensaje de ellos'); await send(p, SMOKE_ES);
+  await p.waitForSelector('.choices:not(.done) .choice:has-text("sugerido")');
+  ok((await p.locator('.choices:not(.done) .choice').first().innerText()).startsWith('¿Pagarán las pruebas?'), 'Desk, Spanish: the smoke message suggests "¿Pagarán las pruebas?"');
+  await tap(p, 'Elegir otro pedido');
+  labels = (await p.locator('.choices:not(.done) .choice').allInnerTexts()).map((t) => t.split('\n')[0]);
+  ok(labels[0] === 'Explicar por escrito cómo investigarán' && labels[labels.length - 1] === 'El mensaje trata de otra cosa', 'picker, Spanish: the asks first, the quiet choice last');
+  await tap(p, 'El mensaje trata de otra cosa');
+  labels = await p.locator('.choices:not(.done) .choice').allInnerTexts();
+  ok(/De qué trata sobre todo su mensaje/.test(await lastA(p).innerText()) && labels.join('|') === 'La aseguradora dijo que no|La oferta parece baja|La aseguradora dejó de responder|Otra cosa', 'picker, Spanish: the other situations in Spanish');
+  await tap(p, 'La oferta parece baja');
+  ok((await p.locator('.choices:not(.done) .choice').allInnerTexts()).some((t) => t.startsWith('Mostrar cómo se calculó la cifra')), 'picker, Spanish: the offer asks in Spanish');
+  await tap(p, 'Mostrar cómo se calculó la cifra'); await tap(p, 'Es mía');
+  await p.waitForSelector('#letter p.subj', { state: 'attached' });
+  ok(/Request for a line-by-line explanation of the settlement offer/.test(await p.locator('#letter').innerText()), 'picker, Spanish: the letter carries the offer ask');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'picker, Spanish: no sideways scroll at 375');
+  ok(p.errs.length === 0, 'picker, Spanish: no page errors ' + p.errs.join(' '));
+  await p.context().close();
+
+  // off wildfire there is no smoke situation to move to
+  p = await page({ hazard: 'earthquake' });
+  await tap(p, 'I got a message from them'); await send(p, DEMO);
+  await p.waitForSelector('.choices:not(.done) .choice:has-text("suggested")');
+  await tap(p, 'Pick a different ask'); await tap(p, 'Their message is about something else');
+  labels = await p.locator('.choices:not(.done) .choice').allInnerTexts();
+  ok(!labels.some((t) => /Smoke/.test(t)) && labels.length === 3, 'picker: on an earthquake claim the smoke situation is not offered');
+  await p.context().close();
+
+  // copy stays plain: no dashes in the new lines
+  const src = fs.readFileSync(new URL('../public/desk.js', import.meta.url), 'utf8');
+  const lines = (src.match(/moreSitsQ?: '[^']*'/g) || []);
+  ok(lines.length === 4 && lines.every((l) => !/[–—]| - /.test(l)), 'picker: the new lines in both languages have no dashes');
+}
+
 await browser.close(); server.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
