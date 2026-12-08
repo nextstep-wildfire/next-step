@@ -60,6 +60,7 @@
     pasteHolder: 'Paste their message here',
     explainedRight: 'I\u2019ve put what their message says, in plain words, at the top of your paper.',
     suggest: 'For your reply, I’d ask them to:', suggested: 'suggested', otherAsk: 'Pick a different ask',
+    moreSits: 'Their message is about something else', moreSitsQ: 'What is their message mostly about?',
     replyDone: 'Your reply is ready, under the plain explanation of their message. Fill in anything in [brackets] before you send it.',
     callMsg: 'A call or visit with my insurer is coming up. How should I get ready?',
     isPaste: 'That looks like it could be a message from your insurer. Should I explain it and help you reply?',
@@ -171,6 +172,7 @@
     pasteHolder: 'Pegue aquí su mensaje',
     explainedRight: 'Puse lo que dice su mensaje, en palabras sencillas, arriba en su hoja.',
     suggest: 'Para su respuesta, yo les pediría:', suggested: 'sugerido', otherAsk: 'Elegir otro pedido',
+    moreSits: 'El mensaje trata de otra cosa', moreSitsQ: '¿De qué trata sobre todo su mensaje?',
     replyDone: 'Su respuesta está lista, debajo de la explicación de su mensaje. Va en inglés, con lo que dice en español debajo. Rellene lo que está entre [corchetes] antes de enviarla.',
     callMsg: 'Tengo una llamada o una visita con mi aseguradora. ¿Cómo me preparo?',
     isPaste: 'Parece un mensaje de su aseguradora. ¿Quiere que se lo explique y le ayude a responder?',
@@ -444,7 +446,7 @@
   function renderChoices(m, i) {
     var ch = el('div', 'choices' + (m.ch.inline ? ' inline' : '') + (m.ch.picked != null ? ' done' : ''));
     m.ch.opts.forEach(function (o) {
-      var b = el('button', 'choice'); b.type = 'button';
+      var b = el('button', 'choice' + (o.quiet ? ' quiet' : '')); b.type = 'button';
       b.dataset.v = o.v; b.dataset.key = m.ch.key;
       b.innerHTML = esc(o.l) + (o.tag ? '<span class="tag">' + esc(o.tag) + '</span>' : '') + (o.n ? '<small>' + esc(o.n) + '</small>' : '');
       b.setAttribute('aria-pressed', m.ch.picked === o.v ? 'true' : 'false');
@@ -494,7 +496,7 @@
   }
 
   /* ---------- say it once: every question is asked at most once, and what the person typed is kept ---------- */
-  var QKEYS = { sit: 1, role: 1, ask: 1, notes: 1, kind: 1, home: 1, ownPick: 1, ownOk: 1, story: 1 };
+  var QKEYS = { sit: 1, askSit: 1, role: 1, ask: 1, notes: 1, kind: 1, home: 1, ownPick: 1, ownOk: 1, story: 1 };
   /* The question with this key that is still waiting for an answer, if there is one. */
   function openQ(key) {
     for (var i = chat.msgs.length - 1; i >= 0; i--) { var m = chat.msgs[i]; if (m.ch && m.ch.key === key) return m.ch.picked == null ? { m: m, i: i } : null; }
@@ -606,10 +608,22 @@
     if (!isSheetFlow()) opts.push({ v: 'own', l: T.ownAsk });
     return opts;
   }
-  function askAsk(lead) {
+  // After "Pick a different ask" on their message, the asks for the situation it was read as come first, then one
+  // quiet choice that leads to the other situations, each with its own asks. Two taps to any ask, never a long list.
+  function askAsk(lead, more) {
     if (openQ('ask')) return setComposer();
     chat.step = 'ask';
-    say({ r: 'a', x: lead || T.askAsk, ch: { key: 'ask', opts: askOpts() } });
+    var opts = askOpts();
+    if (more) opts.push({ v: 'moreSits', l: T.moreSits, quiet: true });
+    say({ r: 'a', x: lead || T.askAsk, ch: { key: 'ask', opts: opts } });
+    setComposer();
+  }
+  function askMoreSits() {
+    if (openQ('askSit')) return setComposer();
+    chat.step = 'askSit';
+    // smoke and ash is a wildfire situation, as on the server
+    var sits = ['denied', 'low', 'quiet', 'smoke', 'other'].filter(function (s) { return s !== chat.sit && (s !== 'smoke' || hz() === 'wildfire'); });
+    say({ r: 'a', x: T.moreSitsQ, ch: { key: 'askSit', opts: sits.map(function (s) { return { v: s, l: L(C.SIT_LABEL[s]) }; }) } });
     setComposer();
   }
   /* Their own ask, in their own words. Still one per letter. */
@@ -699,6 +713,7 @@
     if (key === 'ask') {
       me(label);
       if (v === 'own') return askOwn();
+      if (v === 'moreSits') return askMoreSits();
       if (/^later\d$/.test(v)) { var lt = chat.laterAsks || [], k = +v.slice(5); return setOwnAsk(lt[k], lt.filter(function (x, j) { return j !== k; })); }
       chat.ask = v; return nextStep();
     }
@@ -718,9 +733,10 @@
       chat.msgs.forEach(function (m) { if (m.paste && m.paste === chat.pendingPaste) { delete m.paste; m.x = t2; } });
       chat.pendingPaste = null; renderAll(); return talk(t2, true);
     }
+    if (key === 'askSit') { chat.sit = v; chat.ask = null; me(label); return askAsk(T.askAsk, true); }
     if (key === 'pickAsk') {
       me(label);
-      if (v === 'other') { chat.ask = null; return askAsk(T.askAsk); }
+      if (v === 'other') { chat.ask = null; return askAsk(T.askAsk, true); }
       chat.ask = v; return chat.role ? writeLetter() : askRole();
     }
     if (key === 'pause') {

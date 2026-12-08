@@ -93,6 +93,12 @@ const mockAI = {
       const lines = [...String(last).matchAll(/^P(\d+): (.*)$/gm)];
       return { response: lines.map(([, n, t]) => 'P' + n + ': ' + (/GLOSSBAD/.test(t) ? 'Ustedes ofrecieron $99,999, que parece muy baja.' : 'En español: ' + t.replace(/\bI am writing about\b/, 'Le escribo sobre').replace(/\bmy claim\b/g, 'mi reclamo'))).join('\n') };
     }
+    // A smoke message the model reads as a low offer (what the real model did on Dec 7), and the same message
+    // read as a denial or as a stall, so the tests can prove the smoke check moves only a low or other pick.
+    if (sys.startsWith('You explain a message') && /\$3[,.]800/.test(last)) {
+      const pick = /SMOKEDENIED/.test(last) ? 'denied a1' : /SMOKEQUIET/.test(last) ? 'quiet a1' : /SMOKEOTHER/.test(last) ? 'other a1' : 'low a1';
+      return { response: (/Spanish/.test(sys) ? 'Su aseguradora ofrece $3,800 para la limpieza. No pagará las pruebas.' : 'Your insurer is offering $3,800 for cleaning. They will not pay for the testing.') + '\nPICK: ' + pick };
+    }
     if (sys.startsWith('You explain a message') && /FALLBACK/.test(last)) return { response: 'Your insurer is offering $42,300.\nPICK: other a1' };
     if (sys.startsWith('You explain a message') && /Spanish/.test(sys)) return { response: 'Su aseguradora le ofrece $41,200 por las reparaciones de su vivienda. La persona debe firmar y devolver el formulario de liberación antes del 15 de diciembre. No menciona la casa de huéspedes.\nPICK: low a1' };
     // Another pack: an answer that mixes the pack's own fact with wildfire facts, so the tests can prove that only the
