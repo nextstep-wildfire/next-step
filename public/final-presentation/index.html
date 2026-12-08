@@ -283,10 +283,9 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 #show .grid6 { position: absolute; left: 128px; right: 128px; top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 64px; row-gap: 120px; }
 #show .grid6 b { display: block; font-weight: 400; font-size: 52px; line-height: 1.1; letter-spacing: -0.025em; }
 #show .grid6 span { display: block; margin-top: 12px; font-size: 36px; line-height: 1.25; color: var(--muted); }
-#s5 .display { top: 260px; }
-#s5 .offerline { top: 500px; width: 1500px; font-size: 64px; line-height: 1.12; letter-spacing: -0.025em; }
-#s5 .demosub { top: 700px; }
-#s5 .made { top: 780px; }
+#s5 .display { top: 340px; }
+#s5 video:not(.on) { pointer-events: none; }
+#s5 .demolink { top: 620px; color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 12px; }
 #schat .headline { top: 96px; width: 1664px; }
 #schat .vs { position: absolute; left: 128px; right: 128px; top: 300px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 104px; }
 #schat .who { font-size: 40px; color: var(--muted); }
@@ -479,9 +478,7 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 <!-- === LIVE DEMO CUE, recorded video is the fallback (step 1) === (zoom) -->
 <section class="slide" id="s5" data-transition="zoom" data-video="1" data-notes="2:20 to 5:30 | KARTHIK | LIVE DEMO, about 3:05 (rubric minimum 3:00). Open https://next-step-2fg.pages.dev/app/ in another window before the talk starts. Say: Let me show you. Say the insurer sends this: an offer of 42,300 dollars that leaves out the underground water lines. I made it up for the demo. Path: 1. Choose wildfire, then tap I got a message from them. 2. Paste the message (below). As the homeowner, all I see is a number. 3. It explains the message in plain words and suggests one ask: show how the number was figured, line by line. 4. Choose it, tap I own it. 5. It writes the reply. Read the request line: Please explain in writing how you calculated the offer, line by line, and what it does not include. Copy it; I edit and send it myself. 6. Under the letter: send by email for a record; the 15 days is my request, not a legal deadline; the Department of Insurance number. 7. Start a new chat, tap A call or visit is coming up, pick a phone call: say it gives what to say first, points to raise and a call log. 8. Open Take a breath: a one-minute pause, and Phone lines with 988 and the Department of Insurance. End on: This is the question Krista, and that family in Sonoma, needed to ask: how did you get to that number? Then come back to the deck and press space. If you are behind, skip 7 first, then 8. Message to paste (made up): Dear Policyholder, We have completed our review of your claim. Our estimate of covered damage is $42,300. Damage to the underground water lines is not included because it was not visible at the time of our inspection. Please let us know if you accept this settlement. IF THE LIVE SITE FAILS: come back to this slide and press space or click Next once. The recorded demo (2:39, no sound) plays full screen. Click the video to pause or play. Press space again to move on. The 1080p file is pitch-deck/Next Step - Demo Video.mp4. Do not press anything on this slide while the live demo runs.">
   <h2 class="pad display split go">Live Demo</h2>
-  <p class="pad offerline">A $42,300 offer. The water lines are left out.</p>
-  <p class="pad body demosub">next-step-2fg.pages.dev</p>
-  <p class="pad label made">Made up for this demo.</p>
+  <a class="pad body demolink" href="https://next-step-2fg.pages.dev/app/" target="_blank" rel="noopener">Open Next Step</a>
   <video id="demovid" data-step="1" src="img/demo-video.mp4" poster="img/demo-poster.jpg" controls playsinline preload="auto"></video>
 </section>
 <!-- === WHY NOT A CHATBOT === (split) -->
