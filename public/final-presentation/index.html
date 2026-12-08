@@ -312,7 +312,9 @@ body { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 400; 
 /* 1 hook: the survivor quote first, the title on the click */
 #shook .hookq { top: 282px; width: 960px; transition: opacity .6s var(--out), transform .8s var(--out); }
 #shook .qt { font-size: 64px; line-height: 1.12; letter-spacing: -0.03em; white-space: nowrap; }
-#shook .hph { position: absolute; left: 1152px; width: 768px; height: 536px; overflow: hidden; transition: opacity .6s var(--out); }
+#shook .hph { position: absolute; left: 1152px; width: 768px; height: 536px; overflow: hidden; clip-path: inset(100% 0 0 0); transition: opacity .6s var(--out), clip-path 1.1s var(--ease); }
+#shook.in .hph { clip-path: inset(0 0 0 0); }                               /* paper curtain rises off each photo, after the quote */
+#shook.in .hph.t { transition-delay: 0s, .7s; } #shook.in .hph.b { transition-delay: 0s, 1.3s; }
 #shook .hph.t { top: 0; } #shook .hph.b { top: 544px; }
 #shook .hph img { width: 100%; height: 100%; display: block; transform: scale(1.08); transform-origin: 60% 40%; }
 #shook.in .hph img { animation: drift 14s var(--out) forwards; }
